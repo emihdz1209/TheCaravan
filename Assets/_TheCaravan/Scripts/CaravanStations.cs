@@ -120,11 +120,11 @@ public partial class CaravanGame
         string forest = state.index == 0 ? "forest_morning" : state.index == 1 ? "forest_day" : "forest_afternoon";
         Art(forest, 0, 0, 1920, 1080);
         if (phase != "waiting" && model.Customer != null)
-            Cut(Portrait(model.Customer.id, phase, state.lastOutcome), 557, 137, 640, 824);
+            CharacterArt(Portrait(model.Customer.id, phase, state.lastOutcome), 557, 137, 640, 824, state.index);
         Art("counter", 0, 0, 1920, 1080);
-        Cut("book_sprites_talking", 165, 271, 236, 385);
+        CharacterArt("book_sprites_talking", 148, 215, 270, 441, 3);
         Button("Recipe book", 116, 628, 284, 61, OpenBook);
-        Hotspot("Open the talking book", 165, 271, 236, 352, OpenBook);
+        Hotspot("Open the talking book", 148, 215, 270, 408, OpenBook);
         Cut("crucible to potion making", 56, 765, 232, 205);
         Button("Brewing room", 37, 977, 275, 65, () => ChangeStation("brew")).interactable = phase != "reaction";
         if (phase != "reaction") Hotspot("Enter the brewing room", 56, 765, 232, 205, () => ChangeStation("brew"));
