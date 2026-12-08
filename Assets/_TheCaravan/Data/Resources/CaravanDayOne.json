@@ -1,0 +1,73 @@
+{
+  "startingGold": 35,
+  "startingStock": 4,
+  "restockPrice": 2,
+  "timeLimit": 60,
+  "tipThreshold": 30,
+  "customers": [
+    {
+      "id": "elf",
+      "name": "Elf",
+      "request": "Make my flower bloom",
+      "acceptedEffect": "Fertility/Growth",
+      "price": 25,
+      "payBeforeTest": true,
+      "tip": 5,
+      "dialogue": [
+        "Elf  ·  Greetings traveler, you sell goods? What kind of goods?",
+        "Apprentice  ·  Potions, enchantments and spells. Mainly potions though.",
+        "Elf  ·  Potions? That’s the most excellent news. You see, I’m in dire need of a potion. I need something to make a flower bloom.",
+        "Apprentice  ·  A flower? Don’t they naturally bloom on their own?",
+        "Elf  ·  Why yes they do, but sadly, I’m not a great gardener like the rest of my amazing family. I’ve tried and tried to make this ridiculous bush bloom and show everyone in my family I can be as much of a garden loving elf like them!"
+      ],
+      "success": "The elf drops a little potion onto his plant. A flower opens. “My stars! You are certainly a genius! This will prove to those green loving enthusiasts that I’m just like them! Thank you! Thank you!”",
+      "wrong": "The potion has magic, but the flower stays closed. “Why would I need a potion that does not work? Give me back my money, NOW!”",
+      "failure": "The elf gasps as the liquid falls onto the pot and … nothing happens. “You…! You are a scammer! Give me back my money!”",
+      "refusal": "“Woah, seriously? Why would you give me a ray of hope only to take it away?” The elf leaves clearly annoyed.",
+      "timeout": "The elf tucks his flowerpot away. He has waited as long as he can."
+    },
+    {
+      "id": "satyr",
+      "name": "Satyr",
+      "request": "Restore my youthful vigor",
+      "acceptedEffect": "Youth",
+      "price": 0,
+      "fine": 10,
+      "tip": 5,
+      "grantsHair": true,
+      "dialogue": [
+        "Satyr  ·  Good evening my good fellow..! What goods do you sell?",
+        "Apprentice  ·  I sell potions, enchantments and spells. Mainly potions though.",
+        "Satyr  ·  Really? Perhaps fate has brought me to you then. You see, I’m getting older far too fast. I’m a clockmaker, and I still have many amazing clocks to create, but alas, time flies when you work with clocks, heh…",
+        "Satyr  ·  I need a potion that extends my life. I just need another 10 years. To make the years count. Can you do that?",
+        "Book  ·  Ten years will never be enough for someone who asks for an extension on life. Satyrs do not live that long anyways."
+      ],
+      "success": "The clockmaker offers you scarce baby unicorn hair, then drinks the potion. Years fall from his face. “Oh my! You are certainly a genius! This will let me finish my work perfectly! Thank you!”",
+      "wrong": "The satyr looks down at himself. Whatever this magic does, it hasn’t brought back his youth. “Why did you have to waste my short time?” He takes his unicorn hair back.",
+      "failure": "The satyr searches his reflection for a change. “It did not work? Give me back my payment, NOW!” He takes his unicorn hair back.",
+      "refusal": "“Are you playing with me? Don’t joke… Why would you give me a ray of hope only to take it away?” The clockmaker leaves disappointed.",
+      "timeout": "The clockmaker takes out his watch. He cannot spend another moment waiting."
+    },
+    {
+      "id": "lady",
+      "name": "Elderly woman",
+      "request": "Help a tiny life bloom",
+      "acceptedEffect": "Fertility/Growth",
+      "price": 50,
+      "tip": 0,
+      "setsThumbelina": true,
+      "dialogue": [
+        "Woman  ·  Hello dear, what goods do you sell?",
+        "Apprentice  ·  I sell potions, enchantments and spells. Mainly potions though.",
+        "Woman  ·  Are you able to make a potion that would make me a mother? I’ve wished to be one for as long as possible. But I was never able to produce a child. Not even the doctors could help me.",
+        "Apprentice  ·  I… I don’t know. Let me see what I can do.",
+        "Book  ·  A potion for childbearing? I was never requested such a thing before… I mean, a child blooms like a flower, and it needs time and heavy magic."
+      ],
+      "success": "She pours the potion over her tulip seed. A flower opens around a girl the size of a thumb. “Oh my! She’s so beautiful! So small…! Oh my sweet child! Thank you, mage. I shall love her forever…! Her name will be… Thumbelina!”",
+      "wrong": "The woman pours the potion on the dirt. Its magic brings her no child. “Very well… I guess not even magic could save me from this predicament… Have a good night…”",
+      "failure": "The woman looks at the dirt, disappointed. “It did not work? What a… disappointment. Very well… Have a good night…”",
+      "refusal": "“I… I understand. Thank you for your worries dear… I’m sorry for having wasted your time…” The woman leaves in tears.",
+      "timeout": "The woman waits beside her pot until the light fades, then gathers it up and takes her leave."
+    }
+  ]
+}
