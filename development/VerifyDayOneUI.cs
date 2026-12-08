@@ -8,6 +8,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 
 public static class VerifyDayOneUI
 {
@@ -31,6 +33,90 @@ public static class VerifyDayOneUI
     }
 
     static async Task ClickAll(params string[] controls) { foreach (var label in controls) await Click(label); }
+    static async Task Frames(int count)
+    {
+        int target = Time.frameCount + count;
+        while (Time.frameCount < target) await Task.Yield();
+        Canvas.ForceUpdateCanvases();
+    }
+
+    static Vector2 HitCentre(string name)
+    {
+        var control = UnityEngine.Object.FindObjectsByType<Button>().First(b => b.name == name && b.IsInteractable());
+        var rect = (RectTransform)control.transform;
+        var centre = RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center));
+        var hits = new List<RaycastResult>();
+        EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = centre }, hits);
+        if (hits.Count == 0 || hits[0].gameObject.GetComponentInParent<Button>() != control)
+            throw new Exception("The pointer cannot reach " + name);
+        return centre;
+    }
+
+    // Exercise the Input System and EventSystem together, including Unity's physical drag threshold.
+    static async Task Drag(Mouse mouse, string source, string target)
+    {
+        await Frames(2);
+        var start = HitCentre(source);
+        var end = HitCentre(target);
+        async Task Move(Vector2 position, bool pressed, Vector2 delta)
+        {
+            var state = new MouseState { position = position, delta = delta }.WithButton(MouseButton.Left, pressed);
+            InputSystem.QueueStateEvent(mouse, state);
+            await Frames(2);
+        }
+        await Move(start, false, Vector2.zero);
+        await Move(start, true, Vector2.zero);
+        var middle = Vector2.Lerp(start, end, .5f);
+        await Move(middle, true, middle - start);
+        await Move(end, true, end - middle);
+        await Move(end, false, Vector2.zero);
+    }
+
+    public static async Task<string> Processors()
+    {
+        await ClickAll("Open the caravan", "Brewing room");
+        var mouse = InputSystem.AddDevice<Mouse>("CaravanQA");
+        try
+        {
+            await Frames(2);
+            var tab = UnityEngine.Object.FindObjectsByType<Button>().First(b => b.name == "Effect");
+            var tabCentre = HitCentre("Effect");
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = tabCentre });
+            await Frames(8);
+            if (tab.transform.Find("Button face").localScale.x <= 1.001f || HitCentre("Effect") != tabCentre)
+                throw new Exception("Button hover did not animate above its stationary hitbox");
+            var raw = UnityEngine.Object.FindObjectsByType<Image>().Single(i => i.name == "Caterpillar");
+            var iconCentre = HitCentre("Select Caterpillar");
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = iconCentre });
+            await Frames(8);
+            if (raw.rectTransform.localScale.x <= 1.001f || HitCentre("Select Caterpillar") != iconCentre)
+                throw new Exception("Ingredient hover did not animate above its stationary hitbox");
+            await Drag(mouse,"Select Caterpillar","Target");
+            if (CaravanModel.Load().State.portions.Count != 0)
+                throw new Exception("An off-target drop reserved a portion");
+            await Drag(mouse,"Select Caterpillar","Add to cauldron");
+            await Click("Target");
+            await Drag(mouse,"Select Bone","Extract");
+            await Drag(mouse,"Collect Extract output","Add to cauldron");
+            await Click("Element");
+            await Drag(mouse,"Select Feather","Dry");
+            await Drag(mouse,"Collect Dry output","Add to cauldron");
+            await Click("Brew potion");
+            var game = CaravanModel.Load();
+            if (game.State.brewedRow != 6 || !game.State.brewedTemporary || game.Stock("Feather") != 3)
+                throw new Exception("Dried Wings and independent extraction failed");
+            await ClickAll("Discard","Effect");
+            await Drag(mouse,"Select Caterpillar","Crush");
+            await Drag(mouse,"Collect Crush output","Add to cauldron");
+            await Click("Target");
+            await Drag(mouse,"Select Pearl","Add to cauldron");
+            await Click("Brew potion");
+            if (CaravanModel.Load().State.brewedRow != 16) throw new Exception("Crushed Cloak Object failed");
+            await ClickAll("Discard","Effect","To counter");
+        }
+        finally { InputSystem.RemoveDevice(mouse); }
+        return "Dragged raw materials through all three processors and into the cauldron. Temporary Wings and Cloak Object discovered.";
+    }
     static async Task Welcome()
     {
         await Click("Welcome visitor");
@@ -45,14 +131,73 @@ public static class VerifyDayOneUI
     }
     public static async Task<string> Counter()
     {
-        await ClickAll("Open the caravan","Brewing room","Select Caterpillar","Target","Select Bone","Brew potion","Recipe book","Close book","Discard","To counter");
-        await Welcome();
+        if (CaravanModel.Load().State.phase == "notice") await Click("Open the caravan");
+        await ClickAll("Brewing room","Select Caterpillar","Add to cauldron","Target","Select Bone","Add to cauldron","Brew potion","Recipe book","Close book","Discard","To counter");
+        await Click("Welcome visitor");
+        var game = CaravanModel.Load();
+        while (game.State.dialogueIndex < game.Customer.dialogue.Length - 1)
+        {
+            await Click("Continue");
+            game = CaravanModel.Load();
+        }
+        return "Gardener's full dialogue visible";
+    }
+
+    public static async Task<string> Request()
+    {
+        await Click("Continue");
         return "Elf at counter, untimed row 2 unlocked";
+    }
+
+    public static async Task<string> FilledTools()
+    {
+        await ClickAll("Brewing room", "Effect", "Select Dragon Tooth", "Crush", "Select Crystal Dew", "Extract",
+            "Element", "Select Sunflower", "Dry");
+        var state = CaravanModel.Load();
+        if (state.ToolOutput("Dry")?.material != "Sunflower" || state.ToolOutput("Crush")?.material != "Dragon Tooth"
+            || state.ToolOutput("Extract")?.material != "Crystal Dew") throw new Exception("Missing prepared portion");
+        return "Three outputs held on the workbench across a save/load";
+    }
+
+    public static async Task<string> ClearTools()
+    {
+        await ClickAll("Clear workbench", "Effect", "To counter");
+        return "Workbench cleared";
     }
     public static async Task<string> Brew()
     {
-        await ClickAll("Take order","Effect","Select Dragon Tooth","Target","Select Moss","Extract","Brew potion");
+        await ClickAll("Take order","Effect","Select Dragon Tooth","Add to cauldron","Target","Select Moss","Extract","Collect Extract output","Add to cauldron","Brew potion");
         return "Temporary Growth in crucible";
+    }
+
+    // Use the actual rendered dialogue box and all authored branches at the current Game view resolution.
+    public static async Task<string> TextFit()
+    {
+        var text = UnityEngine.Object.FindObjectsByType<Text>().Single(t=>t.alignment==TextAnchor.UpperLeft &&
+            t.text=="Make my flower bloom");
+        string original = text.text;
+        int samples = 0;
+        int smallest = int.MaxValue;
+        try
+        {
+            var day = JsonUtility.FromJson<CaravanDay>(Resources.Load<TextAsset>("CaravanDayOne").text);
+            foreach (var customer in day.customers)
+            {
+                var lines = customer.dialogue.Concat(new[]{customer.request,customer.success,customer.wrong,customer.failure,
+                    customer.timeout,customer.refusal});
+                foreach (var raw in lines)
+                {
+                    text.text = raw.Contains("  ·  ") ? raw.Substring(raw.IndexOf("  ·  ",StringComparison.Ordinal)+5) : raw;
+                    await Frames(2);
+                    if (text.cachedTextGenerator.characterCountVisible < text.text.Length)
+                        throw new Exception("Dialogue truncated: " + text.text);
+                    smallest = Math.Min(smallest,text.cachedTextGenerator.fontSizeUsedForBestFit);
+                    samples++;
+                }
+            }
+        }
+        finally { text.text = original; }
+        return $"{samples} dialogue and outcome strings fit at {Screen.width}x{Screen.height}. Smallest font size rendered: {smallest}px.";
     }
     public static async Task<string> Finish()
     {
@@ -60,7 +205,7 @@ public static class VerifyDayOneUI
         await Welcome();
         await ClickAll("Decline","Continue");
         await Welcome();
-        await ClickAll("Take order","Effect","Select Dragon Tooth","Target","Select Moss","Brew potion","Bottle potion",
+        await ClickAll("Take order","Effect","Select Dragon Tooth","Add to cauldron","Target","Select Moss","Add to cauldron","Brew potion","Bottle potion",
             "Take to counter","Give potion","Continue","Buy ingredients","Buy 1","Return to ledger","Read tomorrow’s paper","Return to title","Continue");
         var save = CaravanModel.Load().State;
         if (save.phase != "news" || !save.thumbelina || save.satisfied != 2 || !save.discoveries.Contains(2)

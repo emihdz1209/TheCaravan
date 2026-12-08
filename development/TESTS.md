@@ -2,7 +2,7 @@
 
 ## Build and environment
 
-The official Unity Pipeline reported Editor **6000.4.4f1** at the existing project path. The scene built for **StandaloneWindows64**. Final build ID `build_9793936fb395` reported **Succeeded**, 0 errors, 0 warnings, 368,885,034 bytes, and 82,334 ms. The local output is `Builds/Windows/The Caravan.exe`. Keep its data directory, DLLs and runtime directories together. The package is excluded from Git.
+The official Unity Pipeline reported Editor **6000.4.4f1** at the existing project path. The scene built for **StandaloneWindows64**. Original Day 1 build ID `build_9793936fb395` reported **Succeeded**, 0 errors, 0 warnings, 368,885,034 bytes, and 82,334 ms. The local output is `Builds/Windows/The Caravan.exe`. Keep its data directory, DLLs and runtime directories together. The package is excluded from Git.
 
 ## Observed runs
 
@@ -15,7 +15,7 @@ The official Unity Pipeline reported Editor **6000.4.4f1** at the existing proje
 | H | The Play Mode UI brewed row 2 before welcoming any customer and opened the journal. Its discovery persisted through the final Continue. Model checks verified unchanged funds and served count for experiments. |
 | I | Giving Growth to the woman showed “A daughter as small as a thumb.” A second Play Mode run refused all three visitors and showed “An empty flowerpot.” Both captures are in evidence. |
 | J | The selected Play Mode route helped the Elf, declined the Satyr, helped the woman, restocked one item for two gold and continued to the positive newspaper with **113 gold**. The all-refusal route ended at 35. Model checks also exercised timeout, failed delivery, valid wrong delivery, reward items and double-click guards. |
-| L | The final UI checks raycast each visible control at its centre, require the intended button to win the hit test and dispatch a pointer click. Compilation succeeded. The final Editor console retained two messages from a timed-out **Unity Pipeline HTTP response** during screenshot capture. Both stacks end in the package's BasePipelineServer; the capture was repeated successfully. The packaged player's smoke-run log contained no error or exception. |
+| L | The final UI checks raycast each visible control at its centre, require the intended button to win the hit test and dispatch a pointer click. Compilation succeeded. The original Day 1 Editor console retained two messages from a timed-out **Unity Pipeline HTTP response** during screenshot capture. Both stacks end in the package's BasePipelineServer; the capture was repeated successfully. The packaged player's smoke-run log contained no error or exception. |
 
 ## Standalone restart
 
@@ -25,5 +25,14 @@ The release player was launched with a disposable `THE_CARAVAN_SAVE_DIRECTORY`. 
 
 1. Run `python Tools/import_recipes.py --output <scratch-file>` and compare against the checked-in JSON. Verification produced identical SHA-256 digests, 288 unique keys, 145 named rows, 79 explicit failures and 64 blanks. Five paired result names differed as documented.
 2. In Unity choose **The Caravan → Verify Day 1 model**. The same checks are available through Pipeline script eval as `CaravanModelChecks.Run()`. They use disposable save files.
-3. Open DayOne, select a 16:9 Game view, enter Play Mode and start from the title. Run `development/VerifyDayOneUI.cs` through Pipeline script run, using the entry points `VerifyDayOneUI.Start`, `Counter`, `Brew`, `Finish`, then `Refusals` (all in the VerifyDayOneUI class). Run Finish before the Elf's service timer expires. The driver uses a temporary save path. Stop Play Mode afterward.
+3. Open DayOne, select a 16:9 Game view, enter Play Mode and start from the title. Run `development/VerifyDayOneUI.cs` through Pipeline script run, using the entry points `VerifyDayOneUI.Start`, `Processors`, `FilledTools`, `ClearTools`, `Counter`, `Request`, `TextFit`, `Brew`, `Finish`, then `Refusals` (all in the VerifyDayOneUI class). Run Finish before the Elf's service timer expires. The driver uses a temporary save path. Stop Play Mode afterward.
 
+## Hands-on brewing and typography
+
+Windows build `build_5360a3c4b2cf` succeeded with zero errors and zero warnings in 114.8 seconds. The build contains both SIL Open Font License notices in its StreamingAssets folder.
+
+- In Play Mode a virtual mouse drove Unity's Input System through the normal EventSystem. Hovering the Effect button and Caterpillar icon animated their artwork while their centre hit points remained stationary. An off-target drop left the workbench empty.
+- Dragged raw Caterpillar into the cauldron, Bone into the extractor, and Feather into the dryer. Dragging both tool outputs into the cauldron brewed temporary Wings (row 6). Sending Caterpillar through the mortar and adding raw Pearl brewed Cloak Object (row 16).
+- All three tools held independent outputs simultaneously across save/load. Occupied-tool and conflicting-preparation checks preserved the original portions. A migrated version-one save with an unfinished dry and temporary recipe produced the original result.
+- The click-only route still served the Elf and woman, bought one ingredient, and restored the positive paper with 113 gold. Refusing all three visitors restored the alternate paper with 35 gold.
+- The 1280×720 Game view rendered every character of all 33 authored dialogue and reaction strings inside the dialogue text rectangle. Minimum rendered body size in that check was 15 pixels. Inspected the long Elf paragraph on the painted parchment and all three labeled product sprites in their collection trays.

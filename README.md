@@ -2,7 +2,9 @@
 
 Open `Assets/_TheCaravan/Scenes/DayOne.unity` in Unity **6000.4.4f1** and press Play, or launch `Builds/Windows/The Caravan.exe` with its companion files alongside it.
 
-Choose **New Game** to meet the talking book and read Papa Bear's notice. At the counter, welcome a visitor or open the brewing room to experiment. Choose an Effect and a Target from the cupboard. Elements and preparations are optional. Click an ingredient or drag it to the crucible. Brew, bottle, return to the counter, and decide whether to give the potion. The book records named formulas as soon as you make them. Between customers, experiments use stock and take as long as you like.
+Choose **New Game** to meet the talking book and read Papa Bear's notice. At the counter, welcome a visitor or open the brewing room to experiment. Each brew needs an Effect and a Target from the cupboard. An Element is optional.
+
+Drag a raw ingredient straight into the cauldron, or drop it on the dryer, mortar, or extractor first. Pick up the dried ingredient, powder, or extract from the tool and drop it into the cauldron. You can also click an ingredient and then its destination. Brew, bottle, return to the counter, and decide whether to give the potion. The book records named formulas as soon as you make them. Between customers, experiments use stock and take as long as you like.
 
 Complete or refuse all three encounters to reach the ledger. You can buy ingredients before reading the Day 2 newspaper. **Continue** resumes the latest checkpoint. The game saves under Unity's local persistent data directory. For QA, setting `THE_CARAVAN_SAVE_DIRECTORY` on the player process redirects saves to a separate folder.
 
