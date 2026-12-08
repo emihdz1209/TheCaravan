@@ -36,6 +36,7 @@ public sealed class CaravanModel
         catalog = ReadData<CaravanCatalog>("CaravanRecipes");
         day = ReadData<CaravanDay>("CaravanDayOne");
         formulas = catalog.recipes.ToDictionary(r => (r.effect, r.target, r.element, r.prep));
+        if (State.version == 1) MigrateWorkbench();
     }
 
     private static T ReadData<T>(string resource)
@@ -74,7 +75,7 @@ public sealed class CaravanModel
             try
             {
                 var s = JsonUtility.FromJson<CaravanSave>(File.ReadAllText(candidate));
-                if (s != null && s.version == 1 && s.index >= 0 && s.index < 3 && s.inventory != null &&
+                if (s != null && (s.version == 1 || s.version == 2 && s.portions != null) && s.index >= 0 && s.index < 3 && s.inventory != null &&
                     s.inventory.Count == 13 && s.discoveries != null && s.settlements != null &&
                     Array.IndexOf(Phases, s.phase) >= 0) return s;
             }
@@ -179,30 +180,90 @@ public sealed class CaravanModel
     private bool CanBrew => State.phase == "accepted" || State.phase == "waiting";
     private bool CanSelect => CanBrew && State.brewedRow == 0 && State.bottledRow == 0;
 
-    public void Select(string material)
+    public const string Cupboard = "Cupboard", Cauldron = "Cauldron";
+
+    // A portion reserves one unit until brewing commits the inventory cost.
+    public int Available(string material) => Stock(material) - State.portions.Count(p => p.material == material);
+    public CaravanPortion ToolOutput(string tool) => State.portions.Find(p => p.place == tool);
+    private string Category(string material) => catalog.materials.FirstOrDefault(m => m.name == material)?.category;
+
+    private void MigrateWorkbench()
     {
-        if (!CanSelect || Stock(material) < 1) return;
-        var entry = catalog.materials.FirstOrDefault(m => m.name == material);
-        if (entry == null) return;
-        switch (entry.category)
+        State.portions = new List<CaravanPortion>();
+        if (State.brewedRow == 0 && State.bottledRow == 0)
         {
-            case "Effect": State.effect = State.effect == material ? "" : material; break;
-            case "Target": State.target = State.target == material ? "" : material; break;
-            case "Element": State.element = State.element == material ? "" : material; break;
+            foreach (string material in new[] {State.effect, State.target, State.element})
+            {
+                if (string.IsNullOrEmpty(material)) continue;
+                bool first = State.portions.Count == 0;
+                State.portions.Add(new CaravanPortion {material = material, place = Cauldron,
+                    prep = first ? State.prep : "", extracted = first && State.extract});
+            }
+            SyncMixture();
         }
-        Save();
+        State.version = 2;
     }
 
-    public void Prepare(string prep)
+    // Queues, transfers and recipe-role replacements are atomic. A rejected drop
+    // leaves the ingredient exactly where the player picked it up.
+    public string MoveIngredient(string material, string source, string destination)
+    {
+        if (!CanSelect) return "Finish the current potion first.";
+        string category = Category(material);
+        if (category == null) return "Choose a cupboard ingredient.";
+        if (source != Cupboard && source != "Dry" && source != "Crush" && source != "Extract")
+            return "Pick up an ingredient from the cupboard or a finished tool.";
+        if (destination != Cauldron && destination != "Dry" && destination != "Crush" && destination != "Extract")
+            return "Choose the crucible or a preparation tool.";
+        var portion = source == Cupboard ? null : ToolOutput(source);
+        if (source == Cupboard && Available(material) <= 0 || source != Cupboard && (portion == null || portion.material != material))
+            return "This ingredient is already in use.";
+        if (source == destination) return "";
+        var item = portion ?? new CaravanPortion { material = material, prep = "" };
+        if (destination == Cauldron)
+        {
+            var previous = State.portions.Find(p => p.place == Cauldron && Category(p.material) == category);
+            if (!string.IsNullOrEmpty(item.prep) && State.portions.Any(p => p.place == Cauldron &&
+                p != previous && !string.IsNullOrEmpty(p.prep) && p.prep != item.prep))
+                return "A recipe can use dried or crushed ingredients. Clear the crucible to change preparation.";
+            if (previous != null) State.portions.Remove(previous);
+        }
+        else
+        {
+            if (ToolOutput(destination) != null) return "Collect this tool’s finished ingredient first.";
+            if (destination == "Extract") item.extracted = true;
+            else item.prep = destination;
+        }
+        item.place = destination;
+        if (portion == null) State.portions.Add(item);
+        SyncMixture();
+        Save();
+        return "";
+    }
+
+    private void SyncMixture()
+    {
+        State.effect = State.target = State.element = State.prep = "";
+        State.extract = false;
+        foreach (var portion in State.portions)
+        {
+            if (portion.place != Cauldron) continue;
+            switch (Category(portion.material))
+            {
+                case "Effect": State.effect = portion.material; break;
+                case "Target": State.target = portion.material; break;
+                case "Element": State.element = portion.material; break;
+            }
+            if (!string.IsNullOrEmpty(portion.prep)) State.prep = portion.prep;
+            State.extract |= portion.extracted;
+        }
+    }
+
+    public void ClearWorkbench()
     {
         if (!CanSelect) return;
-        switch (prep)
-        {
-            case "Extract": State.extract = !State.extract; break;
-            case "Dry":
-            case "Crush": State.prep = State.prep == prep ? "" : prep; break;
-            default: return;
-        }
+        State.portions.Clear();
+        SyncMixture();
         Save();
     }
 
@@ -214,6 +275,7 @@ public sealed class CaravanModel
         if (used.Any(m => Stock(m) <= 0)) return false;
         foreach (string material in used)
             State.inventory.Find(s => s.name == material).quantity--;
+        State.portions.RemoveAll(p => p.place == Cauldron);
         State.brewedRow = recipe.row;
         State.brewedTemporary = !recipe.failed && State.extract;
         if (!recipe.failed && !State.discoveries.Contains(recipe.row)) State.discoveries.Add(recipe.row);

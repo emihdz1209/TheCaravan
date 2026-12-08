@@ -56,9 +56,16 @@ public class CaravanStock
 }
 
 [Serializable]
+public class CaravanPortion
+{
+    public string material, place, prep;
+    public bool extracted;
+}
+
+[Serializable]
 public class CaravanSave
 {
-    public int version = 1;
+    public int version = 2;
     public string phase = "arrival", view = "counter";
     public int index, dialogueIndex, gold, income, spent, satisfied, served;
     public bool thumbelina, unicornHair;
@@ -70,4 +77,5 @@ public class CaravanSave
     public List<CaravanStock> inventory = new List<CaravanStock>();
     public List<CaravanSettlement> settlements = new List<CaravanSettlement>();
     public List<int> discoveries = new List<int>();
+    public List<CaravanPortion> portions = new List<CaravanPortion>();
 }

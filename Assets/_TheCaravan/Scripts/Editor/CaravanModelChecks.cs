@@ -24,6 +24,38 @@ public static class CaravanModelChecks
             Check(catalog.Count(r => !r.failed) == 145 && catalog.Count(r => r.failed) == 143, "workbook counts");
             Check(catalog.Select(r => (r.effect, r.target, r.element, r.prep)).Distinct().Count() == 288, "unique keys");
 
+            // A prepared item stays in the tool until collected, including across reload.
+            Move(game, "Caterpillar", CaravanModel.Cupboard, "Dry");
+            Check(game.Available("Caterpillar") == 3 && game.Stock("Caterpillar") == 4 &&
+                game.State.effect == "", "drying reserves one material without adding it to the crucible");
+            Check(game.MoveIngredient("Bone", CaravanModel.Cupboard, "Dry") != "" && game.Available("Bone") == 4,
+                "occupied processor rejects a second drop");
+            game = CaravanModel.Load(path);
+            Check(game.ToolOutput("Dry")?.material == "Caterpillar", "tool resumes with prepared output");
+            Move(game, "Caterpillar", "Dry", "Extract");
+            Move(game, "Caterpillar", "Extract", CaravanModel.Cauldron);
+            Move(game, "Bone", CaravanModel.Cupboard, "Crush");
+            Check(game.MoveIngredient("Bone", "Crush", CaravanModel.Cauldron) != "" &&
+                game.ToolOutput("Crush")?.material == "Bone" && game.State.prep == "Dry" && game.State.extract,
+                "conflicting preparation preserves both portions");
+            game.ClearWorkbench();
+            Check(game.Available("Caterpillar") == 4 && game.Available("Bone") == 4, "clearing releases reservations");
+            // Original version-one saves recorded only the recipe slots and batch preparation.
+            var old = game.State;
+            old.version = 1;
+            old.effect = "Caterpillar";
+            old.target = "Bone";
+            old.element = "Feather";
+            old.prep = "Dry";
+            old.extract = true;
+            game.Save();
+            game = CaravanModel.Load(path);
+            Check(game.State.version == 2 && game.State.portions.Count == 3 && game.Brew() &&
+                game.State.brewedRow == 6 && game.State.brewedTemporary, "original unbrewed save resumes correctly");
+
+            game = CaravanModel.NewGame(path);
+            game.Advance();
+            game.Advance();
             int openingGold = game.State.gold;
             Make(game, 6, true);
             Check(game.State.bottledTemporary && game.State.discoveries.Contains(6), "dry plus temporary, discovery");
@@ -126,12 +158,27 @@ public static class CaravanModelChecks
     {
         var recipe = game.Recipe(row);
         Check(!game.Brew(), "missing required materials");
-        game.Select(recipe.effect);
-        game.Select(recipe.target);
-        if (!string.IsNullOrEmpty(recipe.element)) game.Select(recipe.element);
-        if (!string.IsNullOrEmpty(recipe.prep)) game.Prepare(recipe.prep);
-        if (extract) game.Prepare("Extract");
+        string source = CaravanModel.Cupboard;
+        if (!string.IsNullOrEmpty(recipe.prep))
+        {
+            Move(game, recipe.effect, source, recipe.prep);
+            source = recipe.prep;
+        }
+        if (extract)
+        {
+            Move(game, recipe.effect, source, "Extract");
+            source = "Extract";
+        }
+        Move(game, recipe.effect, source, CaravanModel.Cauldron);
+        Move(game, recipe.target, CaravanModel.Cupboard, CaravanModel.Cauldron);
+        if (!string.IsNullOrEmpty(recipe.element)) Move(game, recipe.element, CaravanModel.Cupboard, CaravanModel.Cauldron);
         Check(game.Brew() && game.State.brewedRow == row && game.Bottle(), "brew and bottle row " + row);
+    }
+
+    private static void Move(CaravanModel game, string material, string from, string to)
+    {
+        string reason = game.MoveIngredient(material, from, to);
+        Check(string.IsNullOrEmpty(reason), $"moving {material} from {from} to {to}: {reason}");
     }
 
     private static void Check(bool passed, string assertion)
