@@ -14,10 +14,15 @@ public static class CaravanSceneAuthoring
     public static void BuildScene()
     {
         var scene = SceneManager.GetSceneByPath(ScenePath);
+        for (int i = 0; i < SceneManager.sceneCount; i++)
+        {
+            if (SceneManager.GetSceneAt(i).isDirty)
+                throw new InvalidOperationException("Save open scene edits before rebuilding Day One.");
+        }
         if (!scene.IsValid())
         {
-            scene = File.Exists(ScenePath) ? EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive)
-                : EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            scene = File.Exists(ScenePath) ? EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single)
+                : EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         }
         SceneManager.SetActiveScene(scene);
         var game = scene.GetRootGameObjects().Select(x => x.GetComponent<CaravanGame>()).FirstOrDefault(x => x);
