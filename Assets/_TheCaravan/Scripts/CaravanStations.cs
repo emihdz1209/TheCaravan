@@ -130,7 +130,7 @@ public partial class CaravanGame
         if (phase != "reaction") Hotspot("Enter the brewing room", 56, 765, 232, 205, () => ChangeStation("brew"));
 
         OrderTicket();
-        Cut("dialogue", 297, 730, 1233, 347);
+        Cut("dialogue", 297, 694, 1233, 383);
         string dialogue = phase switch
         {
             "waiting" => "The counter is yours. Welcome the next visitor, or take a moment to experiment in the brewing room.",
@@ -149,11 +149,11 @@ public partial class CaravanGame
             speaker = dialogue.Substring(0, separator);
             dialogue = dialogue.Substring(separator + 5);
         }
-        Label(speaker, 498, 776, 760, 44, 31, StationInk);
-        var line = Label(dialogue, 498, 819, 830, 128, 28, StationInk, TextAnchor.UpperLeft);
+        Label(speaker, 521, 775, 780, 48, 34, StationInk).font = displayFont;
+        var line = Label(dialogue, 521, 824, 778, 122, 30, StationInk, TextAnchor.UpperLeft);
         line.resizeTextForBestFit = true;
         line.resizeTextMinSize = 23;
-        line.resizeTextMaxSize = 28;
+        line.resizeTextMaxSize = 30;
         CounterChoices(phase);
         StationHeader(false);
     }
@@ -192,21 +192,36 @@ public partial class CaravanGame
         }
     }
 
+    string heldMaterial, heldSource, stationMessage;
+    CaravanModel workbenchOwner;
+
     void Brewery()
     {
+        if (workbenchOwner != model)
+        {
+            workbenchOwner = model;
+            heldMaterial = heldSource = stationMessage = null;
+            shelf = "Effect";
+        }
         Art("table", 0, 0, 1920, 1080);
         var state = model.State;
         bool mixed = state.brewedRow > 0 || state.bottledRow > 0 || !CanUseStation();
-        Cut("fire", 255, 543, 175, 190);
-        var cauldron = Cut("crucible", 63, 340, 613, 336);
-        Cut("bellow", 72, 628, 207, 88);
-        PreparationTool("Dry", state.prep == "Dry" ? "dryer (working)" : "dryer (empty)", 64, state.prep == "Dry", mixed);
-        PreparationTool("Crush", "mortar", 270, state.prep == "Crush", mixed);
-        PreparationTool("Extract", "extraction", 476, state.extract, mixed);
+        Cut("fire", 255, 575, 175, 152);
+        var cauldron = Cut("crucible", 80, 401, 568, 241);
+        Cut("bellow", 75, 626, 198, 77);
+        if (!mixed)
+        {
+            var add = Hotspot("Add to cauldron", 82, 398, 560, 249,
+                () => DropHeld(CaravanModel.Cauldron), cauldron);
+            add.gameObject.AddComponent<CaravanDropZone>().destination = CaravanModel.Cauldron;
+        }
+        PreparationTool("Dry", model.ToolOutput("Dry") != null ? "dryer (working)" : "dryer (empty)", 42, mixed);
+        PreparationTool("Crush", "mortar", 257, mixed);
+        PreparationTool("Extract", "extraction", 472, mixed);
 
         // The ingredient cupboard stays clear of the order ticket at all three shelf sizes.
         Panel(718, 134, 714, 584, StationPlum);
-        Label("Ingredient cupboard", 749, 147, 646, 56, 38, StationPaper);
+        Label("Ingredient cupboard", 749, 147, 646, 56, 42, StationPaper).font = displayFont;
         for (int i = 0; i < 3; i++)
         {
             string category = i == 0 ? "Effect" : i == 1 ? "Target" : "Element";
@@ -217,7 +232,7 @@ public partial class CaravanGame
         int slot = 0;
         foreach (string material in model.Materials(shelf))
         {
-            IngredientCard(material, slot++, mixed, cauldron.rectTransform);
+            IngredientCard(material, slot++, mixed);
         }
         OrderTicket();
         Button("Recipe book", 1531, 745, 287, 62, OpenBook);
@@ -228,43 +243,85 @@ public partial class CaravanGame
         StationHeader(true);
     }
 
-    void PreparationTool(string action, string sprite, float x, bool selected, bool mixed)
+    void HoldItem(string material, string source)
     {
-        Cut(sprite, x + 7, 130, 158, 133);
-        var b = Button(action, x, 267, 174, 57,
-            () => { model.Prepare(action); Show("brew"); }, 26);
-        b.interactable = !mixed;
-        if (!mixed)
-            Hotspot("Use " + action, x, 126, 174, 135, () => { model.Prepare(action); Show("brew"); });
-        if (selected) Panel(x + 10, 320, 154, 4, StationGold);
+        bool release = heldMaterial == material && heldSource == source;
+        heldMaterial = release ? null : material;
+        heldSource = release ? null : source;
+        stationMessage = null;
+        Show("brew");
     }
 
-    void IngredientCard(string material, int slot, bool mixed, RectTransform dropTarget)
+    void DropHeld(string destination)
     {
-        var state = model.State;
+        if (string.IsNullOrEmpty(heldMaterial))
+        {
+            stationMessage = "Choose an ingredient first, or drag one here.";
+            Show("brew");
+            return;
+        }
+        DropItem(heldMaterial, heldSource, destination);
+    }
+
+    void DropItem(string material, string source, string destination)
+    {
+        stationMessage = model.MoveIngredient(material, source, destination);
+        if (string.IsNullOrEmpty(stationMessage)) heldMaterial = heldSource = null;
+        Show("brew");
+    }
+
+    static string PortionArt(CaravanPortion portion)
+    {
+        if (portion.place == "Extract") return "Extraction";
+        if (portion.prep == "Crush") return "Powder";
+        if (portion.prep == "Dry") return portion.material + "_dried";
+        return portion.extracted ? "Extraction" : portion.material;
+    }
+
+    void Draggable(string name, Image icon, float x, float y, float w, float h, string material, string source)
+    {
+        var hit = Hotspot(name, x, y, w, h, () => HoldItem(material, source), icon);
+        var drag = hit.gameObject.AddComponent<CaravanIngredientDrag>();
+        drag.Configure(icon, destination => DropItem(material, source, destination));
+    }
+
+    void PreparationTool(string action, string art, float x, bool locked)
+    {
+        var tool = Cut(art, x + 10, 111, 176, 132);
+        Panel(x, 243, 195, 46, StationPlum);
+        Label(action, x + 5, 244, 185, 42, 27, StationPaper, TextAnchor.MiddleCenter);
+        if (!locked)
+        {
+            var hit = Hotspot(action, x, 112, 195, 176, () => DropHeld(action), tool);
+            hit.gameObject.AddComponent<CaravanDropZone>().destination = action;
+        }
+
+        var portion = model.ToolOutput(action);
+        if (portion == null) return;
+        bool held = heldSource == action && heldMaterial == portion.material;
+        Panel(x, 296, 195, 96, held ? StationGold : StationPaper);
+        var icon = Cut(PortionArt(portion), x + 5, 302, 63, 81);
+        string finish = action == "Dry" ? "Dried" : action == "Crush" ? "Crushed" : "Extract";
+        Label(finish, x + 71, 299, 119, 30, 21, StationTeal);
+        Label(portion.material, x + 71, 328, 119, 60, 25, StationInk);
+        if (!locked)
+            Draggable("Collect " + action + " output", icon, x, 295, 195, 98, portion.material, action);
+    }
+
+    void IngredientCard(string material, int slot, bool locked)
+    {
         float x = 748 + (slot % 3) * 219;
         float y = 296 + (slot / 3) * 202;
-        int stock = model.Stock(material);
-        bool chosen = material == state.effect || material == state.target || material == state.element;
-        Panel(x, y, 205, 187, chosen ? StationGold : StationPaper);
-        if (chosen) Panel(x, y + 179, 205, 8, StationTeal);
-        string art = chosen && state.prep == "Dry" ? material + "_dried" :
-            chosen && state.prep == "Crush" ? "Powder" : material;
-        var icon = Cut(art, x + 38, y + 10, 126, 92);
+        int stock = model.Available(material);
+        bool held = material == heldMaterial && heldSource == CaravanModel.Cupboard;
+        Panel(x, y, 205, 187, held ? StationGold : StationPaper);
+        var icon = Cut(material, x + 38, y + 10, 126, 92);
         Label(stock.ToString(), x + 160, y + 4, 34, 36, 23, StationInk, TextAnchor.MiddleRight);
         Label(material, x + 6, y + 102, 193, 40, 26, StationInk, TextAnchor.MiddleCenter);
         if (shelf != "Element")
             Label(model.Role(material), x + 6, y + 144, 193, 32, 21, StationTeal, TextAnchor.MiddleCenter);
-        if (mixed || stock <= 0) return;
-
-        void Select()
-        {
-            model.Select(material);
-            Show("brew");
-        }
-        var hit = Hotspot("Select " + material, x, y, 205, 187, Select);
-        var drag = hit.gameObject.AddComponent<CaravanIngredientDrag>();
-        drag.Configure(icon, dropTarget, () => { if (!chosen) Select(); });
+        if (!locked && stock > 0)
+            Draggable("Select " + material, icon, x, y, 205, 187, material, CaravanModel.Cupboard);
     }
 
     void BrewStatus()
@@ -292,16 +349,41 @@ public partial class CaravanGame
             Button("Discard", 909, 943, 310, 66, () => { model.Discard(); Show("brew"); });
             return;
         }
-        string effect = string.IsNullOrEmpty(s.effect) ? "Select an Effect" : s.effect;
-        string target = string.IsNullOrEmpty(s.target) ? "Select a Target" : s.target;
-        string element = string.IsNullOrEmpty(s.element) ? "" : " + " + s.element;
-        Label("In the crucible", 343, 764, 840, 53, 35, StationGold);
-        Label(effect + " + " + target + element, 343, 825, 1038, 62, 36, StationPaper);
-        var actions = new List<string>();
-        if (!string.IsNullOrEmpty(s.prep)) actions.Add(s.prep == "Dry" ? "Dried · Additive" : "Ground · Enchantment");
-        if (s.extract) actions.Add("Extracted · Temporary");
-        string hint = actions.Count > 0 ? string.Join("   /   ", actions) : "Element and preparation are optional.";
-        Label(hint, 344, 905, 676, 99, 26, StationPaper);
+        Label("In the crucible", 343, 759, 966, 49, 34, StationGold);
+        int column = 0;
+        foreach (string material in new[] {s.effect, s.target, s.element})
+        {
+            float x = 344 + column * 346;
+            string role = column == 0 ? "Effect" : column == 1 ? "Target" : "Element · optional";
+            column++;
+            var portion = s.portions.Find(p => p.place == CaravanModel.Cauldron && p.material == material);
+            if (portion == null)
+            {
+                Label(role, x + 4, 817, 321, 71, 26, StationPaper);
+                continue;
+            }
+            Cut(PortionArt(portion), x + 3, 812, 83, 77);
+            Label(material, x + 96, 810, 235, 47, 28, StationPaper);
+            string prep = portion.prep == "Dry" ? "Dried" : portion.prep == "Crush" ? "Crushed" : "";
+            if (portion.extracted) prep += prep.Length == 0 ? "Extract" : " · Extract";
+            Label(prep, x + 97, 856, 230, 32, 21, StationGold);
+        }
+        string hint = stationMessage;
+        if (string.IsNullOrEmpty(hint))
+        {
+            if (!string.IsNullOrEmpty(heldMaterial))
+                hint = heldMaterial + " selected. Click a tool or the crucible.";
+            else if (s.portions.Exists(p => p.place != CaravanModel.Cauldron))
+                hint = "Drag the finished item beneath its tool into the crucible.";
+            else hint = "Drag an ingredient to a tool or the crucible. You can also click an item, then its destination.";
+        }
+        Label(hint, 343, 906, 663, 112, 25, StationPaper);
+        if (s.portions.Count > 0)
+            Button("Clear workbench", 1065, 877, 309, 47, () => {
+                model.ClearWorkbench();
+                heldMaterial = heldSource = stationMessage = null;
+                Show("brew");
+            }, 23);
         var brew = Button("Brew potion", 1051, 935, 340, 76, () => { model.Brew(); Show("brew"); });
         brew.interactable = !string.IsNullOrEmpty(s.effect) && !string.IsNullOrEmpty(s.target);
     }
@@ -309,20 +391,22 @@ public partial class CaravanGame
     bool CanUseStation() => model.State.phase == "accepted" || model.State.phase == "waiting";
 }
 
-// Dragging and clicking use the same inventory selection. A dropped ingredient
-// toggles on only when released over the cauldron; stock is consumed at brew.
+// A single hit area covers each illustrated processor and its label.
+public sealed class CaravanDropZone : MonoBehaviour
+{
+    public string destination;
+}
+
 public sealed class CaravanIngredientDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
     Image source;
-    RectTransform target;
-    Action select;
+    Action<string> drop;
     Image ghost;
 
-    public void Configure(Image image, RectTransform dropTarget, Action onSelected)
+    public void Configure(Image image, Action<string> onDrop)
     {
         source = image;
-        target = dropTarget;
-        select = onSelected;
+        drop = onDrop;
     }
 
     public void OnBeginDrag(PointerEventData eventData)
@@ -349,8 +433,9 @@ public sealed class CaravanIngredientDrag : MonoBehaviour, IBeginDragHandler, ID
     public void OnEndDrag(PointerEventData eventData)
     {
         RemoveGhost();
-        if (RectTransformUtility.RectangleContainsScreenPoint(target, eventData.position, eventData.pressEventCamera))
-            select?.Invoke();
+        var hit = eventData.pointerCurrentRaycast.gameObject;
+        var zone = hit ? hit.GetComponentInParent<CaravanDropZone>() : null;
+        if (zone != null) drop(zone.destination);
     }
 
     void OnDisable() => RemoveGhost();

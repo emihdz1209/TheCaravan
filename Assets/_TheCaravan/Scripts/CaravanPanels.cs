@@ -91,7 +91,7 @@ public partial class CaravanGame
         Cut("Caravan", 748, 124, 1100, 635);
         Cut("book_sprites_talking", 175, 240, 215, 518);
         Cut("dialogue", 165, 683, 1590, 340).preserveAspect = false;
-        Label("The apprentice", 444, 738, 1040, 50, 32, PageAccent).fontStyle = FontStyle.Bold;
+        Label("The apprentice", 444, 738, 1040, 50, 36, PageAccent).font = displayFont;
         Label("“Great! We made it to Fairy Tale Land!”", 444, 795, 1090, 60, 40, PageInk);
         Label("Your donkey comes to a halt. A scroll appears in the road.", 444, 860, 1100, 55, 30, PageInk);
         Button("Read the scroll", 1280, 945, 400, 80, () => { model.Advance(); Show("bank"); });
@@ -116,7 +116,7 @@ public partial class CaravanGame
 
     void Heading(string title, float x, float y, float w, float h, int size)
     {
-        Label(title, x, y, w, h, size, PageInk, Centered).fontStyle = FontStyle.Bold;
+        Label(title, x, y, w, h, size, PageInk, Centered).font = displayFont;
     }
 
     List<string> JournalMaterials()

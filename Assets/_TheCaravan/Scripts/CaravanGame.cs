@@ -18,14 +18,15 @@ public partial class CaravanGame : MonoBehaviour
     private readonly Dictionary<string, Illustration> illustrations = new Dictionary<string, Illustration>(StringComparer.Ordinal);
     private readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
     private RectTransform frame, page;
-    private Font font;
+    private Font bodyFont, displayFont;
     private CaravanModel model;
     private string view, bookReturn = "counter";
 
     private void Awake()
     {
         foreach (var item in artwork) illustrations.Add(item.texture.name, item);
-        font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        bodyFont = Resources.Load<Font>("CaravanType/GentiumBookPlus-Regular");
+        displayFont = Resources.Load<Font>("CaravanType/Almendra-Regular");
         var canvasObject = new GameObject("Caravan canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         canvasObject.transform.SetParent(transform, false);
         canvasObject.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
@@ -146,8 +147,13 @@ public partial class CaravanGame : MonoBehaviour
     private Text Label(string value, float x, float y, float w, float h, int size, Color color, TextAnchor align = TextAnchor.MiddleLeft)
     {
         var label = Place("Text", x, y, w, h).gameObject.AddComponent<Text>();
-        label.font = font;
+        label.font = bodyFont;
         label.fontSize = size;
+        label.horizontalOverflow = HorizontalWrapMode.Wrap;
+        label.verticalOverflow = VerticalWrapMode.Truncate;
+        label.resizeTextForBestFit = true;
+        label.resizeTextMaxSize = size;
+        label.resizeTextMinSize = Mathf.RoundToInt(size * .75f);
         label.color = color;
         label.alignment = align;
         label.text = value;
@@ -156,7 +162,7 @@ public partial class CaravanGame : MonoBehaviour
         return label;
     }
 
-    private Button Hotspot(string accessibleName, float x, float y, float w, float h, Action click)
+    private Button Hitbox(string accessibleName, float x, float y, float w, float h, Action click)
     {
         var img = Panel(x,y,w,h,Color.clear);
         img.gameObject.name = accessibleName;
@@ -167,20 +173,53 @@ public partial class CaravanGame : MonoBehaviour
         return btn;
     }
 
+    private Button Hotspot(string accessibleName, float x, float y, float w, float h, Action click, Image animatedArt = null)
+    {
+        var btn = Hitbox(accessibleName, x, y, w, h, click);
+        var hover = btn.gameObject.AddComponent<CaravanHover>();
+        if (animatedArt)
+        {
+            hover.Configure(btn, animatedArt, CaravanHover.Style.Ingredient);
+        }
+        else
+        {
+            // Some buttons are already painted into a complete scene illustration.
+            var mark = Panel(x + w * .25f, y + h * .85f, w * .5f, 3f, new Color(1f,.87f,.58f,.94f));
+            mark.name = "Gilded underline";
+            var rect = mark.rectTransform;
+            rect.SetParent(btn.transform, false);
+            rect.anchorMin = rect.anchorMax = new Vector2(.5f, .15f);
+            rect.pivot = new Vector2(.5f, .5f);
+            rect.anchoredPosition = Vector2.zero;
+            hover.Configure(btn, mark, CaravanHover.Style.Underline);
+        }
+        return btn;
+    }
+
     private Button Button(string title, float x, float y, float w, float h, Action click, int size = 28)
     {
-        var btn = Hotspot(title, x, y, w, h, click);
-        btn.image.color = new Color(.235f,.156f,.29f,.98f);
+        var btn = Hitbox(title, x, y, w, h, click);
+        var plate = Panel(x, y, w, h, new Color(.235f,.156f,.29f,.98f));
+        plate.name = "Button face";
+        plate.rectTransform.SetParent(btn.transform, false);
+        plate.rectTransform.anchorMin = Vector2.zero;
+        plate.rectTransform.anchorMax = Vector2.one;
+        plate.rectTransform.pivot = new Vector2(.5f,.5f);
+        plate.rectTransform.sizeDelta = Vector2.zero;
+        plate.rectTransform.anchoredPosition = Vector2.zero;
+        btn.targetGraphic = plate;
         var colors = btn.colors;
         colors.highlightedColor = new Color(1.25f,1.24f,1.18f);
         colors.pressedColor = new Color(.74f,.86f,.9f);
         colors.disabledColor = new Color(.68f,.61f,.66f,.7f);
         btn.colors = colors;
-        var edge = btn.gameObject.AddComponent<Outline>();
+        var edge = plate.gameObject.AddComponent<Outline>();
         edge.effectColor = new Color(.74f,.62f,.74f,.9f);
         edge.effectDistance = new Vector2(1.6f,-1.6f);
         var text = Label(title,x+7,y,w-14,h,size,new Color(1f,.95f,.83f),TextAnchor.MiddleCenter);
-        text.rectTransform.SetParent(btn.transform, true);
+        text.font = displayFont;
+        text.rectTransform.SetParent(plate.transform, true);
+        btn.gameObject.AddComponent<CaravanHover>().Configure(btn, plate, CaravanHover.Style.Button);
         return btn;
     }
 }
