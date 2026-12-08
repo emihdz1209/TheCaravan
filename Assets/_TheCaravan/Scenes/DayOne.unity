@@ -1,0 +1,936 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!29 &1
+OcclusionCullingSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_OcclusionBakeSettings:
+    smallestOccluder: 5
+    smallestHole: 0.25
+    backfaceThreshold: 100
+  m_SceneGUID: 00000000000000000000000000000000
+  m_OcclusionCullingData: {fileID: 0}
+--- !u!104 &2
+RenderSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 10
+  m_Fog: 0
+  m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  m_FogMode: 3
+  m_FogDensity: 0.01
+  m_LinearFogStart: 0
+  m_LinearFogEnd: 300
+  m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
+  m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
+  m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+  m_AmbientIntensity: 1
+  m_AmbientMode: 3
+  m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
+  m_SkyboxMaterial: {fileID: 0}
+  m_HaloStrength: 0.5
+  m_FlareStrength: 1
+  m_FlareFadeSpeed: 3
+  m_HaloTexture: {fileID: 0}
+  m_SpotCookie: {fileID: 10001, guid: 0000000000000000e000000000000000, type: 0}
+  m_DefaultReflectionMode: 0
+  m_DefaultReflectionResolution: 128
+  m_ReflectionBounces: 1
+  m_ReflectionIntensity: 1
+  m_CustomReflection: {fileID: 0}
+  m_Sun: {fileID: 0}
+  m_UseRadianceAmbientProbe: 0
+--- !u!157 &3
+LightmapSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 13
+  m_BakeOnSceneLoad: 0
+  m_GISettings:
+    serializedVersion: 2
+    m_BounceScale: 1
+    m_IndirectOutputScale: 1
+    m_AlbedoBoost: 1
+    m_EnvironmentLightingMode: 0
+    m_EnableBakedLightmaps: 0
+    m_EnableRealtimeLightmaps: 0
+  m_LightmapEditorSettings:
+    serializedVersion: 12
+    m_Resolution: 2
+    m_BakeResolution: 40
+    m_AtlasSize: 1024
+    m_AO: 0
+    m_AOMaxDistance: 1
+    m_CompAOExponent: 1
+    m_CompAOExponentDirect: 0
+    m_ExtractAmbientOcclusion: 0
+    m_Padding: 2
+    m_LightmapParameters: {fileID: 0}
+    m_LightmapsBakeMode: 1
+    m_TextureCompression: 1
+    m_ReflectionCompression: 2
+    m_MixedBakeMode: 2
+    m_BakeBackend: 2
+    m_PVRSampling: 1
+    m_PVRDirectSampleCount: 32
+    m_PVRSampleCount: 512
+    m_PVRBounces: 2
+    m_PVREnvironmentSampleCount: 256
+    m_PVREnvironmentReferencePointCount: 2048
+    m_PVRFilteringMode: 1
+    m_PVRDenoiserTypeDirect: 1
+    m_PVRDenoiserTypeIndirect: 1
+    m_PVRDenoiserTypeAO: 1
+    m_PVRFilterTypeDirect: 0
+    m_PVRFilterTypeIndirect: 0
+    m_PVRFilterTypeAO: 0
+    m_PVREnvironmentMIS: 1
+    m_PVRCulling: 1
+    m_PVRFilteringGaussRadiusDirect: 1
+    m_PVRFilteringGaussRadiusIndirect: 1
+    m_PVRFilteringGaussRadiusAO: 1
+    m_PVRFilteringAtrousPositionSigmaDirect: 0.5
+    m_PVRFilteringAtrousPositionSigmaIndirect: 2
+    m_PVRFilteringAtrousPositionSigmaAO: 1
+    m_ExportTrainingData: 0
+    m_TrainingDataDestination: TrainingData
+    m_LightProbeSampleCountMultiplier: 4
+  m_LightingDataAsset: {fileID: 20201, guid: 0000000000000000f000000000000000, type: 0}
+  m_LightingSettings: {fileID: 0}
+--- !u!196 &4
+NavMeshSettings:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_BuildSettings:
+    serializedVersion: 3
+    agentTypeID: 0
+    agentRadius: 0.5
+    agentHeight: 2
+    agentSlope: 45
+    agentClimb: 0.4
+    ledgeDropHeight: 0
+    maxJumpAcrossDistance: 0
+    minRegionArea: 2
+    manualCellSize: 0
+    cellSize: 0.16666667
+    manualTileSize: 0
+    tileSize: 256
+    buildHeightMesh: 0
+    maxJobWorkers: 0
+    preserveTilesOutsideBounds: 0
+    debug:
+      m_Flags: 0
+  m_NavMeshData: {fileID: 0}
+--- !u!1 &282496782
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 282496785}
+  - component: {fileID: 282496784}
+  - component: {fileID: 282496783}
+  m_Layer: 0
+  m_Name: Stage camera
+  m_TagString: MainCamera
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!81 &282496783
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 282496782}
+  m_Enabled: 1
+--- !u!20 &282496784
+Camera:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 282496782}
+  m_Enabled: 1
+  serializedVersion: 2
+  m_ClearFlags: 2
+  m_BackGroundColor: {r: 0.095, g: 0.065, b: 0.125, a: 1}
+  m_projectionMatrixMode: 1
+  m_GateFitMode: 2
+  m_FOVAxisMode: 0
+  m_Iso: 200
+  m_ShutterSpeed: 0.005
+  m_Aperture: 16
+  m_FocusDistance: 10
+  m_FocalLength: 50
+  m_BladeCount: 5
+  m_Curvature: {x: 2, y: 11}
+  m_BarrelClipping: 0.25
+  m_Anamorphism: 0
+  m_SensorSize: {x: 36, y: 24}
+  m_LensShift: {x: 0, y: 0}
+  m_NormalizedViewPortRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+  near clip plane: 0.3
+  far clip plane: 1000
+  field of view: 60
+  orthographic: 1
+  orthographic size: 5
+  m_Depth: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingPath: -1
+  m_TargetTexture: {fileID: 0}
+  m_TargetDisplay: 0
+  m_TargetEye: 3
+  m_HDR: 1
+  m_AllowMSAA: 1
+  m_AllowDynamicResolution: 0
+  m_ForceIntoRT: 0
+  m_OcclusionCulling: 1
+  m_StereoConvergence: 10
+  m_StereoSeparation: 0.022
+--- !u!4 &282496785
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 282496782}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -10}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1271670702
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1271670704}
+  - component: {fileID: 1271670703}
+  m_Layer: 0
+  m_Name: The Caravan
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1271670703
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1271670702}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a179ba08289ac024fb034ca02ddb00f8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CaravanGame
+  artwork:
+  - texture: {fileID: 2800000, guid: cf1bfcdad0a82a842a66a9cc155685db, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: 94c3c854d8d33264da58f45003ae3b91, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: 62e144eae4326354c8cf52d9f504bae2, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: 5a3ee0b747dd37943a8f641dbca51645, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: d675632ae7e28814e9455d96ec7e6f19, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: 1778aa4accb9fb7458f0ab4bd39c32a4, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: 1f0bad8c0952d9045bb6bc54d0e07056, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: 27bc4a5d6aac74b4ba3a6c88e7cf6a6d, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: 25111a3534be34140bd2002f543f2f92, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: 8fad445c56fce714eaa67ad15a7ddc2b, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.026779883
+      y: 0.10678643
+      width: 0.83213586
+      height: 0.6946108
+  - texture: {fileID: 2800000, guid: 83b057e75a661434bb21d9b458a27d9c, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: 9c0afd45b34e88a41961dc0868a5ec0d, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: e1b5cddf50ad93240ab6f5b9df900a30, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: 9ab75758508412f40b0835d6e4415518, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: 832460562a0445c458278cf10e33fd3d, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: 5382afe6a5e681d49a3331df9ae5cab6, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.45052084
+      y: 0.37685186
+      width: 0.09843752
+      height: 0.24537039
+  - texture: {fileID: 2800000, guid: afae2f4b08b328644a0407430b5a5c85, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.14069264
+      y: 0.032967035
+      width: 0.74242425
+      height: 0.88461536
+  - texture: {fileID: 2800000, guid: 75e9d1a9f0d44ce489f0fcac51dee0f9, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.15800866
+      y: 0.024175825
+      width: 0.7770562
+      height: 0.8769231
+  - texture: {fileID: 2800000, guid: d89eb32bd5ba1b946bc832b43438edc3, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.060606062
+      y: 0.03076923
+      width: 0.8095238
+      height: 0.93406594
+  - texture: {fileID: 2800000, guid: 95316e43d6c6b104b9b38cd0505b6d46, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.10606061
+      y: 0.024175825
+      width: 0.76406926
+      height: 0.9131868
+  - texture: {fileID: 2800000, guid: 5ad1bcb63934cd5428c592fe21d657e8, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.084990956
+      y: 0.042662118
+      width: 0.8264014
+      height: 0.92235494
+  - texture: {fileID: 2800000, guid: 912b1e6f0eaa1cd40b2808220416777d, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.108499095
+      y: 0.025597269
+      width: 0.8028933
+      height: 0.943686
+  - texture: {fileID: 2800000, guid: 353d7725d48351d4589c773fc1227547, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.056057867
+      y: 0.04778157
+      width: 0.85714287
+      height: 0.90955627
+  - texture: {fileID: 2800000, guid: c9ca816e2f906d647a6727788ceb31f4, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.0994575
+      y: 0
+      width: 0.8318264
+      height: 0.97696245
+  - texture: {fileID: 2800000, guid: 48e2b13d32534584aa1fb19f85f9f75d, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.14466546
+      y: 0.020477816
+      width: 0.71066904
+      height: 0.93686
+  - texture: {fileID: 2800000, guid: a28f181e36107974c926b87742732015, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.09584087
+      y: 0.018771332
+      width: 0.8318264
+      height: 0.95904434
+  - texture: {fileID: 2800000, guid: 815443cd8b5784f449dc4101d6b63561, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.14104882
+      y: 0.046075087
+      width: 0.70886075
+      height: 0.912116
+  - texture: {fileID: 2800000, guid: 5427c7a3adac9f241918da58e1eb334e, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.13200723
+      y: 0.030716723
+      width: 0.7070524
+      height: 0.9479522
+  - texture: {fileID: 2800000, guid: 7d7c9ec79d159a6498322b9854ca7e2b, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.09403255
+      y: 0.017064847
+      width: 0.82278484
+      height: 0.9556314
+  - texture: {fileID: 2800000, guid: 641b81ca853c57e4db38662c2f2bff90, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.15189873
+      y: 0.03583618
+      width: 0.7251356
+      height: 0.9240615
+  - texture: {fileID: 2800000, guid: 83e7fc1cf50376c48b888b1d2c29d0a7, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.0933126
+      y: 0
+      width: 0.83514774
+      height: 0.9845679
+  - texture: {fileID: 2800000, guid: e184debb45b87834b8b2bc965efe7a61, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.0622084
+      y: 0.008230452
+      width: 0.83514774
+      height: 0.98971194
+  - texture: {fileID: 2800000, guid: a96177d0e8233784da5892108ba16cf9, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.09175739
+      y: 0.012345679
+      width: 0.83514774
+      height: 0.9855967
+  - texture: {fileID: 2800000, guid: 56e6625781026b64cae71c6d8881499b, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.051321927
+      y: 0
+      width: 0.88802487
+      height: 0.9701646
+  - texture: {fileID: 2800000, guid: 4035e72be971d3b4b8485e1924dd1d8d, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.096423015
+      y: 0
+      width: 0.85692066
+      height: 0.9927983
+  - texture: {fileID: 2800000, guid: 9a5017558c4381f4880f40c813bb0b4d, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.08087092
+      y: 0.008230452
+      width: 0.83514774
+      height: 0.9855967
+  - texture: {fileID: 2800000, guid: 2866fe7d987b52f44a9002ad90602be5, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.057542767
+      y: 0.0061728396
+      width: 0.8569207
+      height: 0.99382716
+  - texture: {fileID: 2800000, guid: 4b34fffef4249af4f855689113f85821, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.057542767
+      y: 0.007201646
+      width: 0.8351478
+      height: 0.98559666
+  - texture: {fileID: 2800000, guid: 538dbd725868f18428fd4247b6a99d53, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.10823529
+      y: 0.058577407
+      width: 0.79294115
+      height: 0.92050207
+  - texture: {fileID: 2800000, guid: f827d4202b8b4774f85ae10c0f53963a, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0.99698794
+      height: 1
+  - texture: {fileID: 2800000, guid: eec44fdd8d3835647b6bfbd23ad8af09, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.0054945056
+      y: 0
+      width: 0.99450547
+      height: 1
+  - texture: {fileID: 2800000, guid: 69c400fbc35b72b498e4c67744b05646, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.10895884
+      y: 0.047569804
+      width: 0.81840193
+      height: 0.9451913
+  - texture: {fileID: 2800000, guid: c5185b3feb434f44ea4bac6fc589fb24, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.0525
+      y: 0.048780486
+      width: 0.88
+      height: 0.9319106
+  - texture: {fileID: 2800000, guid: 8cde698656c661a4e873cb0ed17b55cb, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.044554457
+      y: 0.075883575
+      width: 0.85643566
+      height: 0.9064449
+  - texture: {fileID: 2800000, guid: ad5c631eaf23bed4994ff04ec349b023, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.036893204
+      y: 0.057171516
+      width: 0.9417476
+      height: 0.93681043
+  - texture: {fileID: 2800000, guid: 045f6fd4ae87d7645a3358af3953f5f2, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: b0143df7aa6846c4cb22df81faa190c7, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.08684864
+      y: 0.0822335
+      width: 0.8362283
+      height: 0.893401
+  - texture: {fileID: 2800000, guid: 4bcadd68f4d3e30499d3787a465699ee, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: 214698858ee142b4d8b1a2c3a039a523, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.033000004
+      y: 0.38275
+      width: 0.81100005
+      height: 0.30775002
+  - texture: {fileID: 2800000, guid: 617bb5e2b2b2f6a459a6d37beee8a92f, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: 691df885eb0155b478a9cc2baba22c03, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.32700002
+      y: 0.3745
+      width: 0.27133334
+      height: 0.36800006
+  - texture: {fileID: 2800000, guid: b84b88952f846b947aef1b87cedf2351, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: f8e821941001dd5479e8f62bf047d32b, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.316
+      y: 0.41575003
+      width: 0.47566667
+      height: 0.22475004
+  - texture: {fileID: 2800000, guid: 588c95cfea4b23b42962da266d021a64, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: 8f1ea62c1e68ef8408d276c2fa2bc4e6, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.319
+      y: 0.39025003
+      width: 0.3730001
+      height: 0.36225003
+  - texture: {fileID: 2800000, guid: 22eb5020be9b47a4e9b678d2ad116bcb, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: 9f51123ae3c4d2944b5745568acebffd, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.29566666
+      y: 0.42475003
+      width: 0.5096667
+      height: 0.49725002
+  - texture: {fileID: 2800000, guid: 0c9ddd4172723374d953a322948da0b8, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: 22fbdc40716846542a5a44c87b5c6188, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.4026667
+      y: 0.3745
+      width: 0.36233336
+      height: 0.37500003
+  - texture: {fileID: 2800000, guid: b15bb713ded705540ab72921993a0481, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: 06b20b300ab49a24c93ae98cff938327, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.2904762
+      y: 0.23571429
+      width: 0.47380954
+      height: 0.52380955
+  - texture: {fileID: 2800000, guid: a9a3573fa0529f14e842ac633f0d391f, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.10583334
+      y: 0.026054591
+      width: 0.72083336
+      height: 0.9739454
+  - texture: {fileID: 2800000, guid: dc85df201aaba0647b63c5027473a9e4, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.10583334
+      y: 0.026054591
+      width: 0.72083336
+      height: 0.9739454
+  - texture: {fileID: 2800000, guid: 0213912f86e01de499dfebd83db75217, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.29600003
+      y: 0.4435
+      width: 0.359
+      height: 0.1715
+  - texture: {fileID: 2800000, guid: fade950a35efb6a42abcd5b9e5ee5a33, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: 09a597ed243a8c64a95be6f4243c28b1, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: 6ef73eed82608ef4ca4bb5f0323f3f9a, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: 51d7b50cab41e41499ae20ebb444ace3, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.35533336
+      y: 0.46050003
+      width: 0.28666666
+      height: 0.20425001
+  - texture: {fileID: 2800000, guid: 8f1ad5b3a912e8446892717a89a8c30d, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: 39080771353d3964aa661bd523a29281, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0.1015625
+      width: 1
+      height: 0.78125
+  - texture: {fileID: 2800000, guid: 414bbb4ec461d7e45bb85ecdba91c5ae, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.28100002
+      y: 0.26875
+      width: 0.4196667
+      height: 0.57425004
+  - texture: {fileID: 2800000, guid: 4a42c5214ae95764197e20b2bf63b7d8, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: 8f6b89d1fa7a3cc448777f0af132a1e6, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: 541f4a261ce60c543acdf714f628b475, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.34566668
+      y: 0.521
+      width: 0.34299996
+      height: 0.21975005
+  - texture: {fileID: 2800000, guid: d0dbbfeea3550d44b9c696c0b289ce1d, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.050714284
+      y: 0.15678571
+      width: 0.9153571
+      height: 0.7760714
+  - texture: {fileID: 2800000, guid: c2766248e3d2f7b4399219ce643c79b7, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.050714284
+      y: 0.15678571
+      width: 0.9153571
+      height: 0.7760714
+  - texture: {fileID: 2800000, guid: 6a778fc8aac7a494c9599f8a0e54bc8b, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.85520834
+      y: 0.7972222
+      width: 0.034895837
+      height: 0.13148153
+  - texture: {fileID: 2800000, guid: a4687015cd620f9458449c56e977aba4, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.30885416
+      y: 0.025925925
+      width: 0.25989586
+      height: 0.18888889
+  - texture: {fileID: 2800000, guid: e2a05edf0da4d194eb80047f95c84ad9, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.42760417
+      y: 0.5740741
+      width: 0.16614583
+      height: 0.14259255
+  - texture: {fileID: 2800000, guid: 264403fe20dfe684a9b5c374cb14ca5f, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.36770833
+      y: 0.6824074
+      width: 0.25104165
+      height: 0.13518524
+  - texture: {fileID: 2800000, guid: 740a637474b4e184eb026c76aac2b7b0, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.0109375
+      y: 0.024074074
+      width: 0.128125
+      height: 0.27222222
+  - texture: {fileID: 2800000, guid: caa8bf0f9961bd64094a745589313537, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+  - texture: {fileID: 2800000, guid: 8e59d8c1045d923448a188565525dbd5, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.033333335
+      y: 0.011111111
+      width: 0.18020834
+      height: 0.3037037
+  - texture: {fileID: 2800000, guid: f0894a9cc59101540b759b13d2567210, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.41302082
+      y: 0.062037036
+      width: 0.53020835
+      height: 0.48333335
+  - texture: {fileID: 2800000, guid: 7e806d1dbe0e51948a6f50a58a63bcb8, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.73541665
+      y: 0.7972222
+      width: 0.2635417
+      height: 0.20000005
+  - texture: {fileID: 2800000, guid: f66b8211cf3d9264b95d114cc6329b39, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.2125
+      y: 0
+      width: 0.5739583
+      height: 0.32962963
+  - texture: {fileID: 2800000, guid: cc97d0c0373acf04eb5be83eab00caf9, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.45520833
+      y: 0.7212963
+      width: 0.16875002
+      height: 0.2787037
+  - texture: {fileID: 2800000, guid: 587cb0b84904fa342954f67e2d766077, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.4015625
+      y: 0.7212963
+      width: 0.22239584
+      height: 0.2787037
+  - texture: {fileID: 2800000, guid: 1d60c2f066ac5c642b6661dcee5e81cc, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.5921875
+      y: 0.54907405
+      width: 0.18072915
+      height: 0.22777778
+  - texture: {fileID: 2800000, guid: 6e4e67dd764379d48859e3697c9fdc9f, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.53229165
+      y: 0.0129629625
+      width: 0.14687502
+      height: 0.21388888
+  - texture: {fileID: 2800000, guid: 11beb6bb508e8154694435d780e6863a, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.703125
+      y: 0.011111111
+      width: 0.064062476
+      height: 0.19907407
+  - texture: {fileID: 2800000, guid: 5dbab541abae0e942876dd37b7302f78, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.8666667
+      y: 0.19351852
+      width: 0.08072919
+      height: 0.051851854
+  - texture: {fileID: 2800000, guid: 2390b869f4686f844ba397d909b3f6be, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.77760416
+      y: 0.011111111
+      width: 0.22239584
+      height: 0.21574074
+  - texture: {fileID: 2800000, guid: 272aef3f78fd3854a8e66b7832517222, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.6359375
+      y: 0.8055556
+      width: 0.10052085
+      height: 0.16018516
+  - texture: {fileID: 2800000, guid: 1c35ce8f6b422024799204ce46585dab, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0.7651042
+      y: 0.2324074
+      width: 0.23489583
+      height: 0.5861111
+  - texture: {fileID: 2800000, guid: abda52517b80a3f4ca2376085d03cf26, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+--- !u!4 &1271670704
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1271670702}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1660057539 &9223372036854775807
+SceneRoots:
+  m_ObjectHideFlags: 0
+  m_Roots:
+  - {fileID: 282496785}
+  - {fileID: 1271670704}

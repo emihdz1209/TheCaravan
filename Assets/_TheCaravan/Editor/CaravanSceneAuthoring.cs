@@ -1,0 +1,59 @@
+using System;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public static class CaravanSceneAuthoring
+{
+    public const string ScenePath = "Assets/_TheCaravan/Scenes/DayOne.unity";
+
+    [MenuItem("The Caravan/Create or refresh Day One scene")]
+    public static void BuildScene()
+    {
+        var scene = SceneManager.GetSceneByPath(ScenePath);
+        if (!scene.IsValid())
+        {
+            scene = File.Exists(ScenePath) ? EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive)
+                : EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+        }
+        SceneManager.SetActiveScene(scene);
+        var game = scene.GetRootGameObjects().Select(x => x.GetComponent<CaravanGame>()).FirstOrDefault(x => x);
+        if (!game)
+        {
+            var camera = new GameObject("Stage camera", typeof(Camera), typeof(AudioListener)).GetComponent<Camera>();
+            camera.tag = "MainCamera";
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(.095f,.065f,.125f);
+            camera.orthographic = true;
+            camera.transform.position = new Vector3(0,0,-10);
+            game = new GameObject("The Caravan", typeof(CaravanGame)).GetComponent<CaravanGame>();
+        }
+        var serialized = new SerializedObject(game);
+        var items = serialized.FindProperty("artwork");
+        var paths = AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/_TheCaravan/Art" })
+            .Select(AssetDatabase.GUIDToAssetPath).OrderBy(path => path, StringComparer.Ordinal).ToArray();
+        items.arraySize = paths.Length;
+        for (int i = 0; i < paths.Length; i++)
+        {
+            var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(paths[i]);
+            var slices = AssetDatabase.LoadAllAssetsAtPath(paths[i]).OfType<Sprite>().ToArray();
+            Rect bounds = new Rect(0,0,1,1);
+            if (slices.Length > 0)
+                bounds = Rect.MinMaxRect(slices.Min(s=>s.rect.xMin)/texture.width,slices.Min(s=>s.rect.yMin)/texture.height,
+                    slices.Max(s=>s.rect.xMax)/texture.width,slices.Max(s=>s.rect.yMax)/texture.height);
+            var item = items.GetArrayElementAtIndex(i);
+            item.FindPropertyRelative("texture").objectReferenceValue = texture;
+            item.FindPropertyRelative("visible").rectValue = bounds;
+        }
+        serialized.ApplyModifiedProperties();
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene, ScenePath);
+        var others = EditorBuildSettings.scenes.Where(s => s.path != ScenePath)
+            .Select(s => new EditorBuildSettingsScene(s.path, s.path != "Assets/Scenes/SampleScene.unity" && s.enabled));
+        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath,true) }.Concat(others).ToArray();
+        EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+    }
+}

@@ -1,0 +1,363 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+public partial class CaravanGame
+{
+    static readonly Color StationInk = new Color32(48, 30, 48, 255);
+    static readonly Color StationPaper = new Color32(246, 227, 192, 255);
+    static readonly Color StationPlum = new Color32(49, 36, 64, 250);
+    static readonly Color StationTeal = new Color32(39, 86, 84, 255);
+    static readonly Color StationGold = new Color32(244, 203, 134, 255);
+    string shelf = "Effect";
+    Text stationClock;
+    int stationSecond = -1;
+
+    void UpdateStation()
+    {
+        if (model == null || (view != "counter" && view != "brew")) return;
+        if (model.Tick(Time.unscaledDeltaTime))
+        {
+            Show("counter");
+            return;
+        }
+        if (stationClock == null || model.State.phase != "accepted") return;
+        int second = Mathf.Max(0, Mathf.CeilToInt(model.State.remaining));
+        if (second == stationSecond) return;
+        stationSecond = second;
+        stationClock.text = $"Service   {second / 60}:{second % 60:00}";
+        stationClock.color = second <= 10 ? new Color32(255, 172, 157, 255) : StationPaper;
+    }
+
+    void ChangeStation(string next)
+    {
+        model.Go(next == "brew" ? "brewing" : "counter");
+        Show(next);
+    }
+
+    void StationHeader(bool lab)
+    {
+        Panel(32, 28, 415, 71, StationPlum);
+        Label(lab ? "Day 1   /   Brewing room" : "Day 1   /   The counter", 51, 31, 380, 61, 32, StationPaper);
+        Panel(1500, 28, 388, 71, StationPlum);
+        Cut("money (coins)", 1521, 45, 67, 34);
+        Label($"{model.State.gold} gold", 1605, 34, 257, 57, 34, StationGold, TextAnchor.MiddleRight);
+
+        stationClock = null;
+        stationSecond = -1;
+        if (model.State.phase != "accepted") return;
+        Panel(800, 28, 320, 71, StationPlum);
+        Cut("hourglass", 816, 37, 41, 49);
+        int second = Mathf.CeilToInt(model.State.remaining);
+        stationClock = Label($"Service   {second / 60}:{second % 60:00}", 868, 35, 230, 55, 32, StationPaper);
+    }
+
+    string StationPotionName(int row, bool temporary)
+    {
+        var recipe = model.Recipe(row);
+        if (recipe == null) return "Empty";
+        string name = recipe.failed ? "Failed Potion" : recipe.name;
+        return temporary && !recipe.failed ? name + " · temporary" : name;
+    }
+
+    void OrderTicket()
+    {
+        var state = model.State;
+        Cut("order", 1450, 114, 448, 642);
+        Panel(1515, 271, 319, 368, StationPaper);
+        bool settled = state.phase == "reaction" && state.settlements.Count > 0;
+        Label(settled ? "Receipt" : "Order ticket", 1533, 274, 282, 55, 33, StationInk, TextAnchor.MiddleCenter);
+        Panel(1543, 333, 262, 2, StationInk);
+        if (settled)
+        {
+            var receipt = state.settlements[state.settlements.Count - 1];
+            Label(model.Customer.name, 1532, 345, 286, 49, 28, StationInk, TextAnchor.MiddleCenter);
+            var entries = new List<string>();
+            if (receipt.payment > 0) entries.Add($"Payment   +{receipt.payment}");
+            if (receipt.refund > 0) entries.Add($"Refund   −{receipt.refund}");
+            if (receipt.fine > 0) entries.Add($"Fine   −{receipt.fine}");
+            if (receipt.tip > 0) entries.Add($"Tip   +{receipt.tip}");
+            if (model.Customer.grantsHair && receipt.outcome == "correct") entries.Add("Baby unicorn hair");
+            if (entries.Count == 0) entries.Add("No charge");
+            Label(string.Join("\n", entries), 1534, 412, 281, 200, 28, StationInk, TextAnchor.UpperCenter);
+            return;
+        }
+        bool hasOrder = state.phase == "accepted" || state.phase == "requested";
+        Label(hasOrder ? model.Customer.name : "No active order", 1531, 347, 286, 57, 27, StationInk, TextAnchor.MiddleCenter);
+        if (hasOrder)
+            Label(model.Customer.request, 1535, 405, 280, 132, 25, StationInk, TextAnchor.UpperCenter);
+        string bottle = state.bottledRow > 0 ? StationPotionName(state.bottledRow, state.bottledTemporary) : "Empty";
+        Label("Bottle", 1531, 535, 286, 36, 23, StationInk, TextAnchor.MiddleCenter);
+        Label(bottle, 1530, 571, 288, 58, 24, StationInk, TextAnchor.UpperCenter);
+    }
+
+    static string Portrait(string id, string phase, string outcome)
+    {
+        bool reaction = phase == "reaction";
+        if (id == "elf")
+        {
+            if (reaction) return outcome == "correct" ? "Elf_Sprites_Bloom" :
+                outcome == "refused" ? "Elf_Sprites_Annoyed" : "Elf_Sprites_ReturnMoney";
+            return phase == "dialogue" ? "Elf_Sprites_Introduction" : "Elf_Sprites_Request";
+        }
+        if (id == "satyr")
+        {
+            if (reaction) return outcome == "correct" ? "SATYR_Young" :
+                outcome == "refused" ? "SATYR_Dissapointed" : "SATYR_RefundRequest";
+            return phase == "dialogue" ? "SATYR_Introduction" : "SATYR_Question";
+        }
+        if (reaction) return outcome == "correct" ? "TLady_sprite_success" :
+            outcome == "refused" ? "TLady_sprite_Dissappointed" : "TLady_sprite_Failed";
+        return phase == "dialogue" ? "TLady_sprite_Introduction" : "TLady_sprite_Question";
+    }
+
+    void Counter()
+    {
+        var state = model.State;
+        string phase = state.phase;
+        string forest = state.index == 0 ? "forest_morning" : state.index == 1 ? "forest_day" : "forest_afternoon";
+        Art(forest, 0, 0, 1920, 1080);
+        if (phase != "waiting" && model.Customer != null)
+            Cut(Portrait(model.Customer.id, phase, state.lastOutcome), 557, 137, 640, 824);
+        Art("counter", 0, 0, 1920, 1080);
+        Cut("book_sprites_talking", 165, 271, 236, 385);
+        Button("Recipe book", 116, 628, 284, 61, OpenBook);
+        Hotspot("Open the talking book", 165, 271, 236, 352, OpenBook);
+        Cut("crucible to potion making", 56, 765, 232, 205);
+        Button("Brewing room", 37, 977, 275, 65, () => ChangeStation("brew")).interactable = phase != "reaction";
+        if (phase != "reaction") Hotspot("Enter the brewing room", 56, 765, 232, 205, () => ChangeStation("brew"));
+
+        OrderTicket();
+        Cut("dialogue", 297, 730, 1233, 347);
+        string dialogue = phase switch
+        {
+            "waiting" => "The counter is yours. Welcome the next visitor, or take a moment to experiment in the brewing room.",
+            "dialogue" => model.Customer.dialogue[state.dialogueIndex],
+            "requested" => model.Customer.request,
+            "accepted" when state.bottledRow > 0 => "Your bottle is ready. Will you give it to this customer?",
+            "accepted" => "The order is open. Prepare a potion in the brewing room, then bring the bottle to the counter.",
+            "reaction" => state.reaction,
+            _ => ""
+        };
+        // The scroll curls at both ends. Keep text and choices within its painted body.
+        string speaker = phase == "waiting" ? "The talking book" : model.Customer.name;
+        int separator = phase == "dialogue" ? dialogue.IndexOf("  ·  ", StringComparison.Ordinal) : -1;
+        if (separator >= 0)
+        {
+            speaker = dialogue.Substring(0, separator);
+            dialogue = dialogue.Substring(separator + 5);
+        }
+        Label(speaker, 498, 776, 760, 44, 31, StationInk);
+        var line = Label(dialogue, 498, 819, 830, 128, 28, StationInk, TextAnchor.UpperLeft);
+        line.resizeTextForBestFit = true;
+        line.resizeTextMinSize = 23;
+        line.resizeTextMaxSize = 28;
+        CounterChoices(phase);
+        StationHeader(false);
+    }
+
+    void CounterChoices(string phase)
+    {
+        void AdvanceCustomer()
+        {
+            model.Advance();
+            Show(model.State.phase == "summary" ? "summary" : "counter");
+        }
+        void Decline()
+        {
+            model.Refuse();
+            Show("counter");
+        }
+        switch (phase)
+        {
+            case "waiting":
+            case "dialogue":
+            case "reaction":
+                string next = phase == "waiting" ? "Welcome visitor" : "Continue";
+                Button(next, 704, 951, 360, 59, AdvanceCustomer);
+                break;
+            case "requested":
+                Button("Take order", 529, 951, 342, 59, () => { model.Accept(); ChangeStation("brew"); });
+                Button("Decline", 887, 951, 342, 59, Decline);
+                break;
+            case "accepted":
+                if (model.State.bottledRow > 0)
+                    Button("Give potion", 529, 951, 342, 59, () => { model.Serve(); Show("counter"); });
+                else
+                    Button("Prepare potion", 529, 951, 342, 59, () => ChangeStation("brew"));
+                Button("Withhold service", 887, 951, 342, 59, Decline);
+                break;
+        }
+    }
+
+    void Brewery()
+    {
+        Art("table", 0, 0, 1920, 1080);
+        var state = model.State;
+        bool mixed = state.brewedRow > 0 || state.bottledRow > 0 || !CanUseStation();
+        Cut("fire", 255, 543, 175, 190);
+        var cauldron = Cut("crucible", 63, 340, 613, 336);
+        Cut("bellow", 72, 628, 207, 88);
+        PreparationTool("Dry", state.prep == "Dry" ? "dryer (working)" : "dryer (empty)", 64, state.prep == "Dry", mixed);
+        PreparationTool("Crush", "mortar", 270, state.prep == "Crush", mixed);
+        PreparationTool("Extract", "extraction", 476, state.extract, mixed);
+
+        // The ingredient cupboard stays clear of the order ticket at all three shelf sizes.
+        Panel(718, 134, 714, 584, StationPlum);
+        Label("Ingredient cupboard", 749, 147, 646, 56, 38, StationPaper);
+        for (int i = 0; i < 3; i++)
+        {
+            string category = i == 0 ? "Effect" : i == 1 ? "Target" : "Element";
+            float x = 748 + i * 219;
+            Button(category, x, 216, 207, 62, () => { shelf = category; Show("brew"); });
+            if (shelf == category) Panel(x + 12, 273, 183, 5, StationGold);
+        }
+        int slot = 0;
+        foreach (string material in model.Materials(shelf))
+        {
+            IngredientCard(material, slot++, mixed, cauldron.rectTransform);
+        }
+        OrderTicket();
+        Button("Recipe book", 1531, 745, 287, 62, OpenBook);
+        Cut("counter to caravan", 52, 815, 173, 168);
+        Button("To counter", 38, 984, 246, 66, () => ChangeStation("counter"));
+        Hotspot("Return to counter", 52, 815, 173, 160, () => ChangeStation("counter"));
+        BrewStatus();
+        StationHeader(true);
+    }
+
+    void PreparationTool(string action, string sprite, float x, bool selected, bool mixed)
+    {
+        Cut(sprite, x + 7, 130, 158, 133);
+        var b = Button(action, x, 267, 174, 57,
+            () => { model.Prepare(action); Show("brew"); }, 26);
+        b.interactable = !mixed;
+        if (!mixed)
+            Hotspot("Use " + action, x, 126, 174, 135, () => { model.Prepare(action); Show("brew"); });
+        if (selected) Panel(x + 10, 320, 154, 4, StationGold);
+    }
+
+    void IngredientCard(string material, int slot, bool mixed, RectTransform dropTarget)
+    {
+        var state = model.State;
+        float x = 748 + (slot % 3) * 219;
+        float y = 296 + (slot / 3) * 202;
+        int stock = model.Stock(material);
+        bool chosen = material == state.effect || material == state.target || material == state.element;
+        Panel(x, y, 205, 187, chosen ? StationGold : StationPaper);
+        if (chosen) Panel(x, y + 179, 205, 8, StationTeal);
+        string art = chosen && state.prep == "Dry" ? material + "_dried" :
+            chosen && state.prep == "Crush" ? "Powder" : material;
+        var icon = Cut(art, x + 38, y + 10, 126, 92);
+        Label(stock.ToString(), x + 160, y + 4, 34, 36, 23, StationInk, TextAnchor.MiddleRight);
+        Label(material, x + 6, y + 102, 193, 40, 26, StationInk, TextAnchor.MiddleCenter);
+        if (shelf != "Element")
+            Label(model.Role(material), x + 6, y + 144, 193, 32, 21, StationTeal, TextAnchor.MiddleCenter);
+        if (mixed || stock <= 0) return;
+
+        void Select()
+        {
+            model.Select(material);
+            Show("brew");
+        }
+        var hit = Hotspot("Select " + material, x, y, 205, 187, Select);
+        var drag = hit.gameObject.AddComponent<CaravanIngredientDrag>();
+        drag.Configure(icon, dropTarget, () => { if (!chosen) Select(); });
+    }
+
+    void BrewStatus()
+    {
+        var s = model.State;
+        Panel(311, 747, 1121, 299, StationPlum);
+        if (!CanUseStation())
+        {
+            Label("The customer is waiting to speak with you.", 359, 801, 1016, 66, 38, StationPaper);
+            Button("Return to conversation", 605, 923, 519, 66, () => ChangeStation("counter"));
+            return;
+        }
+        bool bottled = s.bottledRow > 0;
+        bool brewed = s.brewedRow > 0;
+        if (brewed || bottled)
+        {
+            int row = bottled ? s.bottledRow : s.brewedRow;
+            Cut(bottled ? "bottles" : "crucible", 345, 798, 140, 131);
+            Label(StationPotionName(row, bottled ? s.bottledTemporary : s.brewedTemporary),
+                504, 777, 886, 69, 40, StationPaper);
+            string result = model.Recipe(row).failed ? "The mixture failed." : "Formula recorded in your recipe book.";
+            Label(result, 504, 854, 875, 47, 28, StationGold);
+            if (bottled) Button("Take to counter", 522, 943, 368, 66, () => ChangeStation("counter"));
+            else Button("Bottle potion", 522, 943, 368, 66, () => { model.Bottle(); Show("brew"); });
+            Button("Discard", 909, 943, 310, 66, () => { model.Discard(); Show("brew"); });
+            return;
+        }
+        string effect = string.IsNullOrEmpty(s.effect) ? "Select an Effect" : s.effect;
+        string target = string.IsNullOrEmpty(s.target) ? "Select a Target" : s.target;
+        string element = string.IsNullOrEmpty(s.element) ? "" : " + " + s.element;
+        Label("In the crucible", 343, 764, 840, 53, 35, StationGold);
+        Label(effect + " + " + target + element, 343, 825, 1038, 62, 36, StationPaper);
+        var actions = new List<string>();
+        if (!string.IsNullOrEmpty(s.prep)) actions.Add(s.prep == "Dry" ? "Dried · Additive" : "Ground · Enchantment");
+        if (s.extract) actions.Add("Extracted · Temporary");
+        string hint = actions.Count > 0 ? string.Join("   /   ", actions) : "Element and preparation are optional.";
+        Label(hint, 344, 905, 676, 99, 26, StationPaper);
+        var brew = Button("Brew potion", 1051, 935, 340, 76, () => { model.Brew(); Show("brew"); });
+        brew.interactable = !string.IsNullOrEmpty(s.effect) && !string.IsNullOrEmpty(s.target);
+    }
+
+    bool CanUseStation() => model.State.phase == "accepted" || model.State.phase == "waiting";
+}
+
+// Dragging and clicking use the same inventory selection. A dropped ingredient
+// toggles on only when released over the cauldron; stock is consumed at brew.
+public sealed class CaravanIngredientDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+{
+    Image source;
+    RectTransform target;
+    Action select;
+    Image ghost;
+
+    public void Configure(Image image, RectTransform dropTarget, Action onSelected)
+    {
+        source = image;
+        target = dropTarget;
+        select = onSelected;
+    }
+
+    public void OnBeginDrag(PointerEventData eventData)
+    {
+        eventData.eligibleForClick = false;
+        var go = new GameObject("Carried ingredient", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        ghost = go.GetComponent<Image>();
+        ghost.transform.SetParent(source.canvas.transform, false);
+        ghost.sprite = source.sprite;
+        ghost.preserveAspect = true;
+        ghost.raycastTarget = false;
+        ghost.rectTransform.sizeDelta = new Vector2(110, 110);
+        OnDrag(eventData);
+    }
+
+    public void OnDrag(PointerEventData eventData)
+    {
+        if (ghost == null) return;
+        var canvas = (RectTransform)ghost.transform.parent;
+        if (RectTransformUtility.ScreenPointToWorldPointInRectangle(canvas, eventData.position, eventData.pressEventCamera, out var point))
+            ghost.rectTransform.position = point;
+    }
+
+    public void OnEndDrag(PointerEventData eventData)
+    {
+        RemoveGhost();
+        if (RectTransformUtility.RectangleContainsScreenPoint(target, eventData.position, eventData.pressEventCamera))
+            select?.Invoke();
+    }
+
+    void OnDisable() => RemoveGhost();
+
+    void RemoveGhost()
+    {
+        if (ghost != null) Destroy(ghost.gameObject);
+        ghost = null;
+    }
+}

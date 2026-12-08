@@ -1,0 +1,186 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
+
+public partial class CaravanGame : MonoBehaviour
+{
+    [Serializable]
+    public class Illustration
+    {
+        public Texture2D texture;
+        public Rect visible; // Normalized bounds of all imported slices together.
+    }
+
+    [SerializeField] private Illustration[] artwork;
+    private readonly Dictionary<string, Illustration> illustrations = new Dictionary<string, Illustration>(StringComparer.Ordinal);
+    private readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
+    private RectTransform frame, page;
+    private Font font;
+    private CaravanModel model;
+    private string view, bookReturn = "counter";
+
+    private void Awake()
+    {
+        foreach (var item in artwork) illustrations.Add(item.texture.name, item);
+        font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        var canvasObject = new GameObject("Caravan canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        canvasObject.transform.SetParent(transform, false);
+        canvasObject.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+        var scaler = canvasObject.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920, 1080);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+        frame = new GameObject("Illustrated stage", typeof(RectTransform)).GetComponent<RectTransform>();
+        frame.SetParent(canvasObject.transform, false);
+        frame.sizeDelta = scaler.referenceResolution;
+        if (EventSystem.current == null)
+            new GameObject("Desktop input", typeof(EventSystem), typeof(InputSystemUIInputModule)).transform.SetParent(transform);
+        Show("title");
+    }
+
+    private void Update()
+    {
+        if (view == "brew" || view == "counter") UpdateStation();
+    }
+
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused) model?.Save();
+    }
+
+    private void OnApplicationQuit() => model?.Save();
+
+    private void OnDestroy()
+    {
+        foreach (var sprite in sprites.Values) Destroy(sprite);
+    }
+
+    private void OpenBook()
+    {
+        bookReturn = view;
+        Show("book");
+    }
+
+    private void Show(string destination)
+    {
+        if (page != null)
+        {
+            page.gameObject.SetActive(false);
+            Destroy(page.gameObject);
+        }
+        view = destination;
+        page = new GameObject(destination, typeof(RectTransform)).GetComponent<RectTransform>();
+        page.SetParent(frame, false);
+        page.anchorMin = Vector2.zero;
+        page.anchorMax = Vector2.one;
+        page.sizeDelta = Vector2.zero;
+        switch (view)
+        {
+            case "title": Title(); break;
+            case "credits": Credits(); break;
+            case "arrival": Arrival(); break;
+            case "bank": Bank(); break;
+            case "book": Journal(); break;
+            case "summary": Summary(); break;
+            case "news": Newspaper(); break;
+            case "counter": Counter(); break;
+            case "brew": Brewery(); break;
+            default: throw new ArgumentException("Unknown Caravan screen " + view);
+        }
+    }
+
+    private RectTransform Place(string itemName, float x, float y, float w, float h)
+    {
+        var rect = new GameObject(itemName, typeof(RectTransform)).GetComponent<RectTransform>();
+        rect.SetParent(page, false);
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
+        rect.anchoredPosition = new Vector2(x, -y);
+        rect.sizeDelta = new Vector2(w, h);
+        return rect;
+    }
+
+    private Image Panel(float x, float y, float w, float h, Color color)
+    {
+        var img = Place("Panel", x, y, w, h).gameObject.AddComponent<Image>();
+        img.color = color;
+        img.raycastTarget = false;
+        return img;
+    }
+
+    private Image Art(string key, float x, float y, float w, float h, bool preserve = true)
+        => IllustrationImage(key, x, y, w, h, preserve, false);
+
+    private Image Cut(string key, float x, float y, float w, float h)
+        => IllustrationImage(key, x, y, w, h, true, true);
+
+    private Image IllustrationImage(string key, float x, float y, float w, float h, bool preserve, bool crop)
+    {
+        var img = Panel(x, y, w, h, Color.white);
+        img.name = key;
+        string cacheKey = (crop ? "crop/" : "full/") + key;
+        if (!sprites.TryGetValue(cacheKey, out var sprite))
+        {
+            if (!illustrations.TryGetValue(key, out var item))
+            {
+                Debug.LogError("Missing illustration: " + key);
+                img.enabled = false;
+                return img;
+            }
+            var uv = crop ? item.visible : new Rect(0, 0, 1, 1);
+            var tex = item.texture;
+            var pixels = Rect.MinMaxRect(Mathf.Clamp(Mathf.Floor(uv.xMin * tex.width), 0, tex.width - 1),
+                Mathf.Clamp(Mathf.Floor(uv.yMin * tex.height), 0, tex.height - 1),
+                Mathf.Clamp(Mathf.Ceil(uv.xMax * tex.width), 1, tex.width),
+                Mathf.Clamp(Mathf.Ceil(uv.yMax * tex.height), 1, tex.height));
+            sprite = Sprite.Create(tex, pixels, new Vector2(.5f,.5f), 100, 0, SpriteMeshType.FullRect);
+            sprites.Add(cacheKey, sprite);
+        }
+        img.sprite = sprite;
+        img.preserveAspect = preserve;
+        return img;
+    }
+
+    private Text Label(string value, float x, float y, float w, float h, int size, Color color, TextAnchor align = TextAnchor.MiddleLeft)
+    {
+        var label = Place("Text", x, y, w, h).gameObject.AddComponent<Text>();
+        label.font = font;
+        label.fontSize = size;
+        label.color = color;
+        label.alignment = align;
+        label.text = value;
+        label.supportRichText = false;
+        label.raycastTarget = false;
+        return label;
+    }
+
+    private Button Hotspot(string accessibleName, float x, float y, float w, float h, Action click)
+    {
+        var img = Panel(x,y,w,h,Color.clear);
+        img.gameObject.name = accessibleName;
+        img.raycastTarget = true;
+        var btn = img.gameObject.AddComponent<Button>();
+        btn.targetGraphic = img;
+        btn.onClick.AddListener(() => click());
+        return btn;
+    }
+
+    private Button Button(string title, float x, float y, float w, float h, Action click, int size = 28)
+    {
+        var btn = Hotspot(title, x, y, w, h, click);
+        btn.image.color = new Color(.235f,.156f,.29f,.98f);
+        var colors = btn.colors;
+        colors.highlightedColor = new Color(1.25f,1.24f,1.18f);
+        colors.pressedColor = new Color(.74f,.86f,.9f);
+        colors.disabledColor = new Color(.68f,.61f,.66f,.7f);
+        btn.colors = colors;
+        var edge = btn.gameObject.AddComponent<Outline>();
+        edge.effectColor = new Color(.74f,.62f,.74f,.9f);
+        edge.effectDistance = new Vector2(1.6f,-1.6f);
+        var text = Label(title,x+7,y,w-14,h,size,new Color(1f,.95f,.83f),TextAnchor.MiddleCenter);
+        text.rectTransform.SetParent(btn.transform, true);
+        return btn;
+    }
+}
