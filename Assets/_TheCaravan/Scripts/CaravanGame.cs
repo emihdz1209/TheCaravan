@@ -66,6 +66,8 @@ public partial class CaravanGame : MonoBehaviour
     private void OpenBook()
     {
         bookReturn = view;
+        int tutorialRow = model.TutorialJournalRow;
+        if (tutorialRow != 0) formulaPage = model.State.discoveries.IndexOf(tutorialRow);
         sound.Play(CaravanCue.BookOpen);
         Show("book");
     }

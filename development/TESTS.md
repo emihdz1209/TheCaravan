@@ -43,3 +43,13 @@ Windows build `build_5360a3c4b2cf` succeeded with zero errors and zero warnings 
 - The Unity CLI drove a temporary save from the title through the Day 2 newspaper in Play Mode. It observed advancing audio samples for both music tracks, forest and fire ambience, hover and dialogue, the donkey and debt notice, an ingredient drag into the dryer, all three tools, cauldron drops, brewing, discovery, bottling, the journal, the service warning, the Elf’s reaction, refusal, coins received and spent, and the newspaper.
 - The Day 1 playthrough reached the ledger after delivering temporary Growth to the Elf and declining the other two requests. The console reported zero errors and warnings.
 - Windows build `build_46dce4a92b76` succeeded with zero errors and warnings. The build report lists all 40 referenced audio clips.
+
+## Guided Elf encounter, 10 December 2026
+
+- The model checks cover incomplete ingredients, failed and valid wrong brews, a single discovery and settlement, paid restock of depleted stock, a suitable potion made and reviewed before accepting, saving mid-lesson, Skip, legacy saves, and ordinary timing for later orders.
+- The Play Mode driver completed the Elf lesson at 1280×720 through the real UI. It checked that the recipe page was empty before brewing, failed brewing added nothing, a wrong named brew earned its own entry, and the suitable brew opened its discovered entry. The clock stayed paused through the journal and handoff. The Satyr’s clock then ran normally, and the elderly woman’s order reused the discovery. A separate Skip run retained the selected ingredient and enabled the regular clock without paying or resolving the order.
+- The Windows build `build_26170260c042` succeeded with zero errors and warnings. A mouse rehearsal in the packaged player reached the flower bloom in **86.8 seconds** from accepting the order, or **119.9 seconds** from welcoming the Elf including the authored dialogue. These elapsed times include tool interaction. The display stayed at 16:9 during the run.
+- Closing and relaunching the Windows player with the same temporary save restored the Elf’s completed reaction, the Book’s closing line, and the original receipt. Continuing brought up the next visitor with 65 gold and one settlement. Neither player log contained an error or exception.
+- For another rehearsal, launch the game and choose **New Game**. Use a separate save directory when retaining an existing journey.
+
+Role, journal and delivery screenshots are under `development/evidence/tutorial-*.png`. To rerun the Play Mode path with the existing driver, call `Start`, `TutorialBegin`, `TutorialPractice`, `TutorialServe`, `TutorialContinueDay`, then `TutorialSkip`.

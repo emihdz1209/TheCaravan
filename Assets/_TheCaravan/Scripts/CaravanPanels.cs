@@ -142,6 +142,7 @@ public partial class CaravanGame
         Cut(item, 355, 278, 310, 264);
         Heading(item, 160, 545, 700, 72, 49);
         Label(model.Role(item) + "     •     In stock  " + model.Stock(item), 160, 619, 700, 53, 30, PageAccent, Centered);
+        if (model.State.tutorial == CaravanTutorial.Roles) model.AcknowledgeIngredientRoles();
         bool used = false;
         foreach (var row in model.State.discoveries)
         {
@@ -179,9 +180,11 @@ public partial class CaravanGame
             Label(preparation, 1050, 661, 670, 52, 32, PageAccent, Centered);
             Label(RecipeNote(recipe), 1070, 723, 630, 98, 29, PageInk, Centered).fontStyle = FontStyle.Italic;
             PageSelector(1054, 836, formulaPage, discoveries.Count, i => formulaPage = i);
+            model.InspectTutorialRecipe(recipe.row);
         }
-        Button("Close book", 788, 983, 344, 75, () => Show(String.IsNullOrEmpty(bookReturn) ? "counter" : bookReturn),
-            cue: CaravanCue.PageTurn);
+        GuideButton(Button("Close book", 788, 983, 344, 75, () => Show(String.IsNullOrEmpty(bookReturn) ? "counter" : bookReturn),
+            cue: CaravanCue.PageTurn), LessonControl.CloseBook);
+        if (model.TutorialActive) DrawTutorialGuide();
     }
 
     void PageSelector(float x, float y, int page, int count, Action<int> select)

@@ -136,7 +136,8 @@ public static class CaravanModelChecks
             game.Serve();
             Check(!game.State.thumbelina && game.State.lastOutcome == "failed" &&
                 game.State.gold == openingGold, "old lady failure without prepayment");
-            return "Passed Day 1 model checks: 288 formulas, category validation, dry/crush, temporary, failures, discovery, experimentation, reload, all three customers, correct/wrong/refused/failed/timeout, settlement, shop, both newspaper states.";
+            CheckTutorial(path);
+            return "Passed Day 1 model checks: 288 formulas, preparation and discovery, all customer outcomes, both newspapers, and the Elf tutorial with retry, journal, timer, restock, skip, and save migration.";
         }
         finally
         {
@@ -145,13 +146,105 @@ public static class CaravanModelChecks
         }
     }
 
-    private static void AcceptNext(CaravanModel game)
+    private static void AcceptNext(CaravanModel game, bool guided = false)
     {
         Check(game.State.phase == "waiting", "next arrival");
         game.Advance();
         while (game.State.phase == "dialogue") game.Advance();
+        if (!guided) game.SkipTutorial();
         game.Accept();
         Check(game.State.phase == "accepted", "accepted order");
+    }
+
+    private static CaravanModel OpenNewShop(string path)
+    {
+        var game = CaravanModel.NewGame(path);
+        game.Advance();
+        game.Advance();
+        return game;
+    }
+
+    private static void CheckTutorial(string path)
+    {
+        var game = OpenNewShop(path);
+        Check(game.State.tutorial == CaravanTutorial.Pending && !game.TutorialActive, "new lesson only begins with a request");
+        AcceptNext(game, guided: true);
+        game.Go("brewing");
+        Check(game.State.tutorial == CaravanTutorial.Roles, "arriving in the lab starts the roles lesson");
+        float remaining = game.State.remaining;
+        game.Tick(120);
+        Check(game.State.remaining == remaining, "first order timer is paused in the model");
+        int startingStock = game.Stock("Caterpillar");
+        Check(!game.Brew() && game.Stock("Caterpillar") == startingStock && game.State.discoveries.Count == 0, "incomplete ingredients are free to change");
+        game.AcknowledgeIngredientRoles();
+        CheckTutorialRetries(game);
+
+        Make(game, 134);
+        game.Go("counter");
+        game = CaravanModel.Load(path);
+        Check(game.TutorialActive && game.State.tutorial == CaravanTutorial.Journal && game.TutorialJournalRow == 134 &&
+            game.State.bottledRow == 134 && game.State.remaining == remaining, "saved order and bottle guide the player to their journal");
+        game.InspectTutorialRecipe(2);
+        game.Serve();
+        Check(game.State.settlements.Count == 0, "an earlier discovery does not satisfy the journal step");
+        game.InspectTutorialRecipe(134);
+        game = CaravanModel.Load(path);
+        Check(game.State.tutorial == CaravanTutorial.Delivery && game.CanServe, "reviewing the matching discovery persists");
+        game.Serve();
+        game.Serve();
+        Check(game.State.settlements.Count == 1 && game.ShowTutorialClosingLine && game.State.lastOutcome == "correct",
+            "delivery resolves once through the Elf encounter");
+        game = CaravanModel.Load(path);
+        game.Advance();
+        AcceptNext(game);
+        float satyrTime = game.State.remaining;
+        game.Tick(3);
+        Check(game.State.remaining == satyrTime - 3 && !game.TutorialActive, "later orders use the ordinary timer");
+
+        game = OpenNewShop(path);
+        Make(game, 134);
+        game.InspectTutorialRecipe(134);
+        AcceptNext(game, guided: true);
+        game.Go("brewing");
+        Check(game.State.tutorial == CaravanTutorial.Delivery && game.CanServe &&
+            game.State.discoveries.Count == 1, "a prebrewed and already reviewed potion carries through to delivery");
+
+        game = OpenNewShop(path);
+        AcceptNext(game, guided: true);
+        game.Go("brewing");
+        Move(game, "Caterpillar", CaravanModel.Cupboard, CaravanModel.Cauldron);
+        int gold = game.State.gold;
+        game.SkipTutorial();
+        game = CaravanModel.Load(path);
+        remaining = game.State.remaining;
+        game.Tick(5);
+        Check(game.State.tutorial == CaravanTutorial.Skipped && game.State.remaining == remaining - 5 &&
+            game.State.effect == "Caterpillar" && game.State.gold == gold && game.State.settlements.Count == 0 &&
+            game.State.discoveries.Count == 0, "skipping restores timing and preserves the pending order and ingredients");
+
+        game = OpenNewShop(path);
+        AcceptNext(game, guided: true);
+        File.WriteAllText(path, System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(path), "\"tutorial\":\\d+,", ""));
+        game = CaravanModel.Load(path);
+        Check(game.State.tutorial == CaravanTutorial.Skipped && !game.TutorialActive, "existing accepted order retains legacy timing");
+    }
+
+    private static void CheckTutorialRetries(CaravanModel game)
+    {
+        Make(game, 8);
+        Check(game.State.discoveries.Count == 0 && !game.CanServe, "failed brew is excluded from discoveries");
+        game.Discard();
+        while (game.Stock("Caterpillar") > 0)
+        {
+            Make(game, 2);
+            Check(!game.CanServe && game.State.discoveries.Count == 1 &&
+                game.State.discoveries.Contains(2), "wrong named result stays in the journal once");
+            game.Discard();
+        }
+        int balance = game.State.gold;
+        Check(game.Restock("Caterpillar") && game.Stock("Caterpillar") == 1 &&
+            game.State.gold == balance - game.RestockPrice && !game.Restock("Caterpillar"),
+            "the existing price buys one depleted ingredient without duplicate stock or charges");
     }
 
     private static void Make(CaravanModel game, int row, bool extract = false)
