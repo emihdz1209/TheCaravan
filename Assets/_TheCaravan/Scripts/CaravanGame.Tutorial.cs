@@ -1,83 +1,122 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
+
+internal enum LessonFocus { Opening, Categories, Target, Effect, Element, Oven, Mortar, Extractor, Journal, Farewell }
+
+internal static class CaravanBrewingLesson
+{
+    internal static readonly (LessonFocus focus, string text)[] Lines =
+    {
+        (LessonFocus.Opening, "Before you start throwing things into the cauldron, a brief reminder. Apparently, your education has sprung a leak."),
+        (LessonFocus.Opening, "Every potion needs <b>at least one Target ingredient and one Effect ingredient</b>. Both. This is alchemy, not soup."),
+        (LessonFocus.Target, "The <b>Target</b> determines <b>what your potion acts on</b>. The body, the mind, someone’s voice… Nature, if your patient happens to be a shrub."),
+        (LessonFocus.Effect, "The <b>Effect</b> determines <b>what kind of change you make</b>. Transformation, enhancement, restoration, or a curse."),
+        (LessonFocus.Categories, "What are you affecting, and what are you doing to it? Two questions. Surely we can manage two."),
+        (LessonFocus.Element, "Now, <b>Elements</b>. Optional additions for making something a little more… particular."),
+        (LessonFocus.Element, "An Element can turn a basic formula into a more specific potion. Customers sometimes appreciate the extra effort. Occasionally, they even express that appreciation with money. A charming custom."),
+        (LessonFocus.Element, "But check the request before getting ambitious. An Element changes the brew. It does not simply make everything better."),
+        (LessonFocus.Element, "Add one carelessly and you may produce a perfectly respectable potion that is completely useless to the person paying for it."),
+        (LessonFocus.Element, "Be certain before you become impressive."),
+        (LessonFocus.Oven, "The <b>oven dries ingredients</b>. Drying applies the <b>Additive preparation</b>, which can change the formula’s result."),
+        (LessonFocus.Oven, "It is a deliberate preparation step. Leaving something in there while you wander off is merely a fire hazard."),
+        (LessonFocus.Mortar, "The <b>mortar crushes ingredients</b>. Grinding applies the <b>Enchantment preparation</b>, which can produce a different result from the unprocessed formula."),
+        (LessonFocus.Mortar, "Yes, the same materials can behave differently depending on how you prepare them. That was rather the point of those lessons you slept through."),
+        (LessonFocus.Extractor, "The <b>extractor makes a valid potion’s effect temporary</b>. It changes how long the magic lasts, rather than replacing it with a different effect."),
+        (LessonFocus.Extractor, "Useful when someone wants a change without committing to it for the rest of their miserable existence."),
+        (LessonFocus.Extractor, "It will not rescue a failed brew. You cannot distil competence."),
+        (LessonFocus.Journal, "Read the ingredient notes. Consider the request. Then make an educated attempt."),
+        (LessonFocus.Journal, "When you successfully brew a potion, I’ll record its formula. Even if it happens to be the wrong potion for your customer. A discovery is a discovery; an order is an order."),
+        (LessonFocus.Journal, "And no, I will not whisper the answer. I am your teacher, not your accomplice."),
+        (LessonFocus.Farewell, "Well? The cauldron is ready. I should like to see whether you are.")
+    };
+}
 
 public partial class CaravanGame
 {
-    private enum LessonControl { None, Accept, Brewery, Brew, Discard, Journal, Bottle, Counter, Serve, CloseBook }
+    LessonFocus CurrentLessonFocus => CaravanBrewingLesson.Lines[model.State.tutorialLine].focus;
 
-    private (string line, LessonControl control) TutorialPrompt()
+    void BreweryWithLesson()
     {
-        if (model.ShowTutorialClosingLine)
-            return ("A flower and a satisfied customer. I’ll try not to look impressed.", LessonControl.None);
-        if (!model.TutorialActive) return (null, LessonControl.None);
+        if (!model.TutorialActive) { Brewery(); return; }
 
-        var state = model.State;
-        if (view == "book")
-            return ("The left page explains ingredients. The right keeps your discoveries. Close the book to continue.", LessonControl.CloseBook);
-        if (state.phase == "requested")
-            return ("A customer, a plant, and a problem. Take the order and head to the brewing room.", LessonControl.Accept);
+        var root = page;
+        page = Place("Workbench behind the lesson", 0, 0, 1920, 1080);
+        var background = page.gameObject.AddComponent<CanvasGroup>();
+        background.interactable = false;
+        background.blocksRaycasts = false;
+        Brewery();
+        page = root;
 
-        var potion = model.Recipe(model.CurrentPotionRow);
-        bool fits = model.CurrentPotionFitsRequest;
-        if (state.tutorial == CaravanTutorial.Journal && (potion == null || fits))
-            return ("Open the recipe book to see the formula you discovered for the Elf’s order.", LessonControl.Journal);
-        if (state.tutorial == CaravanTutorial.Delivery && fits)
+        var focus = CurrentLessonFocus;
+        Rect spot = focus switch
         {
-            if (state.bottledRow == 0)
-                return view == "brew" ? ("Bottle it so you can carry it to the Elf.", LessonControl.Bottle)
-                    : ("Return to the brewing room to bottle your potion.", LessonControl.Brewery);
-            return view == "brew" ? ("Take the bottle to the counter. The Elf is waiting.", LessonControl.Counter)
-                : ("Give the Elf the potion and watch what happens to his flower.", LessonControl.Serve);
-        }
-        if (view == "counter")
-            return ("Back to the brewing room. We still need a potion that helps the plant.", LessonControl.Brewery);
-        if (potion != null)
+            LessonFocus.Target or LessonFocus.Effect or LessonFocus.Element => new Rect(715, 132, 720, 588),
+            LessonFocus.Categories => new Rect(732, 204, 672, 87),
+            LessonFocus.Oven => new Rect(32, 104, 214, 196),
+            LessonFocus.Mortar => new Rect(247, 104, 214, 196),
+            LessonFocus.Extractor => new Rect(462, 104, 214, 196),
+            _ => Rect.zero
+        };
+        ShadeAround(spot);
+        if (focus == LessonFocus.Journal)
         {
-            return potion.failed
-                ? ("Failed Potion. Discard it and try another pair. Only named potions earn a journal entry.", LessonControl.Discard)
-                : ("I’ve recorded that one. It won’t help this flower. Discard it and try another pair.", LessonControl.Discard);
+            // Display the player's actual two pages without changing the station or unlocking a recipe.
+            page = Place("Open tutorial journal", 528, -45, 1920, 1080);
+            page.localScale = new Vector3(.75f, .75f, 1);
+            DrawJournalPages(false);
+            page = root;
         }
-        if (state.tutorial == CaravanTutorial.Roles)
-            return ("An Effect decides the kind of change. A Target decides what it acts on.", LessonControl.None);
-        if (model.HasBrewIngredients)
-            return ("Try that pair. Brew the potion and see what it does.", LessonControl.Brew);
-        return ("Read the roles on the cards. Add one Effect and one Target that might help the flower.", LessonControl.None);
+
+        var book = CharacterArt("book_sprites_talking", 125, 304, 395, 510, 3);
+        if (model.State.tutorialLine == 0) book.Flutter();
+        if (focus == LessonFocus.Element) book.lean = -6;
+
+        Cut("dialogue", 246, 695, 1428, 380).preserveAspect = false;
+        Label("The Book", 508, 759, 480, 50, 40, StationInk).font = displayFont;
+        int index = model.State.tutorialLine;
+        int count = CaravanBrewingLesson.Lines.Length - 1;
+        string folio = (model.State.phase == "accepted" ? "Timer paused   ·   " : "") + $"{index + 1} / {count}";
+        Label(folio, 1010, 765, 385, 42, 27, PageAccent, TextAnchor.MiddleRight);
+        var line = Label(CaravanBrewingLesson.Lines[index].text, 508, 813, 894, 124, 34, StationInk, TextAnchor.MiddleLeft);
+        line.supportRichText = true;
+        if (index > 0)
+            Button("Back", 511, 943, 166, 56, () => TurnLesson(false), 27, CaravanCue.PageTurn);
+        bool last = index + 1 == count;
+        var next = Button(last ? "Back to the table" : "Next", 1144, 943, 254, 56,
+            () => TurnLesson(true), 29, CaravanCue.DialogueAdvance);
+        Label("Skip tutorial", 819, 943, 224, 56, 26, PageAccent, TextAnchor.MiddleCenter);
+        Hotspot("Skip tutorial", 819, 943, 224, 56, () => { model.SkipTutorial(); Show("brew"); }, cue: CaravanCue.Cancel);
+        EventSystem.current.SetSelectedGameObject(next.gameObject);
     }
 
-    private Button GuideButton(Button button, LessonControl control)
+    void TurnLesson(bool forward)
     {
-        if (TutorialPrompt().control == control)
+        var previous = CurrentLessonFocus;
+        model.TurnTutorialPage(forward);
+        if (model.TutorialActive && previous != LessonFocus.Journal && CurrentLessonFocus == LessonFocus.Journal)
+            sound.Play(CaravanCue.BookOpen);
+        Show("brew");
+        if (model.State.tutorial == CaravanTutorial.Completed)
         {
-            var edge = button.targetGraphic.GetComponent<Outline>();
-            edge.effectColor = StationGold;
-            edge.effectDistance = new Vector2(3f, -3f);
+            // The shelf, processors and cauldron are already usable as the Book signs off.
+            Cut("dialogue", 1427, 815, 480, 246).preserveAspect = false;
+            Label("The Book", 1504, 853, 295, 37, 27, StationInk).font = displayFont;
+            Label(CaravanBrewingLesson.Lines[model.State.tutorialLine].text, 1504, 889, 303, 109, 27, StationInk);
         }
-        return button;
     }
 
-    private void DrawTutorialGuide()
+    void ShadeAround(Rect spot)
     {
-        var (line, _) = TutorialPrompt();
-        if (line == null) return;
-        bool reading = view == "book";
-        bool roles = view == "brew" && model.State.tutorial == CaravanTutorial.Roles &&
-            model.CurrentPotionRow == 0;
-        float y = reading ? 5 : 14;
-        float height = reading ? 79 : 98;
-        Panel(465, y, 1004, height, StationPlum);
-        Panel(465, y + height - 2, 1004, 2, StationGold);
-        string heading = model.TutorialActive ? "The Book  ·  Timer paused" : "The Book";
-        if (reading) heading += "  ·  " + model.Customer.request;
-        Label(heading, 485, y + 2, 755, 33, 28, StationGold).font = displayFont;
-        Label(line, 485, y + 33, roles ? 752 : 963, height - 36, 29, StationPaper);
-
-        if (!model.TutorialActive) return;
-        Button("Skip tutorial", 1268, y + 4, 181, 32, () =>
-        {
-            model.SkipTutorial();
-            Show(reading ? bookReturn : view);
-        }, 22, CaravanCue.Cancel);
-        if (roles)
-            Button("Got it", 1268, y + 47, 181, 39, () => { model.AcknowledgeIngredientRoles(); Show(view); }, 25);
+        var shade = new Color(.055f, .032f, .089f, .76f);
+        if (spot.width == 0) { Panel(0, 0, 1920, 1080, shade); return; }
+        Panel(0, 0, 1920, spot.yMin, shade);
+        Panel(0, spot.yMax, 1920, 1080 - spot.yMax, shade);
+        Panel(0, spot.yMin, spot.xMin, spot.height, shade);
+        Panel(spot.xMax, spot.yMin, 1920 - spot.xMax, spot.height, shade);
+        foreach (float x in new[] { spot.xMin, spot.xMax - 3 })
+            Panel(x, spot.yMin, 3, spot.height, StationGold);
+        foreach (float y in new[] { spot.yMin, spot.yMax - 3 })
+            Panel(spot.xMin, y, spot.width, 3, StationGold);
     }
 }

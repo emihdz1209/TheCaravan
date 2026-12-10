@@ -74,7 +74,7 @@ public static class VerifyDayOneUI
 
     public static async Task<string> Processors()
     {
-        await ClickAll("Open the caravan", "Brewing room");
+        await ClickAll("Open the caravan", "Brewing room", "Skip tutorial");
         var mouse = InputSystem.AddDevice<Mouse>("CaravanQA");
         try
         {
@@ -132,7 +132,7 @@ public static class VerifyDayOneUI
     public static async Task<string> Counter()
     {
         if (CaravanModel.Load().State.phase == "notice") await Click("Open the caravan");
-        await ClickAll("Brewing room","Select Caterpillar","Add to cauldron","Target","Select Bone","Add to cauldron","Brew potion","Recipe book","Close book","Discard","To counter");
+        await ClickAll("Brewing room","Skip tutorial","Select Caterpillar","Add to cauldron","Target","Select Bone","Add to cauldron","Brew potion","Recipe book","Close book","Discard","To counter");
         await Click("Welcome visitor");
         var game = CaravanModel.Load();
         while (game.State.dialogueIndex < game.Customer.dialogue.Length - 1)
@@ -166,7 +166,7 @@ public static class VerifyDayOneUI
     }
     public static async Task<string> Brew()
     {
-        await ClickAll("Take order","Got it","Effect","Select Dragon Tooth","Add to cauldron","Target","Select Moss","Extract","Collect Extract output","Add to cauldron","Brew potion");
+        await ClickAll("Take order","Effect","Select Dragon Tooth","Add to cauldron","Target","Select Moss","Extract","Collect Extract output","Add to cauldron","Brew potion");
         return "Temporary Growth in crucible";
     }
 
@@ -187,10 +187,10 @@ public static class VerifyDayOneUI
         var model = LiveModel();
         float remaining = model.State.remaining;
         await Task.Delay(500);
-        if (!model.TutorialActive || model.State.tutorial != CaravanTutorial.Roles ||
+        if (!model.TutorialActive || model.State.tutorial != CaravanTutorial.Reading ||
             model.State.remaining != remaining || !HasText("Timer paused"))
             throw new Exception("The lesson did not pause the real order clock");
-        return $"Ingredient roles lesson and paused timer at {Screen.width}×{Screen.height}";
+        return $"Opening lesson and paused timer at {Screen.width}×{Screen.height}";
     }
 
     static async Task BrewRow(int row)
@@ -202,44 +202,56 @@ public static class VerifyDayOneUI
         await Click("Brew potion");
     }
 
-    public static async Task<string> TutorialPractice()
+    static async Task ReadTo(int page)
     {
         var model = LiveModel();
-        float remaining = model.State.remaining;
-        int stock = model.Stock("Caterpillar");
-        await Click("Brew potion");
-        if (!HasText("Add an Effect and a Target") || model.Stock("Caterpillar") != stock || model.State.discoveries.Count != 0)
-            throw new Exception("The missing ingredient prompt consumed stock or failed to explain the required roles");
-        await ClickAll("Got it", "Recipe book");
-        if (!HasText("No discoveries yet") || HasText("Fertility/Growth"))
-            throw new Exception("The unopened recipe was visible before brewing");
-        await Click("Close book");
+        var clock = model.State.remaining;
+        while (model.State.tutorialLine <= page)
+        {
+            await Frames(2);
+            var labels = UnityEngine.Object.FindObjectsByType<Text>();
+            var line = labels.Single(t => t.supportRichText && t.alignment == TextAnchor.MiddleLeft);
+            if (line.cachedTextGenerator.characterCountVisible < line.text.Replace("<b>", "").Replace("</b>", "").Length)
+                throw new Exception("Scroll text clipped on line " + model.State.tutorialLine);
+            if (model.State.remaining != clock || model.State.discoveries.Count != 0 ||
+                UnityEngine.Object.FindObjectsByType<Button>().Any(b => b.name == "To counter" && b.IsInteractable()))
+                throw new Exception("Background controls, timer, or journal changed during the lesson");
+            if (model.State.tutorialLine == page) break;
+            await Click("Next");
+        }
+    }
 
-        await BrewRow(8);
-        if (!HasText("Failed Potion.") || model.State.discoveries.Count != 0) throw new Exception("Failed potion feedback");
-        await Click("Discard");
-        await BrewRow(2);
-        if (!HasText("It won’t help this flower") || !model.State.discoveries.Contains(2))
-            throw new Exception("A wrong named recipe did not produce independent feedback and discovery");
-        await Click("Discard");
+    public static async Task<string> TutorialOven()
+    {
+        await ClickAll("Next", "Back");
+        if (CaravanModel.Load().State.tutorialLine != 0) throw new Exception("Back failed");
+        await ReadTo(10);
+        return "Oven spotlight; category and Element pages fit the scroll";
+    }
 
-        await BrewRow(134);
-        await Click("Recipe book");
-        var restored = CaravanModel.Load();
-        if (!HasText("Fertility/Growth") || restored.State.tutorial != CaravanTutorial.Delivery ||
-            restored.State.brewedRow != 134 || restored.State.remaining != remaining)
-            throw new Exception("The journal did not show and save the new discovery while holding the clock");
-        return "Incomplete, failed and wrong brews handled. The matching recipe opened and the timer stayed paused.";
+    public static async Task<string> TutorialJournal()
+    {
+        await ReadTo(17);
+        if (!HasText("Ingredient notes") || !HasText("No discoveries yet") || HasText("Fertility/Growth"))
+            throw new Exception("The journal preview did not match an empty player journal");
+        return "Actual ingredient and discovery pages visible; all processor dialogue fit";
     }
 
     public static async Task<string> TutorialServe()
     {
-        await ClickAll("Close book", "Bottle potion", "Take to counter", "Give potion");
+        await ReadTo(19);
+        float clock = LiveModel().State.remaining;
+        await Click("Back to the table");
+        await Frames(5);
+        if (LiveModel().TutorialActive || LiveModel().State.remaining >= clock || !HasText("Well? The cauldron is ready"))
+            throw new Exception("The workbench or timer did not resume");
+        await BrewRow(134);
+        await ClickAll("Bottle potion", "Take to counter", "Give potion");
         var model = CaravanModel.Load();
         if (model.State.tutorial != CaravanTutorial.Completed || model.State.settlements.Count != 1 ||
-            model.State.lastOutcome != "correct" || !HasText("I’ll try not to look impressed"))
-            throw new Exception("The tutorial did not complete through real delivery");
-        return "Tutorial completed on genuine delivery, with one settlement and the Book’s closing line";
+            model.State.lastOutcome != "correct" || model.State.discoveries.Count != 1)
+            throw new Exception("Independent brewing, discovery or delivery failed after the lesson");
+        return "21 lines passed, ordinary brewing and timed Elf delivery completed";
     }
 
     public static async Task<string> TutorialContinueDay()
@@ -270,17 +282,17 @@ public static class VerifyDayOneUI
     {
         await ClickAll("Return to title", "New Game", "New Game", "Read the scroll", "Open the caravan");
         await Welcome();
-        await ClickAll("Take order", "Select Caterpillar", "Add to cauldron");
+        await ClickAll("Take order", "Next");
         var game = LiveModel();
         float before = game.State.remaining;
         int balance = game.State.gold;
         await Click("Skip tutorial");
         await Task.Delay(350);
-        if (game.TutorialActive || game.State.remaining >= before || game.State.effect != "Caterpillar" ||
+        if (game.TutorialActive || game.State.remaining >= before || !string.IsNullOrEmpty(game.State.effect) ||
             game.State.gold != balance || game.State.discoveries.Count != 0 || game.State.settlements.Count != 0 ||
             CaravanModel.Load().State.tutorial != CaravanTutorial.Skipped)
             throw new Exception("Skip changed the order or failed to resume timing");
-        return "Skip saved, the active order resumed, and prepared ingredients were kept";
+        return "Skip saved, the active clock resumed and the order, balance and discoveries stayed intact";
     }
 
     // Use the actual rendered dialogue box and all authored branches at the current Game view resolution.

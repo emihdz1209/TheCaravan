@@ -131,6 +131,13 @@ public partial class CaravanGame
     void Journal()
     {
         Art("forest_afternoon", 0, 0, 1920, 1080, false);
+        DrawJournalPages(true);
+        Button("Close book", 788, 983, 344, 75, () => Show(String.IsNullOrEmpty(bookReturn) ? "counter" : bookReturn),
+            cue: CaravanCue.PageTurn);
+    }
+
+    void DrawJournalPages(bool interactive)
+    {
         Paper(85, 88, 1750, 904);
         Panel(944, 98, 14, 882, new Color(.42f, .27f, .23f, .26f));
         Panel(958, 98, 6, 882, PageAccent);
@@ -142,7 +149,6 @@ public partial class CaravanGame
         Cut(item, 355, 278, 310, 264);
         Heading(item, 160, 545, 700, 72, 49);
         Label(model.Role(item) + "     •     In stock  " + model.Stock(item), 160, 619, 700, 53, 30, PageAccent, Centered);
-        if (model.State.tutorial == CaravanTutorial.Roles) model.AcknowledgeIngredientRoles();
         bool used = false;
         foreach (var row in model.State.discoveries)
         {
@@ -150,7 +156,7 @@ public partial class CaravanGame
             if (recipe.effect == item || recipe.target == item || recipe.element == item) { used = true; break; }
         }
         Label(used ? Observation(item) : "My notes will fill in as I experiment.", 193, 692, 640, 118, 32, PageInk, Centered).fontStyle = FontStyle.Italic;
-        PageSelector(180, 836, ingredientPage, materials.Count, i => ingredientPage = i);
+        if (interactive) PageSelector(180, 836, ingredientPage, materials.Count, i => ingredientPage = i);
 
         Heading("Recipe journal", 1030, 148, 710, 85, 60);
         Panel(1090, 243, 586, 3, PageAccent);
@@ -179,12 +185,8 @@ public partial class CaravanGame
             string preparation = String.IsNullOrEmpty(recipe.prep) ? "No preparation" : recipe.prep;
             Label(preparation, 1050, 661, 670, 52, 32, PageAccent, Centered);
             Label(RecipeNote(recipe), 1070, 723, 630, 98, 29, PageInk, Centered).fontStyle = FontStyle.Italic;
-            PageSelector(1054, 836, formulaPage, discoveries.Count, i => formulaPage = i);
-            model.InspectTutorialRecipe(recipe.row);
+            if (interactive) PageSelector(1054, 836, formulaPage, discoveries.Count, i => formulaPage = i);
         }
-        GuideButton(Button("Close book", 788, 983, 344, 75, () => Show(String.IsNullOrEmpty(bookReturn) ? "counter" : bookReturn),
-            cue: CaravanCue.PageTurn), LessonControl.CloseBook);
-        if (model.TutorialActive) DrawTutorialGuide();
     }
 
     void PageSelector(float x, float y, int page, int count, Action<int> select)

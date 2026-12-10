@@ -146,9 +146,9 @@ public sealed partial class CaravanModel
     {
         if (view != "counter" && view != "brewing") return;
         if (State.phase != "waiting" && State.phase != "accepted" && State.phase != "dialogue" && State.phase != "requested") return;
-        if (State.view == view) return;
+        if (State.view == view || TutorialActive) return;
         State.view = view;
-        StartRoleLesson();
+        StartBreweryLesson();
         Save();
     }
 
@@ -157,8 +157,7 @@ public sealed partial class CaravanModel
         if (State.phase != "requested") return;
         State.phase = "accepted";
         State.remaining = day.timeLimit;
-        NoteTutorialPotion();
-        StartRoleLesson();
+        StartBreweryLesson();
         Save();
     }
 
@@ -241,8 +240,6 @@ public sealed partial class CaravanModel
         item.place = destination;
         if (portion == null) State.portions.Add(item);
         SyncMixture();
-        if (TutorialActive && State.tutorial == CaravanTutorial.Roles && HasBrewIngredients)
-            State.tutorial = CaravanTutorial.Practice;
         Save();
         return "";
     }
@@ -285,7 +282,6 @@ public sealed partial class CaravanModel
         State.brewedRow = recipe.row;
         State.brewedTemporary = !recipe.failed && State.extract;
         if (!recipe.failed && !State.discoveries.Contains(recipe.row)) State.discoveries.Add(recipe.row);
-        NoteTutorialPotion();
         Save();
         return true;
     }
@@ -363,7 +359,6 @@ public sealed partial class CaravanModel
             case "refused": State.reaction = customer.refusal; break;
             case "timeout": State.reaction = customer.timeout; break;
         }
-        FinishTutorial(outcome);
         State.phase = "reaction";
         State.view = "counter";
         Save();

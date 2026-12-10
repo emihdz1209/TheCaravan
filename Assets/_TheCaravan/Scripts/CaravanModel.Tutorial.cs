@@ -2,86 +2,48 @@ public enum CaravanTutorial
 {
     Unset = 0,
     Pending = 1,
-    Roles = 2,
-    Practice = 3,
-    Journal = 4,
-    Delivery = 5,
+    // Values 2 through 5 belonged to the original guided Elf order.
     Completed = 6,
-    Skipped = 7
+    Skipped = 7,
+    Reading = 8
 }
 
 public sealed partial class CaravanModel
 {
-    private bool IsTutorialEncounter => State.index == 0 && Customer.id == "elf";
-    private bool HasOpenLesson => IsTutorialEncounter && State.tutorial is
-        CaravanTutorial.Pending or CaravanTutorial.Roles or CaravanTutorial.Practice or
-        CaravanTutorial.Journal or CaravanTutorial.Delivery;
-
-    public bool TutorialActive => HasOpenLesson && State.phase is "requested" or "accepted";
-    public bool ShowTutorialClosingLine => IsTutorialEncounter && State.phase == "reaction" &&
-        State.tutorial == CaravanTutorial.Completed;
+    public bool TutorialActive => State.tutorial == CaravanTutorial.Reading;
     public bool HasBrewIngredients => !string.IsNullOrEmpty(State.effect) && !string.IsNullOrEmpty(State.target);
-    public int CurrentPotionRow => State.bottledRow != 0 ? State.bottledRow : State.brewedRow;
-    public bool CurrentPotionFitsRequest => MatchesOrder(Recipe(CurrentPotionRow),
-        State.bottledRow != 0 ? State.bottledTemporary : State.brewedTemporary);
-
-    public bool CanServe => State.phase == "accepted" && State.bottledRow != 0 &&
-        (!TutorialActive || State.tutorial == CaravanTutorial.Delivery && CurrentPotionFitsRequest);
-
-    public int TutorialJournalRow
-    {
-        get
-        {
-            if (!TutorialActive || State.phase != "accepted" || State.tutorial != CaravanTutorial.Journal) return 0;
-            if (CurrentPotionFitsRequest && State.discoveries.Contains(CurrentPotionRow)) return CurrentPotionRow;
-            return State.discoveries.FindLast(row => MatchesOrder(Recipe(row), true));
-        }
-    }
+    public bool CanServe => State.phase == "accepted" && State.bottledRow != 0;
 
     private bool MatchesOrder(CaravanRecipe potion, bool temporary) => potion != null &&
         !potion.failed && potion.name == Customer.acceptedEffect && (!Customer.requireTemporary || temporary);
 
     private void RestoreTutorialProgress()
     {
-        if (State.tutorial != CaravanTutorial.Unset) return;
-        // Existing players who accepted an order already started playing under the ordinary timer.
-        bool beforeFirstOrder = IsTutorialEncounter && State.settlements.Count == 0 &&
-            State.phase is "arrival" or "notice" or "waiting" or "dialogue" or "requested";
-        State.tutorial = beforeFirstOrder ? CaravanTutorial.Pending : CaravanTutorial.Skipped;
-        NoteTutorialPotion();
-    }
-
-    private void StartRoleLesson()
-    {
-        if (TutorialActive && State.phase == "accepted" && State.view == "brewing" &&
-            State.tutorial == CaravanTutorial.Pending)
+        if (State.tutorial == CaravanTutorial.Unset)
         {
-            State.tutorial = HasBrewIngredients ? CaravanTutorial.Practice : CaravanTutorial.Roles;
+            bool newApprentice = State.index == 0 && State.phase is "arrival" or "notice" or "waiting" or "dialogue" or "requested";
+            State.tutorial = newApprentice ? CaravanTutorial.Pending : CaravanTutorial.Skipped;
         }
+        else if ((int)State.tutorial is >= 2 and <= 5)
+        {
+            State.tutorial = CaravanTutorial.Pending;
+        }
+        State.tutorialLine = UnityEngine.Mathf.Clamp(State.tutorialLine, 0, TutorialActive ? CaravanBrewingLesson.Lines.Length - 2 : CaravanBrewingLesson.Lines.Length - 1);
+        StartBreweryLesson();
     }
 
-    private void NoteTutorialPotion()
+    private void StartBreweryLesson()
     {
-        if (!HasOpenLesson) return;
-        if (CurrentPotionFitsRequest && State.tutorial is
-            CaravanTutorial.Pending or CaravanTutorial.Roles or CaravanTutorial.Practice)
-            State.tutorial = CaravanTutorial.Journal;
-        else if (State.tutorial == CaravanTutorial.Roles && CurrentPotionRow != 0)
-            State.tutorial = CaravanTutorial.Practice;
+        if (State.tutorial == CaravanTutorial.Pending && State.view == "brewing")
+            State.tutorial = CaravanTutorial.Reading;
     }
 
-    public void AcknowledgeIngredientRoles()
+    public void TurnTutorialPage(bool forward)
     {
-        if (!TutorialActive || State.tutorial != CaravanTutorial.Roles) return;
-        State.tutorial = CaravanTutorial.Practice;
-        Save();
-    }
-
-    public void InspectTutorialRecipe(int row)
-    {
-        if (!HasOpenLesson || State.tutorial != CaravanTutorial.Journal ||
-            !State.discoveries.Contains(row) || !MatchesOrder(Recipe(row), true)) return;
-        State.tutorial = CaravanTutorial.Delivery;
+        if (!TutorialActive) return;
+        State.tutorialLine = System.Math.Max(0, State.tutorialLine + (forward ? 1 : -1));
+        if (State.tutorialLine == CaravanBrewingLesson.Lines.Length - 1)
+            State.tutorial = CaravanTutorial.Completed;
         Save();
     }
 
@@ -92,12 +54,6 @@ public sealed partial class CaravanModel
         Save();
     }
 
-    public bool CanRestockForTutorial(string material) => TutorialActive && State.phase == "accepted" &&
-        State.view == "brewing" && Stock(material) == 0;
-
-    private void FinishTutorial(string outcome)
-    {
-        if (TutorialActive)
-            State.tutorial = outcome == "correct" ? CaravanTutorial.Completed : CaravanTutorial.Skipped;
-    }
+    public bool CanRestockForTutorial(string material) => State.index == 0 && State.tutorial == CaravanTutorial.Completed &&
+        State.phase == "accepted" && State.view == "brewing" && Stock(material) == 0;
 }

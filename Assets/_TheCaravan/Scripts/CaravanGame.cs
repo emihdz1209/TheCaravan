@@ -66,8 +66,6 @@ public partial class CaravanGame : MonoBehaviour
     private void OpenBook()
     {
         bookReturn = view;
-        int tutorialRow = model.TutorialJournalRow;
-        if (tutorialRow != 0) formulaPage = model.State.discoveries.IndexOf(tutorialRow);
         sound.Play(CaravanCue.BookOpen);
         Show("book");
     }
@@ -96,7 +94,7 @@ public partial class CaravanGame : MonoBehaviour
             case "summary": Summary(); break;
             case "news": Newspaper(); break;
             case "counter": Counter(); break;
-            case "brew": Brewery(); break;
+            case "brew": BreweryWithLesson(); break;
             default: throw new ArgumentException("Unknown Caravan screen " + view);
         }
     }

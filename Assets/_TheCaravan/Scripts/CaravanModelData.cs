@@ -68,6 +68,7 @@ public class CaravanSave
     public int version = 2;
     public string phase = "arrival", view = "counter";
     public CaravanTutorial tutorial;
+    public int tutorialLine;
     public int index, dialogueIndex, gold, income, spent, satisfied, served;
     public bool thumbelina, unicornHair;
     public string reaction = "", lastOutcome = "";

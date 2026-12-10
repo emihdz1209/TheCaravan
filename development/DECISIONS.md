@@ -16,9 +16,15 @@ Recorded 8 December 2026. Current team instructions and the handoff take priorit
 | Presentation | Compose the original paintings, character poses, and prepared-material art. Combine all slices when cropping a drawing to preserve disconnected parts. Use licensed storybook typography for live text and keep the original hand lettering in painted artwork. Use the supplied paper/table texture, portrait and typeset newspaper in the absence of a dedicated newspaper illustration. |
 | Later days | Keep Wisdom on row 107. Courage remains a proposal. Dorothy's weather effect is confirmed but choosing Storm or Change Weather is deferred. The ten-day ending thresholds are incomplete. The Day 2 newspaper closes the slice. |
 
-## Guided Elf order, 10 December 2026
+## Original guided Elf order, superseded 10 December 2026
 
 - The tutorial uses the existing Elf request and potion match. A named wrong brew keeps its discovery, and a failed brew offers a retry. Guided delivery requires a suitable bottled potion and a visit to its discovered entry. Skip or refusal ends the lesson through the ordinary order flow.
 - An empty ingredient card in the guided brewing room offers a single unit at the existing shop price. It charges the normal ledger and uses the player's gold. The standard starting stock covers the direct route.
 - A save from before the first order was accepted can start the lesson. An older save with an accepted or resolved order keeps ordinary service. Current saves store the lesson progress. Viewing the already discovered recipe advances the saved lesson, and Continue restores the underlying station.
 
+## First brewery visit, 10 December 2026
+
+- The team's revised dialogue begins when the player first enters the brewery, including free experimentation before meeting the Elf. The counter keeps the visitor's own dialogue. One scroll page holds one spoken line; Back revisits it and Continue restores the current line.
+- The shelves and processors shown are the real workbench. The open journal shows the player's own notes and discoveries. The lesson teaches categories and preparation without identifying an ingredient for the current order.
+- The clock holds its current value while the scroll has control. Dismissing or skipping the lesson releases the workbench immediately. The Book's final remark appears alongside the usable workbench. The player can offer any bottled result. Depleted first-order ingredients can still be bought at the usual price after completing the lesson.
+- Previous completed and skipped lessons stay closed. Saves partway through the earlier guided order pick up the new presentation on entering or resuming the brewery and retain their inventory, discoveries and time.

@@ -44,6 +44,7 @@ public partial class CaravanGame
     {
         model.Go(next == "brew" ? "brewing" : "counter");
         if (view != next) sound.Play(CaravanCue.StationTransition);
+        if (view != next && model.TutorialActive) sound.Play(CaravanCue.BookOpen);
         Show(next);
     }
 
@@ -57,11 +58,7 @@ public partial class CaravanGame
 
         stationClock = null;
         stationSecond = -1;
-        if (model.TutorialActive || model.ShowTutorialClosingLine)
-        {
-            DrawTutorialGuide();
-            return;
-        }
+        if (model.TutorialActive) return;
         if (model.State.phase != "accepted") return;
         Panel(800, 28, 320, 71, StationPlum);
         Cut("hourglass", 816, 37, 41, 49);
@@ -138,7 +135,7 @@ public partial class CaravanGame
             CharacterArt(Portrait(model.Customer.id, phase, state.lastOutcome), 557, 137, 640, 824, state.index);
         Art("counter", 0, 0, 1920, 1080);
         CharacterArt("book_sprites_talking", 148, 215, 270, 441, 3);
-        GuideButton(Button("Recipe book", 116, 628, 284, 61, OpenBook, cue: CaravanCue.None), LessonControl.Journal);
+        Button("Recipe book", 116, 628, 284, 61, OpenBook, cue: CaravanCue.None);
         Hotspot("Open the talking book", 148, 215, 270, 408, OpenBook, cue: CaravanCue.None);
         Cut("crucible to potion making", 56, 765, 232, 205);
         Button("Brewing room", 37, 977, 275, 65, () => ChangeStation("brew"), cue: CaravanCue.None).interactable =
@@ -200,17 +197,17 @@ public partial class CaravanGame
                 Button(next, 704, 951, 360, 59, AdvanceCustomer, cue: CaravanCue.None);
                 break;
             case "requested":
-                GuideButton(Button("Take order", 529, 951, 342, 59, () => { model.Accept(); ChangeStation("brew"); },
-                    cue: CaravanCue.None), LessonControl.Accept);
+                Button("Take order", 529, 951, 342, 59, () => { model.Accept(); ChangeStation("brew"); },
+                    cue: CaravanCue.None);
                 Button("Decline", 887, 951, 342, 59, () => SettleCustomer(model.Refuse), cue: CaravanCue.None);
                 break;
             case "accepted":
                 if (model.CanServe)
-                    GuideButton(Button("Give potion", 529, 951, 342, 59, () => SettleCustomer(model.Serve),
-                        cue: CaravanCue.None), LessonControl.Serve);
+                    Button("Give potion", 529, 951, 342, 59, () => SettleCustomer(model.Serve),
+                        cue: CaravanCue.None);
                 else
-                    GuideButton(Button("Prepare potion", 529, 951, 342, 59, () => ChangeStation("brew"),
-                        cue: CaravanCue.None), LessonControl.Brewery);
+                    Button("Prepare potion", 529, 951, 342, 59, () => ChangeStation("brew"),
+                        cue: CaravanCue.None);
                 Button("Withhold service", 887, 951, 342, 59, () => SettleCustomer(model.Refuse), cue: CaravanCue.None);
                 break;
         }
@@ -273,20 +270,26 @@ public partial class CaravanGame
         // The ingredient cupboard stays clear of the order ticket at all three shelf sizes.
         Panel(718, 134, 714, 584, StationPlum);
         Label("Ingredient cupboard", 749, 147, 646, 56, 42, StationPaper).font = displayFont;
+        string visibleShelf = model.TutorialActive ? CurrentLessonFocus switch
+        {
+            LessonFocus.Target => "Target",
+            LessonFocus.Element => "Element",
+            _ => "Effect"
+        } : shelf;
         for (int i = 0; i < 3; i++)
         {
             string category = i == 0 ? "Effect" : i == 1 ? "Target" : "Element";
             float x = 748 + i * 219;
             Button(category, x, 216, 207, 62, () => { shelf = category; Show("brew"); });
-            if (shelf == category) Panel(x + 12, 273, 183, 5, StationGold);
+            if (visibleShelf == category) Panel(x + 12, 273, 183, 5, StationGold);
         }
         int slot = 0;
-        foreach (string material in model.Materials(shelf))
+        foreach (string material in model.Materials(visibleShelf))
         {
-            IngredientCard(material, slot++, mixed);
+            IngredientCard(material, slot++, mixed, visibleShelf);
         }
         OrderTicket();
-        GuideButton(Button("Recipe book", 1531, 745, 287, 62, OpenBook, cue: CaravanCue.None), LessonControl.Journal);
+        Button("Recipe book", 1531, 745, 287, 62, OpenBook, cue: CaravanCue.None);
         Cut("counter to caravan", 52, 815, 173, 168);
         Button("To counter", 38, 984, 246, 66, () => ChangeStation("counter"), cue: CaravanCue.None);
         Hotspot("Return to counter", 52, 815, 173, 160, () => ChangeStation("counter"), cue: CaravanCue.None);
@@ -376,7 +379,7 @@ public partial class CaravanGame
             Draggable("Collect " + action + " output", icon, x, 295, 195, 98, portion.material, action);
     }
 
-    void IngredientCard(string material, int slot, bool locked)
+    void IngredientCard(string material, int slot, bool locked, string visibleShelf)
     {
         float x = 748 + (slot % 3) * 219;
         float y = 296 + (slot / 3) * 202;
@@ -387,7 +390,7 @@ public partial class CaravanGame
         var icon = Cut(material, x + 38, y + 10, 126, needsRestock ? 74 : 92);
         Label(stock.ToString(), x + 160, y + 4, 34, 36, 23, StationInk, TextAnchor.MiddleRight);
         Label(material, x + 6, y + (needsRestock ? 80 : 102), 193, 40, 26, StationInk, TextAnchor.MiddleCenter);
-        if (shelf != "Element")
+        if (visibleShelf != "Element")
             Label(model.Role(material), x + 6, y + (needsRestock ? 112 : 144), 193, 32, 21, StationTeal, TextAnchor.MiddleCenter);
         if (needsRestock)
         {
@@ -424,16 +427,16 @@ public partial class CaravanGame
             string result = model.Recipe(row).failed ? "The mixture failed." : "Formula recorded in your recipe book.";
             Label(result, 504, 854, 875, 47, 28, StationGold);
             if (bottled)
-                GuideButton(Button("Take to counter", 522, 943, 368, 66, () => ChangeStation("counter"),
-                    cue: CaravanCue.None), LessonControl.Counter);
+                Button("Take to counter", 522, 943, 368, 66, () => ChangeStation("counter"),
+                    cue: CaravanCue.None);
             else
-                GuideButton(Button("Bottle potion", 522, 943, 368, 66, () =>
+                Button("Bottle potion", 522, 943, 368, 66, () =>
                 {
                     if (model.Bottle()) sound.Play(CaravanCue.Bottle);
                     Show("brew");
-                }, cue: CaravanCue.None), LessonControl.Bottle);
-            GuideButton(Button("Discard", 909, 943, 310, 66, () => { model.Discard(); Show("brew"); },
-                cue: CaravanCue.Cancel), LessonControl.Discard);
+                }, cue: CaravanCue.None);
+            Button("Discard", 909, 943, 310, 66, () => { model.Discard(); Show("brew"); },
+                cue: CaravanCue.Cancel);
             return;
         }
         Label("In the crucible", 343, 759, 966, 49, 34, StationGold);
@@ -462,7 +465,7 @@ public partial class CaravanGame
                 hint = heldMaterial + " selected. Click a tool or the crucible.";
             else if (s.portions.Exists(p => p.place != CaravanModel.Cauldron))
                 hint = "Drag the finished item beneath its tool into the crucible.";
-            else if (model.TutorialActive && s.portions.Count > 0)
+            else if (s.portions.Count > 0)
                 hint = "Adding another ingredient from the same shelf replaces the one in the crucible.";
             else hint = "Drag an ingredient to a tool or the crucible. You can also click an item, then its destination.";
         }
@@ -473,24 +476,12 @@ public partial class CaravanGame
                 heldMaterial = heldSource = stationMessage = null;
                 Show("brew");
             }, 23, CaravanCue.Cancel);
-        var brew = GuideButton(Button("Brew potion", 1051, 935, 340, 76, BrewPotion, cue: CaravanCue.None),
-            LessonControl.Brew);
-        brew.interactable = model.HasBrewIngredients || model.TutorialActive;
+        var brew = Button("Brew potion", 1051, 935, 340, 76, BrewPotion, cue: CaravanCue.None);
+        brew.interactable = model.HasBrewIngredients;
     }
 
     void BrewPotion()
     {
-        if (model.TutorialActive && !model.HasBrewIngredients)
-        {
-            var state = model.State;
-            string missing = string.IsNullOrEmpty(state.effect)
-                ? (string.IsNullOrEmpty(state.target) ? "an Effect and a Target" : "an Effect")
-                : "a Target";
-            stationMessage = "Add " + missing + " to the crucible before brewing.";
-            sound.Play(CaravanCue.Cancel);
-            Show("brew");
-            return;
-        }
         int discovered = model.State.discoveries.Count;
         if (model.Brew())
         {

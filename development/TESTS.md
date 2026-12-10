@@ -44,7 +44,7 @@ Windows build `build_5360a3c4b2cf` succeeded with zero errors and zero warnings 
 - The Day 1 playthrough reached the ledger after delivering temporary Growth to the Elf and declining the other two requests. The console reported zero errors and warnings.
 - Windows build `build_46dce4a92b76` succeeded with zero errors and warnings. The build report lists all 40 referenced audio clips.
 
-## Guided Elf encounter, 10 December 2026
+## Original guided Elf encounter, superseded 10 December 2026
 
 - The model checks cover incomplete ingredients, failed and valid wrong brews, a single discovery and settlement, paid restock of depleted stock, a suitable potion made and reviewed before accepting, saving mid-lesson, Skip, legacy saves, and ordinary timing for later orders.
 - The Play Mode driver completed the Elf lesson at 1280×720 through the real UI. It checked that the recipe page was empty before brewing, failed brewing added nothing, a wrong named brew earned its own entry, and the suitable brew opened its discovered entry. The clock stayed paused through the journal and handoff. The Satyr’s clock then ran normally, and the elderly woman’s order reused the discovery. A separate Skip run retained the selected ingredient and enabled the regular clock without paying or resolving the order.
@@ -52,4 +52,12 @@ Windows build `build_5360a3c4b2cf` succeeded with zero errors and zero warnings 
 - Closing and relaunching the Windows player with the same temporary save restored the Elf’s completed reaction, the Book’s closing line, and the original receipt. Continuing brought up the next visitor with 65 gold and one settlement. Neither player log contained an error or exception.
 - For another rehearsal, launch the game and choose **New Game**. Use a separate save directory when retaining an existing journey.
 
-Role, journal and delivery screenshots are under `development/evidence/tutorial-*.png`. To rerun the Play Mode path with the existing driver, call `Start`, `TutorialBegin`, `TutorialPractice`, `TutorialServe`, `TutorialContinueDay`, then `TutorialSkip`.
+Role, journal and delivery screenshots are under `development/evidence/tutorial-*.png`.
+
+## First brewery visit, 10 December 2026
+
+- The model suite passed the Day 1 recipe, customer and newspaper checks. It also tested entry before the Elf, skipping, backtracking, restoring a lesson page, loading the previous guided-order save format, and preserving a partially elapsed clock.
+- At 1280×720, the Play Mode driver clicked through all 20 dialogue pages and checked the rendered scroll text for clipping. The background controls were disabled, the clock held its value, and the visible journal contained zero recipes. The final line appeared with the workbench already interactive.
+- The player brewed, bottled and delivered to the Elf using the regular controls, served later customers, and reached the newspaper. A second first visit from the empty counter exercised Skip and then dragged ingredients through all three processors.
+- Play Mode entry points in VerifyDayOneUI.cs are Start, TutorialBegin, TutorialOven, TutorialJournal, TutorialServe, TutorialContinueDay and TutorialSkip. The separate free-experiment path uses Start and Processors. Screenshots are in development/evidence/brewery-lesson-*.png.
+- Windows build build_26f2372accd6 succeeded with zero errors and zero warnings. The final Editor console showed zero current errors and warnings. Pipeline history retained an earlier CaravanAudio.Update exception from before this change; it did not recur during either playthrough.

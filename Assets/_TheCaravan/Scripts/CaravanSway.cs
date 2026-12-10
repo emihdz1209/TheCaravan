@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 public partial class CaravanGame
 {
-    private void CharacterArt(string key, float x, float y, float width, float height, int phase)
+    private CaravanSway CharacterArt(string key, float x, float y, float width, float height, int phase)
     {
         var image = Cut(key, x, y, width, height);
         var rect = image.rectTransform;
@@ -12,17 +12,22 @@ public partial class CaravanGame
         var shadow = image.gameObject.AddComponent<Shadow>();
         shadow.effectColor = new Color(.12f, .055f, .16f, .34f);
         shadow.effectDistance = new Vector2(7, -8);
-        image.gameObject.AddComponent<CaravanSway>().phase = phase;
+        var sway = image.gameObject.AddComponent<CaravanSway>();
+        sway.phase = phase;
+        return sway;
     }
 }
 
 public sealed class CaravanSway : MonoBehaviour
 {
-    internal float phase;
+    internal float phase, lean;
+    private float flutterEnd;
+    internal void Flutter() => flutterEnd = Time.unscaledTime + .55f;
 
     private void LateUpdate()
     {
         float t = Time.unscaledTime * 1.1f + phase * 1.7f;
-        transform.localRotation = Quaternion.Euler(0, 0, .72f * Mathf.Sin(t) + .18f * Mathf.Sin(t * 1.73f));
+        float flutter = Mathf.Max(0, flutterEnd - Time.unscaledTime);
+        transform.localRotation = Quaternion.Euler(0, 0, lean + 12f * flutter * Mathf.Sin(flutter * 35f) + .72f * Mathf.Sin(t) + .18f * Mathf.Sin(t * 1.73f));
     }
 }
