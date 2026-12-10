@@ -14,16 +14,25 @@ public partial class CaravanGame
     string shelf = "Effect";
     Text stationClock;
     int stationSecond = -1;
+    CaravanModel warnedJourney;
+    int warnedCustomer = -1;
 
     void UpdateStation()
     {
         if (model == null || (view != "counter" && view != "brew")) return;
         if (model.Tick(Time.unscaledDeltaTime))
         {
+            PlaySettlement();
             Show("counter");
             return;
         }
         if (stationClock == null || model.State.phase != "accepted") return;
+        if (model.State.remaining <= 10 && (warnedJourney != model || warnedCustomer != model.State.index))
+        {
+            sound.Play(CaravanCue.TimerWarning);
+            warnedJourney = model;
+            warnedCustomer = model.State.index;
+        }
         int second = Mathf.Max(0, Mathf.CeilToInt(model.State.remaining));
         if (second == stationSecond) return;
         stationSecond = second;
@@ -34,6 +43,7 @@ public partial class CaravanGame
     void ChangeStation(string next)
     {
         model.Go(next == "brew" ? "brewing" : "counter");
+        if (view != next) sound.Play(CaravanCue.StationTransition);
         Show(next);
     }
 
@@ -123,11 +133,13 @@ public partial class CaravanGame
             CharacterArt(Portrait(model.Customer.id, phase, state.lastOutcome), 557, 137, 640, 824, state.index);
         Art("counter", 0, 0, 1920, 1080);
         CharacterArt("book_sprites_talking", 148, 215, 270, 441, 3);
-        Button("Recipe book", 116, 628, 284, 61, OpenBook);
-        Hotspot("Open the talking book", 148, 215, 270, 408, OpenBook);
+        Button("Recipe book", 116, 628, 284, 61, OpenBook, cue: CaravanCue.None);
+        Hotspot("Open the talking book", 148, 215, 270, 408, OpenBook, cue: CaravanCue.None);
         Cut("crucible to potion making", 56, 765, 232, 205);
-        Button("Brewing room", 37, 977, 275, 65, () => ChangeStation("brew")).interactable = phase != "reaction";
-        if (phase != "reaction") Hotspot("Enter the brewing room", 56, 765, 232, 205, () => ChangeStation("brew"));
+        Button("Brewing room", 37, 977, 275, 65, () => ChangeStation("brew"), cue: CaravanCue.None).interactable =
+            phase != "reaction";
+        if (phase != "reaction") Hotspot("Enter the brewing room", 56, 765, 232, 205, () => ChangeStation("brew"),
+            cue: CaravanCue.None);
 
         OrderTicket();
         Cut("dialogue", 297, 694, 1233, 383);
@@ -163,12 +175,16 @@ public partial class CaravanGame
         void AdvanceCustomer()
         {
             model.Advance();
+            var cue = phase switch
+            {
+                "waiting" => CaravanCue.CustomerArrival,
+                "dialogue" => CaravanCue.DialogueAdvance,
+                "reaction" when model.State.phase == "summary" && model.State.satisfied > 0 => CaravanCue.OrderComplete,
+                "reaction" => CaravanCue.CustomerDeparture,
+                _ => CaravanCue.None
+            };
+            sound.Play(cue);
             Show(model.State.phase == "summary" ? "summary" : "counter");
-        }
-        void Decline()
-        {
-            model.Refuse();
-            Show("counter");
         }
         switch (phase)
         {
@@ -176,20 +192,48 @@ public partial class CaravanGame
             case "dialogue":
             case "reaction":
                 string next = phase == "waiting" ? "Welcome visitor" : "Continue";
-                Button(next, 704, 951, 360, 59, AdvanceCustomer);
+                Button(next, 704, 951, 360, 59, AdvanceCustomer, cue: CaravanCue.None);
                 break;
             case "requested":
-                Button("Take order", 529, 951, 342, 59, () => { model.Accept(); ChangeStation("brew"); });
-                Button("Decline", 887, 951, 342, 59, Decline);
+                Button("Take order", 529, 951, 342, 59, () => { model.Accept(); ChangeStation("brew"); },
+                    cue: CaravanCue.None);
+                Button("Decline", 887, 951, 342, 59, () => SettleCustomer(model.Refuse), cue: CaravanCue.None);
                 break;
             case "accepted":
                 if (model.State.bottledRow > 0)
-                    Button("Give potion", 529, 951, 342, 59, () => { model.Serve(); Show("counter"); });
+                    Button("Give potion", 529, 951, 342, 59, () => SettleCustomer(model.Serve), cue: CaravanCue.None);
                 else
-                    Button("Prepare potion", 529, 951, 342, 59, () => ChangeStation("brew"));
-                Button("Withhold service", 887, 951, 342, 59, Decline);
+                    Button("Prepare potion", 529, 951, 342, 59, () => ChangeStation("brew"), cue: CaravanCue.None);
+                Button("Withhold service", 887, 951, 342, 59, () => SettleCustomer(model.Refuse), cue: CaravanCue.None);
                 break;
         }
+    }
+
+    void SettleCustomer(Action settle)
+    {
+        int previousCount = model.State.settlements.Count;
+        settle();
+        if (model.State.settlements.Count > previousCount) PlaySettlement();
+        Show("counter");
+    }
+
+    void PlaySettlement()
+    {
+        var settlements = model.State.settlements;
+        var receipt = settlements[settlements.Count - 1];
+        bool female = model.Customer.id == "lady";
+        sound.Play(receipt.outcome switch
+        {
+            "correct" => female ? CaravanCue.HappyFemale : CaravanCue.HappyMale,
+            "wrong" or "failed" => female ? CaravanCue.AngryFemale : CaravanCue.AngryMale,
+            _ => CaravanCue.Refused
+        });
+        if (receipt.refund > 0 || receipt.fine > 0)
+            sound.Play(CaravanCue.CoinPenalty, .25f);
+        else if (receipt.payment > 0 || receipt.tip > 0)
+            sound.Play(CaravanCue.CoinReceive, .25f);
+        if (receipt.outcome == "correct" && model.Customer.grantsHair)
+            sound.Play(CaravanCue.RewardIngredient, .55f);
     }
 
     string heldMaterial, heldSource, stationMessage;
@@ -212,7 +256,7 @@ public partial class CaravanGame
         if (!mixed)
         {
             var add = Hotspot("Add to cauldron", 82, 398, 560, 249,
-                () => DropHeld(CaravanModel.Cauldron), cauldron);
+                () => DropHeld(CaravanModel.Cauldron), cauldron, CaravanCue.None);
             add.gameObject.AddComponent<CaravanDropZone>().destination = CaravanModel.Cauldron;
         }
         PreparationTool("Dry", model.ToolOutput("Dry") != null ? "dryer (working)" : "dryer (empty)", 42, mixed);
@@ -235,10 +279,10 @@ public partial class CaravanGame
             IngredientCard(material, slot++, mixed);
         }
         OrderTicket();
-        Button("Recipe book", 1531, 745, 287, 62, OpenBook);
+        Button("Recipe book", 1531, 745, 287, 62, OpenBook, cue: CaravanCue.None);
         Cut("counter to caravan", 52, 815, 173, 168);
-        Button("To counter", 38, 984, 246, 66, () => ChangeStation("counter"));
-        Hotspot("Return to counter", 52, 815, 173, 160, () => ChangeStation("counter"));
+        Button("To counter", 38, 984, 246, 66, () => ChangeStation("counter"), cue: CaravanCue.None);
+        Hotspot("Return to counter", 52, 815, 173, 160, () => ChangeStation("counter"), cue: CaravanCue.None);
         BrewStatus();
         StationHeader(true);
     }
@@ -248,6 +292,7 @@ public partial class CaravanGame
         bool release = heldMaterial == material && heldSource == source;
         heldMaterial = release ? null : material;
         heldSource = release ? null : source;
+        sound.Play(release ? CaravanCue.Cancel : CaravanCue.IngredientPickup);
         stationMessage = null;
         Show("brew");
     }
@@ -257,6 +302,7 @@ public partial class CaravanGame
         if (string.IsNullOrEmpty(heldMaterial))
         {
             stationMessage = "Choose an ingredient first, or drag one here.";
+            sound.Play(CaravanCue.Cancel);
             Show("brew");
             return;
         }
@@ -266,7 +312,21 @@ public partial class CaravanGame
     void DropItem(string material, string source, string destination)
     {
         stationMessage = model.MoveIngredient(material, source, destination);
-        if (string.IsNullOrEmpty(stationMessage)) heldMaterial = heldSource = null;
+        if (string.IsNullOrEmpty(stationMessage))
+        {
+            heldMaterial = heldSource = null;
+            if (source != destination)
+            {
+                sound.Play(destination switch
+                {
+                    "Dry" => CaravanCue.Dry,
+                    "Crush" => CaravanCue.Crush,
+                    "Extract" => CaravanCue.Extract,
+                    _ => CaravanCue.IngredientDrop
+                });
+            }
+        }
+        else sound.Play(CaravanCue.Cancel);
         Show("brew");
     }
 
@@ -280,9 +340,10 @@ public partial class CaravanGame
 
     void Draggable(string name, Image icon, float x, float y, float w, float h, string material, string source)
     {
-        var hit = Hotspot(name, x, y, w, h, () => HoldItem(material, source), icon);
+        var hit = Hotspot(name, x, y, w, h, () => HoldItem(material, source), icon, CaravanCue.None);
         var drag = hit.gameObject.AddComponent<CaravanIngredientDrag>();
-        drag.Configure(icon, destination => DropItem(material, source, destination));
+        drag.Configure(icon, destination => DropItem(material, source, destination),
+            () => sound.Play(CaravanCue.IngredientPickup));
     }
 
     void PreparationTool(string action, string art, float x, bool locked)
@@ -292,7 +353,7 @@ public partial class CaravanGame
         Label(action, x + 5, 244, 185, 42, 27, StationPaper, TextAnchor.MiddleCenter);
         if (!locked)
         {
-            var hit = Hotspot(action, x, 112, 195, 176, () => DropHeld(action), tool);
+            var hit = Hotspot(action, x, 112, 195, 176, () => DropHeld(action), tool, CaravanCue.None);
             hit.gameObject.AddComponent<CaravanDropZone>().destination = action;
         }
 
@@ -331,7 +392,7 @@ public partial class CaravanGame
         if (!CanUseStation())
         {
             Label("The customer is waiting to speak with you.", 359, 801, 1016, 66, 38, StationPaper);
-            Button("Return to conversation", 605, 923, 519, 66, () => ChangeStation("counter"));
+            Button("Return to conversation", 605, 923, 519, 66, () => ChangeStation("counter"), cue: CaravanCue.None);
             return;
         }
         bool bottled = s.bottledRow > 0;
@@ -344,9 +405,13 @@ public partial class CaravanGame
                 504, 777, 886, 69, 40, StationPaper);
             string result = model.Recipe(row).failed ? "The mixture failed." : "Formula recorded in your recipe book.";
             Label(result, 504, 854, 875, 47, 28, StationGold);
-            if (bottled) Button("Take to counter", 522, 943, 368, 66, () => ChangeStation("counter"));
-            else Button("Bottle potion", 522, 943, 368, 66, () => { model.Bottle(); Show("brew"); });
-            Button("Discard", 909, 943, 310, 66, () => { model.Discard(); Show("brew"); });
+            if (bottled) Button("Take to counter", 522, 943, 368, 66, () => ChangeStation("counter"), cue: CaravanCue.None);
+            else Button("Bottle potion", 522, 943, 368, 66, () =>
+            {
+                if (model.Bottle()) sound.Play(CaravanCue.Bottle);
+                Show("brew");
+            }, cue: CaravanCue.None);
+            Button("Discard", 909, 943, 310, 66, () => { model.Discard(); Show("brew"); }, cue: CaravanCue.Cancel);
             return;
         }
         Label("In the crucible", 343, 759, 966, 49, 34, StationGold);
@@ -383,9 +448,24 @@ public partial class CaravanGame
                 model.ClearWorkbench();
                 heldMaterial = heldSource = stationMessage = null;
                 Show("brew");
-            }, 23);
-        var brew = Button("Brew potion", 1051, 935, 340, 76, () => { model.Brew(); Show("brew"); });
+            }, 23, CaravanCue.Cancel);
+        var brew = Button("Brew potion", 1051, 935, 340, 76, BrewPotion, cue: CaravanCue.None);
         brew.interactable = !string.IsNullOrEmpty(s.effect) && !string.IsNullOrEmpty(s.target);
+    }
+
+    void BrewPotion()
+    {
+        int discovered = model.State.discoveries.Count;
+        if (model.Brew())
+        {
+            sound.Play(CaravanCue.BrewStart);
+            var recipe = model.Recipe(model.State.brewedRow);
+            var result = recipe.failed ? CaravanCue.BrewFailed :
+                model.State.discoveries.Count > discovered ? CaravanCue.RecipeDiscovered :
+                model.State.brewedTemporary ? CaravanCue.BrewTemporary : CaravanCue.BrewSucceeded;
+            sound.Play(result, .55f);
+        }
+        Show("brew");
     }
 
     bool CanUseStation() => model.State.phase == "accepted" || model.State.phase == "waiting";
@@ -401,17 +481,20 @@ public sealed class CaravanIngredientDrag : MonoBehaviour, IBeginDragHandler, ID
 {
     Image source;
     Action<string> drop;
+    Action pickup;
     Image ghost;
 
-    public void Configure(Image image, Action<string> onDrop)
+    public void Configure(Image image, Action<string> onDrop, Action onPickup)
     {
         source = image;
         drop = onDrop;
+        pickup = onPickup;
     }
 
     public void OnBeginDrag(PointerEventData eventData)
     {
         eventData.eligibleForClick = false;
+        pickup();
         var go = new GameObject("Carried ingredient", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         ghost = go.GetComponent<Image>();
         ghost.transform.SetParent(source.canvas.transform, false);

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -14,17 +15,23 @@ public sealed class CaravanHover : MonoBehaviour, IPointerEnterHandler, IPointer
     private Vector2 origin;
     private float amount;
     private bool over, pressed;
+    private Action<Vector2> playHover;
 
-    public void Configure(Button button, Image image, Style motion)
+    public void Configure(Button button, Image image, Style motion, Action<Vector2> playHover)
     {
         control = button;
         art = image;
         style = motion;
+        this.playHover = playHover;
         origin = art.rectTransform.anchoredPosition;
         Pose(0);
     }
 
-    public void OnPointerEnter(PointerEventData e) => over = true;
+    public void OnPointerEnter(PointerEventData e)
+    {
+        over = true;
+        if (control.IsInteractable() && !e.dragging) playHover(e.position);
+    }
     public void OnPointerExit(PointerEventData e) => over = false;
     public void OnPointerDown(PointerEventData e)
     {

@@ -36,3 +36,10 @@ Windows build `build_5360a3c4b2cf` succeeded with zero errors and zero warnings 
 - All three tools held independent outputs simultaneously across save/load. Occupied-tool and conflicting-preparation checks preserved the original portions. A migrated version-one save with an unfinished dry and temporary recipe produced the original result.
 - The click-only route still served the Elf and woman, bought one ingredient, and restored the positive paper with 113 gold. Refusing all three visitors restored the alternate paper with 35 gold.
 - The 1280×720 Game view rendered every character of all 33 authored dialogue and reaction strings inside the dialogue text rectangle. Minimum rendered body size in that check was 15 pixels. Inspected the long Elf paragraph on the painted parchment and all three labeled product sprites in their collection trays.
+
+## Day 1 audio, 10 December 2026
+
+- The sound bank references 40 of the 53 supplied audio clips. Longer alternatives and cues for later narrative events remain in the source library. Music and ambience have separate looping sources and retain their playback positions when controls redraw.
+- The Unity CLI drove a temporary save from the title through the Day 2 newspaper in Play Mode. It observed advancing audio samples for both music tracks, forest and fire ambience, hover and dialogue, the donkey and debt notice, an ingredient drag into the dryer, all three tools, cauldron drops, brewing, discovery, bottling, the journal, the service warning, the Elf’s reaction, refusal, coins received and spent, and the newspaper.
+- The Day 1 playthrough reached the ledger after delivering temporary Growth to the Elf and declining the other two requests. The console reported zero errors and warnings.
+- Windows build `build_46dce4a92b76` succeeded with zero errors and warnings. The build report lists all 40 referenced audio clips.

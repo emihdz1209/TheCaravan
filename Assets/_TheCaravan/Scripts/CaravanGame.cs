@@ -20,6 +20,7 @@ public partial class CaravanGame : MonoBehaviour
     private RectTransform frame, page;
     private Font bodyFont, displayFont;
     private CaravanModel model;
+    private CaravanAudio sound;
     private string view, bookReturn = "counter";
 
     private void Awake()
@@ -27,6 +28,9 @@ public partial class CaravanGame : MonoBehaviour
         foreach (var item in artwork) illustrations.Add(item.texture.name, item);
         bodyFont = Resources.Load<Font>("CaravanType/GentiumBookPlus-Regular");
         displayFont = Resources.Load<Font>("CaravanType/Almendra-Regular");
+        var audioObject = new GameObject("Caravan audio");
+        audioObject.transform.SetParent(transform, false);
+        sound = audioObject.AddComponent<CaravanAudio>();
         var canvasObject = new GameObject("Caravan canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         canvasObject.transform.SetParent(transform, false);
         canvasObject.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
@@ -62,6 +66,7 @@ public partial class CaravanGame : MonoBehaviour
     private void OpenBook()
     {
         bookReturn = view;
+        sound.Play(CaravanCue.BookOpen);
         Show("book");
     }
 
@@ -72,6 +77,7 @@ public partial class CaravanGame : MonoBehaviour
             page.gameObject.SetActive(false);
             Destroy(page.gameObject);
         }
+        if (view != destination) sound.SetView(destination);
         view = destination;
         page = new GameObject(destination, typeof(RectTransform)).GetComponent<RectTransform>();
         page.SetParent(frame, false);
@@ -162,24 +168,29 @@ public partial class CaravanGame : MonoBehaviour
         return label;
     }
 
-    private Button Hitbox(string accessibleName, float x, float y, float w, float h, Action click)
+    private Button Hitbox(string accessibleName, float x, float y, float w, float h, Action click, CaravanCue cue)
     {
         var img = Panel(x,y,w,h,Color.clear);
         img.gameObject.name = accessibleName;
         img.raycastTarget = true;
         var btn = img.gameObject.AddComponent<Button>();
         btn.targetGraphic = img;
-        btn.onClick.AddListener(() => click());
+        btn.onClick.AddListener(() =>
+        {
+            sound.Play(cue);
+            click();
+        });
         return btn;
     }
 
-    private Button Hotspot(string accessibleName, float x, float y, float w, float h, Action click, Image animatedArt = null)
+    private Button Hotspot(string accessibleName, float x, float y, float w, float h, Action click,
+        Image animatedArt = null, CaravanCue cue = CaravanCue.Click)
     {
-        var btn = Hitbox(accessibleName, x, y, w, h, click);
+        var btn = Hitbox(accessibleName, x, y, w, h, click, cue);
         var hover = btn.gameObject.AddComponent<CaravanHover>();
         if (animatedArt)
         {
-            hover.Configure(btn, animatedArt, CaravanHover.Style.Ingredient);
+            hover.Configure(btn, animatedArt, CaravanHover.Style.Ingredient, sound.Hover);
         }
         else
         {
@@ -191,14 +202,15 @@ public partial class CaravanGame : MonoBehaviour
             rect.anchorMin = rect.anchorMax = new Vector2(.5f, .15f);
             rect.pivot = new Vector2(.5f, .5f);
             rect.anchoredPosition = Vector2.zero;
-            hover.Configure(btn, mark, CaravanHover.Style.Underline);
+            hover.Configure(btn, mark, CaravanHover.Style.Underline, sound.Hover);
         }
         return btn;
     }
 
-    private Button Button(string title, float x, float y, float w, float h, Action click, int size = 28)
+    private Button Button(string title, float x, float y, float w, float h, Action click, int size = 28,
+        CaravanCue cue = CaravanCue.Click)
     {
-        var btn = Hitbox(title, x, y, w, h, click);
+        var btn = Hitbox(title, x, y, w, h, click, cue);
         var plate = Panel(x, y, w, h, new Color(.235f,.156f,.29f,.98f));
         plate.name = "Button face";
         plate.rectTransform.SetParent(btn.transform, false);
@@ -219,7 +231,7 @@ public partial class CaravanGame : MonoBehaviour
         var text = Label(title,x+7,y,w-14,h,size,new Color(1f,.95f,.83f),TextAnchor.MiddleCenter);
         text.font = displayFont;
         text.rectTransform.SetParent(plate.transform, true);
-        btn.gameObject.AddComponent<CaravanHover>().Configure(btn, plate, CaravanHover.Style.Button);
+        btn.gameObject.AddComponent<CaravanHover>().Configure(btn, plate, CaravanHover.Style.Button, sound.Hover);
         return btn;
     }
 }

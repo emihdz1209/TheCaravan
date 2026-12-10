@@ -27,18 +27,18 @@ public partial class CaravanGame
             Paper(460, 320, 1000, 440);
             Heading("Begin a new journey?", 490, 372, 940, 85, 56);
             Label("This will replace the current caravan save.", 520, 476, 880, 76, 34, PageInk, Centered);
-            Button("Keep my save", 570, 604, 335, 82, () => { replaceSave = false; Show("title"); });
-            Button("New Game", 1015, 604, 335, 82, BeginJourney);
+            Button("Keep my save", 570, 604, 335, 82, () => { replaceSave = false; Show("title"); }, cue: CaravanCue.Cancel);
+            Button("New Game", 1015, 604, 335, 82, BeginJourney, cue: CaravanCue.None);
             return;
         }
 
         var hasSave = CaravanModel.HasSave;
-        Hotspot("Continue", 208, 427, 638, 108, ContinueJourney).interactable = hasSave;
+        Hotspot("Continue", 208, 427, 638, 108, ContinueJourney, cue: CaravanCue.Confirm).interactable = hasSave;
         Hotspot("New Game", 208, 571, 638, 107, () =>
         {
-            if (CaravanModel.HasSave) { replaceSave = true; Show("title"); }
+            if (CaravanModel.HasSave) { sound.Play(CaravanCue.Click); replaceSave = true; Show("title"); }
             else BeginJourney();
-        });
+        }, cue: CaravanCue.None);
         Hotspot("Credits", 208, 712, 638, 109, () => Show("credits"));
         if (!hasSave)
         {
@@ -56,6 +56,7 @@ public partial class CaravanGame
         ingredientPage = 0;
         formulaPage = 0;
         model = CaravanModel.NewGame();
+        sound.Play(CaravanCue.Donkey);
         Show("arrival");
     }
 
@@ -94,7 +95,7 @@ public partial class CaravanGame
         Label("The apprentice", 444, 738, 1040, 50, 36, PageAccent).font = displayFont;
         Label("“Great! We made it to Fairy Tale Land!”", 444, 795, 1090, 60, 40, PageInk);
         Label("Your donkey comes to a halt. A scroll appears in the road.", 444, 860, 1100, 55, 30, PageInk);
-        Button("Read the scroll", 1280, 945, 400, 80, () => { model.Advance(); Show("bank"); });
+        Button("Read the scroll", 1280, 945, 400, 80, () => { model.Advance(); Show("bank"); }, cue: CaravanCue.DebtNotice);
     }
 
     void Bank()
@@ -103,7 +104,7 @@ public partial class CaravanGame
         Cut("book_sprites_talking", 1460, 245, 190, 460);
         Panel(1434, 761, 424, 128, Binding);
         Label("“Good. That means you have to start working now.”", 1454, 770, 382, 108, 29, Cream, Centered);
-        Button("Open the caravan", 1420, 911, 450, 84, () => { model.Advance(); Show("counter"); });
+        Button("Open the caravan", 1420, 911, 450, 84, () => { model.Advance(); Show("counter"); }, cue: CaravanCue.CaravanCreak);
     }
 
     void Paper(float x, float y, float w, float h)
@@ -179,14 +180,15 @@ public partial class CaravanGame
             Label(RecipeNote(recipe), 1070, 723, 630, 98, 29, PageInk, Centered).fontStyle = FontStyle.Italic;
             PageSelector(1054, 836, formulaPage, discoveries.Count, i => formulaPage = i);
         }
-        Button("Close book", 788, 983, 344, 75, () => Show(String.IsNullOrEmpty(bookReturn) ? "counter" : bookReturn));
+        Button("Close book", 788, 983, 344, 75, () => Show(String.IsNullOrEmpty(bookReturn) ? "counter" : bookReturn),
+            cue: CaravanCue.PageTurn);
     }
 
     void PageSelector(float x, float y, int page, int count, Action<int> select)
     {
-        Button("Previous", x, y, 197, 64, () => { select(page - 1); Show("book"); }, 25).interactable = page > 0;
+        Button("Previous", x, y, 197, 64, () => { select(page - 1); Show("book"); }, 25, CaravanCue.PageTurn).interactable = page > 0;
         Label((page + 1) + " / " + count, x + 203, y, 240, 64, 29, PageInk, Centered);
-        Button("Next", x + 449, y, 197, 64, () => { select(page + 1); Show("book"); }, 25).interactable = page + 1 < count;
+        Button("Next", x + 449, y, 197, 64, () => { select(page + 1); Show("book"); }, 25, CaravanCue.PageTurn).interactable = page + 1 < count;
     }
 
     static string Observation(string item)
@@ -242,7 +244,7 @@ public partial class CaravanGame
         LedgerLine("Ingredient purchases", model.State.spent + " gold", 626);
         LedgerLine("Gold on hand", model.State.gold + " gold", 704);
         Button("Buy ingredients", 474, 854, 445, 81, () => { restocking = true; shopReceipt = ""; Show("summary"); });
-        Button("Read tomorrow’s paper", 975, 854, 475, 81, CloseDay);
+        Button("Read tomorrow’s paper", 975, 854, 475, 81, CloseDay, cue: CaravanCue.Newspaper);
     }
 
     void LedgerLine(string name, string value, float y)
@@ -266,9 +268,13 @@ public partial class CaravanGame
             Label(item + "  ×" + model.Stock(item), x + 70, y, 325, 54, 29, PageInk);
             Button("Buy 1", x + 397, y, 137, 54, () =>
             {
-                if (model.Restock(item)) shopReceipt = "Bought one " + item + ".";
+                if (model.Restock(item))
+                {
+                    shopReceipt = "Bought one " + item + ".";
+                    sound.Play(CaravanCue.CoinSpend);
+                }
                 Show("summary");
-            }, 25).interactable = model.State.gold >= model.RestockPrice;
+            }, 25, CaravanCue.None).interactable = model.State.gold >= model.RestockPrice;
         }
         Label(shopReceipt, 435, 806, 1050, 54, 27, PageAccent, Centered);
         Button("Return to ledger", 744, 881, 432, 76, () => { restocking = false; Show("summary"); });
