@@ -73,7 +73,7 @@ public partial class CaravanGame
         if (focus == LessonFocus.Element) book.lean = -6;
 
         Cut("dialogue", 246, 695, 1428, 380).preserveAspect = false;
-        Label("The Book", 508, 759, 480, 50, 40, StationInk).font = displayFont;
+        Label("Prof. Glossaric", 508, 759, 480, 50, 40, StationInk).font = displayFont;
         int index = model.State.tutorialLine;
         int count = CaravanBrewingLesson.Lines.Length - 1;
         string folio = (model.State.phase == "accepted" ? "Timer paused   ·   " : "") + $"{index + 1} / {count}";
@@ -101,7 +101,7 @@ public partial class CaravanGame
         {
             // The shelf, processors and cauldron are already usable as the Book signs off.
             Cut("dialogue", 1427, 815, 480, 246).preserveAspect = false;
-            Label("The Book", 1504, 853, 295, 37, 27, StationInk).font = displayFont;
+            Label("Prof. Glossaric", 1504, 853, 295, 37, 27, StationInk).font = displayFont;
             Label(CaravanBrewingLesson.Lines[model.State.tutorialLine].text, 1504, 889, 303, 109, 27, StationInk);
         }
     }

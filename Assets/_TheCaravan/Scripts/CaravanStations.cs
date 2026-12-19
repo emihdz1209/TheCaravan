@@ -131,12 +131,13 @@ public partial class CaravanGame
         string phase = state.phase;
         string forest = state.index == 0 ? "forest_morning" : state.index == 1 ? "forest_day" : "forest_afternoon";
         Art(forest, 0, 0, 1920, 1080);
+        Art("curtain", 0, 0, 1920, 1080);
         if (phase != "waiting" && model.Customer != null)
-            CharacterArt(Portrait(model.Customer.id, phase, state.lastOutcome), 557, 137, 640, 824, state.index);
+            CharacterArt(Portrait(model.Customer.id, phase, state.lastOutcome), 507, 95, 960, 1236, state.index);
+        CharacterArt("book_sprites_talking", 17, 170, 270*2, 441*2, 3);
         Art("counter", 0, 0, 1920, 1080);
-        CharacterArt("book_sprites_talking", 148, 215, 270, 441, 3);
         Button("Recipe book", 116, 628, 284, 61, OpenBook, cue: CaravanCue.None);
-        Hotspot("Open the talking book", 148, 215, 270, 408, OpenBook, cue: CaravanCue.None);
+        Hotspot("Open the talking book", 57, 670, 270*2, 408*2, OpenBook, cue: CaravanCue.None);
         Cut("crucible to potion making", 56, 765, 232, 205);
         Button("Brewing room", 37, 977, 275, 65, () => ChangeStation("brew"), cue: CaravanCue.None).interactable =
             phase != "reaction";
@@ -156,7 +157,7 @@ public partial class CaravanGame
             _ => ""
         };
         // The scroll curls at both ends. Keep text and choices within its painted body.
-        string speaker = phase == "waiting" ? "The talking book" : model.Customer.name;
+        string speaker = phase == "waiting" ? "Prof. Glossaric" : model.Customer.name;
         int separator = phase == "dialogue" ? dialogue.IndexOf("  ·  ", StringComparison.Ordinal) : -1;
         if (separator >= 0)
         {

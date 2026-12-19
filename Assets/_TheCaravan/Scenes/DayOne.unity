@@ -836,6 +836,13 @@ MonoBehaviour:
       y: 0.062037036
       width: 0.53020835
       height: 0.48333335
+  - texture: {fileID: 2800000, guid: 773522e785b79d348884c93adc0f6e17, type: 3}
+    visible:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
   - texture: {fileID: 2800000, guid: 7e806d1dbe0e51948a6f50a58a63bcb8, type: 3}
     visible:
       serializedVersion: 2

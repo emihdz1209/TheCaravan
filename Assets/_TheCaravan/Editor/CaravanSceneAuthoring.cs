@@ -39,7 +39,9 @@ public static class CaravanSceneAuthoring
         var serialized = new SerializedObject(game);
         var items = serialized.FindProperty("artwork");
         var paths = AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/_TheCaravan/Art" })
-            .Select(AssetDatabase.GUIDToAssetPath).OrderBy(path => path, StringComparer.Ordinal).ToArray();
+            .Select(AssetDatabase.GUIDToAssetPath)
+            .Where(path => AssetImporter.GetAtPath(path) is TextureImporter)
+            .OrderBy(path => path, StringComparer.Ordinal).ToArray();
         items.arraySize = paths.Length;
         for (int i = 0; i < paths.Length; i++)
         {
