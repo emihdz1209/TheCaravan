@@ -273,7 +273,7 @@ public static class VerifyDayOneUI
         await BrewRow(134);
         await ClickAll("Bottle potion", "Take to counter", "Give potion", "Continue", "Read tomorrow’s paper");
         var save = CaravanModel.Load();
-        if (!save.State.thumbelina || save.State.phase != "news" || save.State.tutorial != CaravanTutorial.Completed ||
+        if (!save.State.flags.Contains("thumbelina.born") || save.State.phase != "news" || save.State.tutorial != CaravanTutorial.Completed ||
             save.State.discoveries.Count(row => row == 134) != 1) throw new Exception("Discovery did not carry into the later order");
         return "Satyr timed normally and the woman used the Elf’s saved discovery";
     }
@@ -333,7 +333,7 @@ public static class VerifyDayOneUI
         await ClickAll("Take order","Effect","Select Dragon Tooth","Add to cauldron","Target","Select Moss","Add to cauldron","Brew potion","Bottle potion",
             "Take to counter","Give potion","Continue","Buy ingredients","Buy 1","Return to ledger","Read tomorrow’s paper","Return to title","Continue");
         var save = CaravanModel.Load().State;
-        if (save.phase != "news" || !save.thumbelina || save.satisfied != 2 || !save.discoveries.Contains(2)
+        if (save.phase != "news" || !save.flags.Contains("thumbelina.born") || save.satisfied != 2 || !save.discoveries.Contains(2)
               || !save.discoveries.Contains(134) || save.spent != 2) throw new Exception("Unexpected restored state");
         return "Positive newspaper, restored from Continue. Gold=" + save.gold;
     }
@@ -348,10 +348,8 @@ public static class VerifyDayOneUI
         }
         await Click("Read tomorrow’s paper");
         var state = CaravanModel.Load().State;
-        if (state.phase != "news" || state.thumbelina || state.settlements.Count != 3 || state.satisfied != 0)
+        if (state.phase != "news" || state.flags.Contains("thumbelina.born") || state.settlements.Count != 3 || state.satisfied != 0)
             throw new Exception("Unexpected refusal branch");
         return "Three refusals, empty flowerpot newspaper, balance " + state.gold;
     }
 }
-
-

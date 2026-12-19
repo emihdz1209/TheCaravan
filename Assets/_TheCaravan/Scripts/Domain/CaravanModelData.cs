@@ -24,27 +24,9 @@ public class CaravanCatalog
 }
 
 [Serializable]
-public class CaravanEncounter
-{
-    public string id, name, request, acceptedEffect;
-    public bool requireTemporary, payBeforeTest, grantsHair, setsThumbelina;
-    public int price, fine, tip;
-    public string[] dialogue;
-    public string success, wrong, failure, refusal, timeout;
-}
-
-[Serializable]
-public class CaravanDay
-{
-    public int startingGold, startingStock, restockPrice;
-    public float timeLimit, tipThreshold;
-    public CaravanEncounter[] customers;
-}
-
-[Serializable]
 public class CaravanSettlement
 {
-    public string encounterId, outcome;
+    public string dayId, encounterId, characterId, outcome, reward;
     public int payment, refund, fine, tip;
 }
 
@@ -65,12 +47,14 @@ public class CaravanPortion
 [Serializable]
 public class CaravanSave
 {
-    public int version = 2;
+    public const int CurrentVersion = 3;
+    public int version = CurrentVersion;
+    public string dayId, visitId;
+    public List<string> flags = new List<string>();
     public string phase = "arrival", view = "counter";
     public CaravanTutorial tutorial;
     public int tutorialLine;
-    public int index, dialogueIndex, gold, income, spent, satisfied, served;
-    public bool thumbelina, unicornHair;
+    public int dialogueIndex, gold, income, spent, satisfied, served;
     public string reaction = "", lastOutcome = "";
     public string effect = "", target = "", element = "", prep = "";
     public bool extract, brewedTemporary, bottledTemporary;

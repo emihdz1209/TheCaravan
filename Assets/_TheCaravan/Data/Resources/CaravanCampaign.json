@@ -1,0 +1,55 @@
+{
+  "days": [
+    "CaravanDayOne"
+  ],
+  "characters": [
+    {
+      "id": "elf",
+      "name": "Elf",
+      "voice": "male",
+      "portrait": {
+        "introduction": "Elf_Sprites_Introduction",
+        "request": "Elf_Sprites_Request",
+        "correct": "Elf_Sprites_Bloom",
+        "refused": "Elf_Sprites_Annoyed",
+        "failed": "Elf_Sprites_ReturnMoney",
+        "x": 507,
+        "y": 95,
+        "width": 960,
+        "height": 1236
+      }
+    },
+    {
+      "id": "satyr",
+      "name": "Satyr",
+      "voice": "male",
+      "portrait": {
+        "introduction": "SATYR_Introduction",
+        "request": "SATYR_Question",
+        "correct": "SATYR_Young",
+        "refused": "SATYR_Dissapointed",
+        "failed": "SATYR_RefundRequest",
+        "x": 507,
+        "y": 95,
+        "width": 960,
+        "height": 1236
+      }
+    },
+    {
+      "id": "lady",
+      "name": "Elderly woman",
+      "voice": "female",
+      "portrait": {
+        "introduction": "TLady_sprite_Introduction",
+        "request": "TLady_sprite_Question",
+        "correct": "TLady_sprite_success",
+        "refused": "TLady_sprite_Dissappointed",
+        "failed": "TLady_sprite_Failed",
+        "x": 507,
+        "y": 95,
+        "width": 960,
+        "height": 1236
+      }
+    }
+  ]
+}

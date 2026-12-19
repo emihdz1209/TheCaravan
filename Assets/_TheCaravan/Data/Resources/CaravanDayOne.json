@@ -1,4 +1,6 @@
 {
+  "id": "day-1",
+  "number": 1,
   "startingGold": 35,
   "startingStock": 4,
   "restockPrice": 2,
@@ -7,7 +9,8 @@
   "customers": [
     {
       "id": "elf",
-      "name": "Elf",
+      "characterId": "elf",
+      "background": "forest_morning",
       "request": "Make my flower bloom",
       "acceptedEffect": "Fertility/Growth",
       "price": 25,
@@ -28,13 +31,13 @@
     },
     {
       "id": "satyr",
-      "name": "Satyr",
+      "characterId": "satyr",
+      "background": "forest_day",
       "request": "Restore my youthful vigor",
       "acceptedEffect": "Youth",
       "price": 0,
       "fine": 10,
       "tip": 5,
-      "grantsHair": true,
       "dialogue": [
         "Satyr  ·  Good evening my good fellow..! What goods do you sell?",
         "Apprentice  ·  I sell potions, enchantments and spells. Mainly potions though.",
@@ -46,16 +49,25 @@
       "wrong": "The satyr looks down at himself. Whatever this magic does, it hasn’t brought back his youth. “Why did you have to waste my short time?” He takes his unicorn hair back.",
       "failure": "The satyr searches his reflection for a change. “It did not work? Give me back my payment, NOW!” He takes his unicorn hair back.",
       "refusal": "“Are you playing with me? Don’t joke… Why would you give me a ray of hope only to take it away?” The clockmaker leaves disappointed.",
-      "timeout": "The clockmaker takes out his watch. He cannot spend another moment waiting."
+      "timeout": "The clockmaker takes out his watch. He cannot spend another moment waiting.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "unicorn-hair.received"
+          ],
+          "reward": "Baby unicorn hair"
+        }
+      ]
     },
     {
       "id": "lady",
-      "name": "Elderly woman",
+      "characterId": "lady",
+      "background": "forest_afternoon",
       "request": "Help a tiny life bloom",
       "acceptedEffect": "Fertility/Growth",
       "price": 50,
       "tip": 0,
-      "setsThumbelina": true,
       "dialogue": [
         "Woman  ·  Hello dear, what goods do you sell?",
         "Apprentice  ·  I sell potions, enchantments and spells. Mainly potions though.",
@@ -67,7 +79,32 @@
       "wrong": "The woman pours the potion on the dirt. Its magic brings her no child. “Very well… I guess not even magic could save me from this predicament… Have a good night…”",
       "failure": "The woman looks at the dirt, disappointed. “It did not work? What a… disappointment. Very well… Have a good night…”",
       "refusal": "“I… I understand. Thank you for your worries dear… I’m sorry for having wasted your time…” The woman leaves in tears.",
-      "timeout": "The woman waits beside her pot until the light fades, then gathers it up and takes her leave."
+      "timeout": "The woman waits beside her pot until the light fades, then gathers it up and takes her leave.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "thumbelina.born"
+          ]
+        }
+      ]
+    }
+  ],
+  "news": [
+    {
+      "when": {
+        "all": [
+          "thumbelina.born"
+        ]
+      },
+      "headline": "A daughter as small as a thumb",
+      "art": "TLady_sprite_success",
+      "body": "A woman tending a tulip found a tiny girl nestled among its petals. The child is scarcely the size of her mother’s thumb. Her name is Thumbelina."
+    },
+    {
+      "headline": "An empty flowerpot",
+      "art": "TLady_sprite_Dissappointed",
+      "body": "An elderly woman has been seen walking the streets, murmuring about the child she longs for. Last night she returned home with an empty flowerpot."
     }
   ]
 }

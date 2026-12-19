@@ -122,7 +122,7 @@ public partial class CaravanGame
 
     List<string> JournalMaterials()
     {
-        var materials = new List<string>(13);
+        var materials = new List<string>();
         foreach (var category in new[] { "Effect", "Target", "Element" })
             materials.AddRange(model.Materials(category));
         return materials;
@@ -240,11 +240,11 @@ public partial class CaravanGame
         Art("forest_night", 0, 0, 1920, 1080, false);
         Paper(288, 85, 1344, 918);
         if (restocking) { RestockPage(); return; }
-        Label("Day 1", 412, 150, 1096, 50, 32, PageAccent, Centered);
+        Label($"Day {model.DayNumber}", 412, 150, 1096, 50, 32, PageAccent, Centered);
         Heading("Closing the caravan", 397, 214, 1126, 95, 62);
         Panel(544, 348, 832, 4, PageAccent);
-        LedgerLine("Visitors served", model.State.served + " / 3", 392);
-        LedgerLine("Satisfied customers", model.State.satisfied + " / 3", 470);
+        LedgerLine("Visitors served", model.State.served + " / " + model.VisitsCompleted, 392);
+        LedgerLine("Satisfied customers", model.State.satisfied + " / " + model.VisitsCompleted, 470);
         LedgerLine("Day’s earnings", model.State.income + " gold", 548);
         LedgerLine("Ingredient purchases", model.State.spent + " gold", 626);
         LedgerLine("Gold on hand", model.State.gold + " gold", 704);
@@ -298,15 +298,12 @@ public partial class CaravanGame
         Paper(258, 67, 1404, 944);
         Heading("The Fairy Tale Gazette", 356, 134, 1208, 110, 75);
         Panel(382, 264, 1156, 5, PageInk);
-        Label("Day 2     •     Morning edition", 415, 280, 1090, 53, 30, PageAccent, Centered);
+        Label($"Day {model.DayNumber + 1}     •     Morning edition", 415, 280, 1090, 53, 30, PageAccent, Centered);
         Panel(382, 347, 1156, 2, PageInk);
-        bool helped = model.State.thumbelina;
-        Heading(helped ? "A daughter as small as a thumb" : "An empty flowerpot", 410, 374, 1100, 117, 54);
-        Cut(helped ? "TLady_sprite_success" : "TLady_sprite_Dissappointed", 466, 516, 237, 341);
-        string story = helped
-            ? "A woman tending a tulip found a tiny girl nestled among its petals. The child is scarcely the size of her mother’s thumb. Her name is Thumbelina."
-            : "An elderly woman has been seen walking the streets, murmuring about the child she longs for. Last night she returned home with an empty flowerpot.";
-        Label(story, 778, 525, 658, 245, 38, PageInk);
+        var article = model.Newspaper;
+        Heading(article.headline, 410, 374, 1100, 117, 54);
+        Cut(article.art, 466, 516, 237, 341);
+        Label(article.body, 778, 525, 658, 245, 38, PageInk);
         Label("Elsewhere, townsfolk report a rise in the magical arts.", 778, 774, 658, 98, 29, PageAccent).fontStyle = FontStyle.Italic;
         Button("Return to title", 745, 894, 430, 75, () => Show("title"));
     }

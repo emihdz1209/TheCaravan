@@ -1,0 +1,145 @@
+using System;
+
+// Command boundary for a journey. The host supplies content, lesson length and an
+// optional checkpoint callback. Nothing in the rules assembly needs an Editor or disk.
+public class CaravanSession
+{
+    public const string Cupboard = "Cupboard", Cauldron = "Cauldron";
+
+    readonly CaravanCampaign campaign;
+    readonly CaravanDay day;
+    readonly CaravanVisitFlow flow;
+    readonly CaravanInventory inventory;
+    readonly CaravanWorkbench bench;
+    readonly CaravanLesson lesson;
+    readonly Action<CaravanSave> checkpoint;
+    float secondsSinceSave;
+
+    public CaravanSave State { get; }
+    public CaravanEncounter Customer => flow.Current;
+    public CaravanCharacter Character => campaign.Character(Customer.characterId);
+    public CaravanArticle Newspaper => day.Newspaper(State);
+    public int DayNumber => day.number;
+    public int VisitIndex => flow.Index;
+    public int VisitsCompleted => flow.Completed;
+    public int RestockPrice => day.restockPrice;
+    public bool TutorialActive => lesson.Active;
+    public bool HasBrewIngredients => !string.IsNullOrEmpty(State.effect) && !string.IsNullOrEmpty(State.target);
+    public bool CanServe => State.phase == "accepted" && State.bottledRow != 0;
+    public bool CanBrew => State.phase is "accepted" or "waiting";
+    bool CanSelect => CanBrew && State.brewedRow == 0 && State.bottledRow == 0;
+
+    public CaravanSession(CaravanCampaign campaign, CaravanSave state, int lessonPages, Action<CaravanSave> checkpoint = null)
+    {
+        this.campaign = campaign;
+        State = state;
+        this.checkpoint = checkpoint;
+        day = campaign.Day(state.dayId) ?? throw new ArgumentException("Unknown day " + state.dayId);
+        flow = new CaravanVisitFlow(day, state);
+        inventory = new CaravanInventory(state);
+        bench = new CaravanWorkbench(state, campaign.Recipes, inventory);
+        lesson = new CaravanLesson(state, lessonPages, flow.Index == 0 && day == campaign.FirstDay);
+    }
+
+    public void Save()
+    {
+        checkpoint?.Invoke(State);
+        secondsSinceSave = 0;
+    }
+
+    bool Commit(bool changed)
+    {
+        if (changed) Save();
+        return changed;
+    }
+
+    public string[] Materials(string category) => campaign.Recipes.InCategory(category);
+    public string Role(string material) => campaign.Recipes.Role(material);
+    public CaravanRecipe Recipe(int row) => campaign.Recipes.Row(row);
+    public int Stock(string material) => inventory.Stock(material);
+    public int Available(string material) => inventory.Available(material);
+    public CaravanPortion ToolOutput(string tool) => bench.ToolOutput(tool);
+    public void Advance() => Commit(flow.Advance());
+
+    public void Go(string view)
+    {
+        if (view is not ("counter" or "brewing") || State.view == view || TutorialActive) return;
+        if (State.phase is not ("waiting" or "accepted" or "dialogue" or "requested")) return;
+        State.view = view;
+        lesson.OnStationChanged();
+        Save();
+    }
+
+    public void TurnTutorialPage(bool forward) => Commit(lesson.Turn(forward));
+    public void SkipTutorial() => Commit(lesson.Skip());
+
+    public void Accept()
+    {
+        if (!flow.Accept()) return;
+        lesson.OnStationChanged();
+        Save();
+    }
+
+    public bool Tick(float seconds)
+    {
+        if (State.phase != "accepted" || seconds <= 0 || TutorialActive) return false;
+        if (flow.Elapse(seconds)) return Commit(CaravanOrders.Resolve(State, day, Customer, "timeout"));
+        secondsSinceSave += seconds;
+        if (secondsSinceSave >= 5) Save();
+        return false;
+    }
+
+    public string MoveIngredient(string material, string source, string destination)
+    {
+        if (!CanSelect) return "Finish the current potion first.";
+        string error = bench.Move(material, source, destination);
+        if (error == "" && source != destination) Save();
+        return error;
+    }
+
+    public void ClearWorkbench()
+    {
+        if (!CanSelect) return;
+        bench.Clear();
+        Save();
+    }
+
+    public bool Brew() => Commit(CanSelect && bench.Brew());
+    public bool Bottle() => Commit(CanBrew && bench.Bottle());
+
+    public void Discard()
+    {
+        if (!CanBrew) return;
+        bench.Discard();
+        Save();
+    }
+
+    public void Serve()
+    {
+        if (!CanServe) return;
+        string outcome = CaravanOrders.Evaluate(Customer, Recipe(State.bottledRow), State.bottledTemporary);
+        if (!CaravanOrders.Resolve(State, day, Customer, outcome)) return;
+        bench.Discard();
+        Save();
+    }
+
+    public void Refuse()
+    {
+        if (State.phase is "accepted" or "requested")
+            Commit(CaravanOrders.Resolve(State, day, Customer, "refused"));
+    }
+
+    public bool CanRestockForTutorial(string material) => day == campaign.FirstDay && VisitIndex == 0 &&
+        State.tutorial == CaravanTutorial.Completed && State.phase == "accepted" &&
+        State.view == "brewing" && Stock(material) == 0;
+
+    public bool Restock(string material) => Commit((State.phase == "summary" || CanRestockForTutorial(material)) &&
+        inventory.Buy(material, RestockPrice));
+
+    public void FinishDay()
+    {
+        if (State.phase != "summary") return;
+        State.phase = "news";
+        Save();
+    }
+}

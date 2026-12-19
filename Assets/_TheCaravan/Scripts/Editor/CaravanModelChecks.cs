@@ -50,7 +50,7 @@ public static class CaravanModelChecks
             old.extract = true;
             game.Save();
             game = CaravanModel.Load(path);
-            Check(game.State.version == 2 && game.State.portions.Count == 3 && game.Brew() &&
+            Check(game.State.version == CaravanSave.CurrentVersion && game.State.portions.Count == 3 && game.Brew() &&
                 game.State.brewedRow == 6 && game.State.brewedTemporary, "original unbrewed save resumes correctly");
 
             game = CaravanModel.NewGame(path);
@@ -88,12 +88,12 @@ public static class CaravanModelChecks
             AcceptNext(game);
             Make(game, 158);
             game.Serve();
-            Check(game.State.unicornHair, "clockmaker reward");
+            Check(game.State.flags.Contains("unicorn-hair.received"), "clockmaker reward");
             game.Advance();
             AcceptNext(game);
             Make(game, 134);
             game.Serve();
-            Check(game.State.thumbelina && game.State.satisfied == 2, "helped the woman after failed elf");
+            Check(game.State.flags.Contains("thumbelina.born") && game.State.satisfied == 2, "helped the woman after failed elf");
             game.Advance();
             int stock = game.Stock("Moss");
             int balance = game.State.gold;
@@ -101,7 +101,7 @@ public static class CaravanModelChecks
                 "restock ledger");
             game.FinishDay();
             game = CaravanModel.Load(path);
-            Check(game.State.phase == "news" && game.State.thumbelina, "positive newspaper checkpoint");
+            Check(game.State.phase == "news" && game.State.flags.Contains("thumbelina.born"), "positive newspaper checkpoint");
 
             game = CaravanModel.NewGame(path);
             game.Advance();
@@ -117,10 +117,10 @@ public static class CaravanModelChecks
             AcceptNext(game);
             game.Refuse();
             game.Refuse();
-            Check(!game.State.thumbelina && game.State.settlements.Count == 3, "no flag on refusal");
+            Check(!game.State.flags.Contains("thumbelina.born") && game.State.settlements.Count == 3, "no flag on refusal");
             game.Advance();
             game.FinishDay();
-            Check(game.State.phase == "news" && !game.State.thumbelina, "negative newspaper checkpoint");
+            Check(game.State.phase == "news" && !game.State.flags.Contains("thumbelina.born"), "negative newspaper checkpoint");
 
             game = CaravanModel.NewGame(path);
             game.Advance();
@@ -134,7 +134,7 @@ public static class CaravanModelChecks
             AcceptNext(game);
             Make(game, 8);
             game.Serve();
-            Check(!game.State.thumbelina && game.State.lastOutcome == "failed" &&
+            Check(!game.State.flags.Contains("thumbelina.born") && game.State.lastOutcome == "failed" &&
                 game.State.gold == openingGold, "old lady failure without prepayment");
             CheckTutorial(path);
             return "Passed Day 1 model checks: 288 formulas, preparation and discovery, all customer outcomes, both newspapers, and the first brewery lesson with timer, repeat visits, skip, and save migration.";

@@ -27,11 +27,11 @@ public partial class CaravanGame
             return;
         }
         if (stationClock == null || model.State.phase != "accepted") return;
-        if (model.State.remaining <= 10 && (warnedJourney != model || warnedCustomer != model.State.index))
+        if (model.State.remaining <= 10 && (warnedJourney != model || warnedCustomer != model.VisitIndex))
         {
             sound.Play(CaravanCue.TimerWarning);
             warnedJourney = model;
-            warnedCustomer = model.State.index;
+            warnedCustomer = model.VisitIndex;
         }
         int second = Mathf.Max(0, Mathf.CeilToInt(model.State.remaining));
         if (second == stationSecond) return;
@@ -51,7 +51,7 @@ public partial class CaravanGame
     void StationHeader(bool lab)
     {
         Panel(32, 28, 415, 71, StationPlum);
-        Label(lab ? "Day 1   /   Brewing room" : "Day 1   /   The counter", 51, 31, 380, 61, 32, StationPaper);
+        Label("Day " + model.DayNumber + (lab ? "   /   Brewing room" : "   /   The counter"), 51, 31, 380, 61, 32, StationPaper);
         Panel(1500, 28, 388, 71, StationPlum);
         Cut("money (coins)", 1521, 45, 67, 34);
         Label($"{model.State.gold} gold", 1605, 34, 257, 57, 34, StationGold, TextAnchor.MiddleRight);
@@ -85,19 +85,19 @@ public partial class CaravanGame
         if (settled)
         {
             var receipt = state.settlements[state.settlements.Count - 1];
-            Label(model.Customer.name, 1532, 345, 286, 49, 28, StationInk, TextAnchor.MiddleCenter);
+            Label(model.Character.name, 1532, 345, 286, 49, 28, StationInk, TextAnchor.MiddleCenter);
             var entries = new List<string>();
             if (receipt.payment > 0) entries.Add($"Payment   +{receipt.payment}");
             if (receipt.refund > 0) entries.Add($"Refund   −{receipt.refund}");
             if (receipt.fine > 0) entries.Add($"Fine   −{receipt.fine}");
             if (receipt.tip > 0) entries.Add($"Tip   +{receipt.tip}");
-            if (model.Customer.grantsHair && receipt.outcome == "correct") entries.Add("Baby unicorn hair");
+            if (!string.IsNullOrEmpty(receipt.reward)) entries.Add(receipt.reward);
             if (entries.Count == 0) entries.Add("No charge");
             Label(string.Join("\n", entries), 1534, 412, 281, 200, 28, StationInk, TextAnchor.UpperCenter);
             return;
         }
         bool hasOrder = state.phase == "accepted" || state.phase == "requested";
-        Label(hasOrder ? model.Customer.name : "No active order", 1531, 347, 286, 57, 27, StationInk, TextAnchor.MiddleCenter);
+        Label(hasOrder ? model.Character.name : "No active order", 1531, 347, 286, 57, 27, StationInk, TextAnchor.MiddleCenter);
         if (hasOrder)
             Label(model.Customer.request, 1535, 405, 280, 132, 25, StationInk, TextAnchor.UpperCenter);
         string bottle = state.bottledRow > 0 ? StationPotionName(state.bottledRow, state.bottledTemporary) : "Empty";
@@ -105,35 +105,30 @@ public partial class CaravanGame
         Label(bottle, 1530, 571, 288, 58, 24, StationInk, TextAnchor.UpperCenter);
     }
 
-    static string Portrait(string id, string phase, string outcome)
+    void DrawVisitor()
     {
-        bool reaction = phase == "reaction";
-        if (id == "elf")
+        var pose = model.Character.portrait;
+        string art = model.State.phase switch
         {
-            if (reaction) return outcome == "correct" ? "Elf_Sprites_Bloom" :
-                outcome == "refused" ? "Elf_Sprites_Annoyed" : "Elf_Sprites_ReturnMoney";
-            return phase == "dialogue" ? "Elf_Sprites_Introduction" : "Elf_Sprites_Request";
-        }
-        if (id == "satyr")
-        {
-            if (reaction) return outcome == "correct" ? "SATYR_Young" :
-                outcome == "refused" ? "SATYR_Dissapointed" : "SATYR_RefundRequest";
-            return phase == "dialogue" ? "SATYR_Introduction" : "SATYR_Question";
-        }
-        if (reaction) return outcome == "correct" ? "TLady_sprite_success" :
-            outcome == "refused" ? "TLady_sprite_Dissappointed" : "TLady_sprite_Failed";
-        return phase == "dialogue" ? "TLady_sprite_Introduction" : "TLady_sprite_Question";
+            "dialogue" => pose.introduction,
+            "reaction" => model.State.lastOutcome switch
+            {
+                "correct" => pose.correct,
+                "refused" => pose.refused,
+                _ => pose.failed
+            },
+            _ => pose.request
+        };
+        CharacterArt(art, pose.x, pose.y, pose.width, pose.height, model.VisitIndex);
     }
 
     void Counter()
     {
         var state = model.State;
         string phase = state.phase;
-        string forest = state.index == 0 ? "forest_morning" : state.index == 1 ? "forest_day" : "forest_afternoon";
-        Art(forest, 0, 0, 1920, 1080);
+        Art(model.Customer.background, 0, 0, 1920, 1080);
         Art("curtain", 0, 0, 1920, 1080);
-        if (phase != "waiting" && model.Customer != null)
-            CharacterArt(Portrait(model.Customer.id, phase, state.lastOutcome), 507, 95, 960, 1236, state.index);
+        if (phase != "waiting") DrawVisitor();
         CharacterArt("book_sprites_talking", 17, 170, 270*2, 441*2, 3);
         Art("counter", 0, 0, 1920, 1080);
         Button("Recipe book", 116, 628, 284, 61, OpenBook, cue: CaravanCue.None);
@@ -157,7 +152,7 @@ public partial class CaravanGame
             _ => ""
         };
         // The scroll curls at both ends. Keep text and choices within its painted body.
-        string speaker = phase == "waiting" ? "Prof. Glossaric" : model.Customer.name;
+        string speaker = phase == "waiting" ? "Prof. Glossaric" : model.Character.name;
         int separator = phase == "dialogue" ? dialogue.IndexOf("  ·  ", StringComparison.Ordinal) : -1;
         if (separator >= 0)
         {
@@ -226,7 +221,7 @@ public partial class CaravanGame
     {
         var settlements = model.State.settlements;
         var receipt = settlements[settlements.Count - 1];
-        bool female = model.Customer.id == "lady";
+        bool female = model.Character.voice == "female";
         sound.Play(receipt.outcome switch
         {
             "correct" => female ? CaravanCue.HappyFemale : CaravanCue.HappyMale,
@@ -237,7 +232,7 @@ public partial class CaravanGame
             sound.Play(CaravanCue.CoinPenalty, .25f);
         else if (receipt.payment > 0 || receipt.tip > 0)
             sound.Play(CaravanCue.CoinReceive, .25f);
-        if (receipt.outcome == "correct" && model.Customer.grantsHair)
+        if (!string.IsNullOrEmpty(receipt.reward))
             sound.Play(CaravanCue.RewardIngredient, .55f);
     }
 
@@ -496,7 +491,7 @@ public partial class CaravanGame
         Show("brew");
     }
 
-    bool CanUseStation() => model.State.phase == "accepted" || model.State.phase == "waiting";
+    bool CanUseStation() => model.CanBrew;
 }
 
 // A single hit area covers each illustrated processor and its label.
