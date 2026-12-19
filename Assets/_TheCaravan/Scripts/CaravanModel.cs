@@ -2,13 +2,17 @@
 // entry points, while all gameplay runs in the engine-independent session.
 public sealed class CaravanModel : CaravanSession
 {
+    readonly CaravanSaveStore store;
+    public bool SavePending => store.Pending;
+    public void RetrySave(float elapsed) => store.Retry(elapsed);
+
     public static string SavePathOverride { get; set; }
     static string DefaultPath => string.IsNullOrEmpty(SavePathOverride) ? CaravanSaveStore.DefaultPath : SavePathOverride;
 
     public static bool HasSave => new CaravanSaveStore(DefaultPath).Read(CaravanContent.Load()) != null;
 
     CaravanModel(CaravanCampaign campaign, CaravanSave state, CaravanSaveStore store)
-        : base(campaign, state, CaravanBrewingLesson.Lines.Length - 1, store.Write) { }
+        : base(campaign, state, CaravanBrewingLesson.Lines.Length - 1, store.Write) => this.store = store;
 
     public static CaravanModel NewGame() => NewGame(DefaultPath);
     public static CaravanModel NewGame(string path)

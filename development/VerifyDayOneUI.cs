@@ -13,6 +13,15 @@ using UnityEngine.InputSystem.LowLevel;
 
 public static class VerifyDayOneUI
 {
+    // Start each route from the title in a fresh Play Mode session.
+    public static async Task<string> TutorialRoute() => string.Join("\n",
+        await Start(), await TutorialBegin(), await TutorialOven(), await TutorialJournal(),
+        await TutorialServe(), await TutorialContinueDay(), await TutorialSkip());
+
+    public static async Task<string> ServiceRoute() => string.Join("\n",
+        await Start(), await Processors(), await FilledTools(), await ClearTools(), await Counter(),
+        await Request(), await TextFit(), await Brew(), await Finish(), await Refusals(), await AllServed());
+
     static async Task Click(string name)
     {
         int previousFrame = Time.frameCount;
@@ -128,6 +137,25 @@ public static class VerifyDayOneUI
         CaravanModel.SavePathOverride = Path.Combine(Application.temporaryCachePath, "caravan-qa-" + Guid.NewGuid() + ".json");
         await ClickAll("Credits","Back to title","New Game","Read the scroll");
         return "Bank notice";
+    }
+
+    // Run on Windows immediately after Start, with the disposable QA path.
+    public static async Task<string> LockedSave()
+    {
+        var model = LiveModel();
+        using (File.Open(CaravanModel.SavePathOverride, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            await ClickAll("Open the caravan", "Welcome visitor", "Continue");
+            await Task.Delay(1500);
+            if (!model.SavePending || model.State.dialogueIndex != 1 || !HasText("Saving delayed"))
+                throw new Exception("Expected a deferred autosave while holding the primary file open");
+        }
+        await Task.Delay(900);
+        await Frames(3);
+        var saved = CaravanModel.Load();
+        if (model.SavePending || HasText("Saving delayed") || saved.State.phase != "dialogue" ||
+            saved.State.dialogueIndex != 1) throw new Exception("Delayed save did not recover the latest dialogue");
+        return "Windows primary file lock, warning, continued dialogue and automatic recovery passed";
     }
     public static async Task<string> Counter()
     {

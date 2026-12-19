@@ -139,8 +139,9 @@ public static class CaravanModelChecks
             CheckTutorial(path);
             CheckRecipeMatrix();
             CheckLegacyAndRecovery(path);
+            CheckLockedCheckpoint(path);
             CheckCampaignExtension(path);
-            return "Passed Day 1, 576 brews, all order outcomes, tutorial, both papers, v1/v2 migration, backup recovery, extra and returning visitors, branch conditions and stable IDs.";
+            return "Passed Day 1, 576 brews, all order outcomes, tutorial, both papers, v1/v2 migration, backup recovery, locked checkpoint retry, extra and returning visitors, branch conditions and stable IDs.";
         }
         finally
         {
@@ -190,6 +191,24 @@ public static class CaravanModelChecks
         restored.Save();
         Check(File.ReadAllText(path + ".bak") == json && CaravanModel.Load(path).State.discoveries.Count == 2,
             "recovery retains good backup and current journal");
+    }
+
+    static void CheckLockedCheckpoint(string path)
+    {
+        var game = CaravanModel.NewGame(path);
+        // Deny writes to the staging file on every platform, even those allowing a
+        // rename over an open primary. Further clicks must supersede the stale save.
+        using (File.Open(path + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            game.Advance();
+            game.Advance();
+            game.RetrySave(1);
+            Check(game.SavePending && game.State.phase == "waiting" && CaravanModel.Load(path).State.phase == "arrival",
+                "locked checkpoint keeps the last complete primary and does not block play");
+        }
+        game.RetrySave(1);
+        Check(!game.SavePending && CaravanModel.Load(path).State.phase == "waiting",
+            "newest checkpoint lands after the lock is released");
     }
 
     static void CheckCampaignExtension(string path)

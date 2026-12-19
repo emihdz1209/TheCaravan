@@ -20,6 +20,8 @@ public partial class CaravanGame : MonoBehaviour
     private RectTransform frame, page;
     private Font bodyFont, displayFont;
     private CaravanModel model;
+    private Image saveNotice;
+    private float pendingSeconds;
     private CaravanAudio sound;
     private string view, bookReturn = "counter";
 
@@ -48,7 +50,25 @@ public partial class CaravanGame : MonoBehaviour
 
     private void Update()
     {
+        if (model != null) UpdateSaveStatus();
         if (view == "brew" || view == "counter") UpdateStation();
+    }
+
+    private void UpdateSaveStatus()
+    {
+        model.RetrySave(Time.unscaledDeltaTime);
+        if (!model.SavePending)
+        {
+            pendingSeconds = 0;
+            if (saveNotice) Destroy(saveNotice.gameObject);
+            return;
+        }
+        pendingSeconds += Time.unscaledDeltaTime;
+        if (pendingSeconds < 1 || saveNotice) return;
+        saveNotice = Panel(466, 28, 316, 71, StationPlum);
+        var message = Label("Saving delayed. Keep the game open while we retry.",
+            474, 31, 300, 65, 23, StationPaper, TextAnchor.MiddleCenter);
+        message.transform.SetParent(saveNotice.transform, true);
     }
 
     private void OnApplicationPause(bool paused)

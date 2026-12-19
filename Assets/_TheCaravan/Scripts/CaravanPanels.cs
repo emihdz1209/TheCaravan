@@ -32,11 +32,11 @@ public partial class CaravanGame
             return;
         }
 
-        var hasSave = CaravanModel.HasSave;
+        var hasSave = model?.SavePending == true || CaravanModel.HasSave;
         Hotspot("Continue", 208, 427, 638, 108, ContinueJourney, cue: CaravanCue.Confirm).interactable = hasSave;
         Hotspot("New Game", 208, 571, 638, 107, () =>
         {
-            if (CaravanModel.HasSave) { sound.Play(CaravanCue.Click); replaceSave = true; Show("title"); }
+            if (model?.SavePending == true || CaravanModel.HasSave) { sound.Play(CaravanCue.Click); replaceSave = true; Show("title"); }
             else BeginJourney();
         }, cue: CaravanCue.None);
         Hotspot("Credits", 208, 712, 638, 109, () => Show("credits"));
@@ -62,7 +62,7 @@ public partial class CaravanGame
 
     void ContinueJourney()
     {
-        model = CaravanModel.Load();
+        if (model?.SavePending != true) model = CaravanModel.Load();
         if (model == null) { Show("title"); return; }
         restocking = false;
         switch (model.State.phase)

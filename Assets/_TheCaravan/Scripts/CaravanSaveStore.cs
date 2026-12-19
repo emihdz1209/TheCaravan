@@ -8,6 +8,9 @@ public sealed class CaravanSaveStore
 {
     readonly string path;
     bool recovered;
+    string pending;
+    float retryIn;
+    public bool Pending => pending != null;
 
     public CaravanSaveStore(string path) => this.path = Path.GetFullPath(path);
 
@@ -44,13 +47,36 @@ public sealed class CaravanSaveStore
 
     public void Write(CaravanSave state)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(path));
-        string temp = path + ".tmp";
-        File.WriteAllText(temp, JsonUtility.ToJson(state));
-        // Do not rotate a corrupt primary over the healthy backup used for Continue.
-        if (File.Exists(path)) File.Replace(temp, path, recovered ? null : path + ".bak");
-        else File.Move(temp, path);
-        recovered = false;
+        // Rapid dialogue clicks can overlap a Windows reader holding the last file.
+        // Keep only the most recent complete checkpoint and never block the input thread.
+        pending = JsonUtility.ToJson(state);
+        Flush();
+    }
+
+    public void Retry(float elapsed)
+    {
+        if (!Pending) return;
+        retryIn -= elapsed;
+        if (retryIn <= 0) Flush();
+    }
+
+    void Flush()
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            string temp = path + ".tmp";
+            File.WriteAllText(temp, pending);
+            // Do not rotate a corrupt primary over the healthy backup used for Continue.
+            if (File.Exists(path)) File.Replace(temp, path, recovered ? null : path + ".bak");
+            else File.Move(temp, path);
+            recovered = false;
+            pending = null;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            retryIn = .5f;
+        }
     }
 
     // Only the legacy file adapter needs to know Day 1's original positions and booleans.
