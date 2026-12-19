@@ -88,3 +88,17 @@ For repeatable UI checks, open DayOne in a fresh Play Mode session per route. Us
 ## Milestone 2 · 20 December 2026
 
 Unity 6000.4.4f1 compiled successfully and validated 98 artwork bindings and three Day 1 visits. The Editor model checks passed all four grades, the 30-second boundary, late delivery of a fast brew, an untimed pre-brew, a perfect Element alternative, mismatched duration, unrelated and failed potions, refusal and timeout. Both stock modes, zero-stock brewing, mode persistence, 576 formula checks, legacy saves and recovery passed. No new console errors or warnings. Play Mode and Windows packaging were skipped for this change.
+
+## Milestone 3 · 20 December 2026
+
+Unity CLI 1.4.0 drove the connected Unity 6000.4.4f1 Editor using isolated saves. Workflow references included `integration-advanced.md`, `playmode-verification-loop.md` and `build-run-test.md`.
+
+- **Validate campaign** found 24 character definitions, five profiles, four regular orders, 98 artwork bindings and three authored visits. Compilation completed with no errors.
+- **Verify Day 1 model** passed the existing 576 brewing cases and the new registry and scheduling checks. Across 128 seeded draws the suite observed all three counts and all four orders. A separate test day drew seven guests across two insertion points. The suite resumed each generated order with its timer, checked single 25-gold payments, no regular story flags, the final lore visit, and ten distinct receipts. It rejected an inverted range, unknown orders and a lore character in the random pool. A version 4 fixture retained the original schedule.
+- **RegularRoute** used the title’s Continue button to restore the portrait and riddle orders. All five deliveries completed with correctly layered, animated portraits, a hair reward, 170 gold and the positive paper.
+- **ServiceRoute** exercised the processors and stock toggle. All 65 scheduled and pooled dialogue, request and reaction strings fit the 1280 × 720 scroll. The smallest rendered font was 15 px. The purchase route restored 113 gold. Three refusals ended at 35 gold. A separate four-delivery journey earned a final balance of 145 gold.
+- **TutorialRoute** checked the paused lesson, scroll fit, journal, timer release, Skip and later visits. The first automation connection closed during script reload. Waiting for Play Mode readiness allowed the checks to complete with no new console errors or warnings.
+
+To repeat, start a fresh Play Mode session for each route and run the corresponding static method in `development/VerifyDayOneUI.cs` via Pipeline. The five-visitor fixture uses a temporary file and leaves the production random source untouched.
+
+Windows x64 build `build_bd60e99233ad` succeeded with zero errors and zero warnings. Checked the packaged resources for the registry, visual profiles, traveller pose IDs, order templates and day configuration. Playtesting took place in the Editor. The Editor was returned to Edit Mode, with no new errors since the baseline console cursor.

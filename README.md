@@ -4,19 +4,19 @@ Open `Assets/_TheCaravan/Scenes/DayOne.unity` in Unity **6000.4.4f1** and press 
 
 Choose **New Game** to meet the talking book and read Papa Bear's notice. At the counter, welcome a visitor or open the brewing room to experiment. Each brew needs an Effect and a Target from the cupboard. An Element is optional.
 
-Drag a raw ingredient straight into the cauldron, or drop it on the dryer, mortar, or extractor first. Pick up the dried ingredient, powder, or extract from the tool and drop it into the cauldron. You can also click an ingredient and then its destination. Brew, bottle, return to the counter, and decide whether to give the potion. The book records named formulas as soon as you make them. Between customers, experiments use stock and take as long as you like.
+Drag a raw ingredient straight into the cauldron, or drop it on the dryer, mortar, or extractor first. Pick up the dried ingredient, powder, or extract from the tool and drop it into the cauldron. You can also click an ingredient and then its destination. Brew, bottle, return to the counter, and decide whether to give the potion. The book records named formulas as soon as you make them. Between customers, experiments take as long as you like.
 
 **Infinite stock** starts on. Switch it off in the brewery cupboard to use finite quantities and unlock the evening market. The game remembers your choice. Receipts show Poor, Refused, Good or Incredible service. A correct potion brewed in the first 30 seconds or a perfect Element match earns Incredible service.
 
-Complete or refuse all three encounters to reach the ledger. **Continue** resumes the latest checkpoint. The game saves under Unity's local persistent data directory. For QA, setting `THE_CARAVAN_SAVE_DIRECTORY` on the player process redirects saves to a separate folder.
+New journeys have the three scripted visitors plus zero to two random passersby before the elderly woman. Each successful extra order pays 25 gold. Complete or refuse all visits to reach the ledger. **Continue** resumes the latest checkpoint with the same orders. The game saves under Unity's local persistent data directory. For QA, setting `THE_CARAVAN_SAVE_DIRECTORY` on the player process redirects saves to a separate folder.
 
 On the first visit to the brewing room, the talking Book walks through the ingredient shelves, oven, mortar, extractor, and journal. Use **Next** and **Back** to read at your own pace. **Back to the table** finishes the lesson and **Skip tutorial** dismisses it early. An accepted order's clock pauses while the Book speaks and resumes when you regain control. Continue restores the line you were reading.
 
 ## Content and verification
 
-- [Milestone 1 architecture and authoring guide](development/ARCHITECTURE.md) covers character art, returning visitors, story conditions and save compatibility. Use **The Caravan → Validate campaign** with DayOne open to check references.
-- `Assets/_TheCaravan/Data/Resources/CaravanCampaign.json` lists day resources and holds character IDs, portrait placement, poses and voice sets.
-- `Assets/_TheCaravan/Data/Resources/CaravanDayOne.json` holds dialogue, requests, timing, prices, rewards and stock settings.
+- [Architecture and authoring guide](development/ARCHITECTURE.md) covers character art, regular traffic, returning visitors, story conditions and save compatibility. Use **The Caravan → Validate campaign** with DayOne open to check references.
+- In [Data/Resources](Assets/_TheCaravan/Data/Resources), edit `CaravanCharacters.csv` for the cast, `CaravanProfiles.json` for poses, placement and voices, and `CaravanRegularOrders.json` for random requests.
+- `CaravanDayOne.json` holds scripted visits, timing, prices, rewards and stock settings. Set `regularPool.min` and `regularPool.max` to control extra visitors on new journeys.
 - `Tools/import_recipes.py` converts the December workbook into the runtime recipe catalog. Run `python Tools/import_recipes.py` from the repository root. The optional `--overrides` accepts separately approved result-name changes by workbook row.
 - `Assets/_TheCaravan/Scenes/DayOne.unity` references the original textures. The Editor menu **The Caravan → Create or refresh Day One scene** refreshes those bindings.
 - `development/DECISIONS.md`, `development/TESTS.md` and `development/STATUS.md` contain source decisions, verification evidence and scope.
