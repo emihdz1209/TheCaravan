@@ -149,7 +149,8 @@ public static class CaravanModelChecks
             CheckLockedCheckpoint(path);
             CheckCampaignExtension(path);
             CheckRegularPool(path);
-            return "Passed Day 1, four grades, both stock modes, 576 brews, tutorial, newspapers, save migration, registry, 128 draws, busy day, mid-order resume, 25-gold payments and lore branches.";
+            CheckRelationships(path);
+            return "Passed Day 1, four grades, both stock modes, 576 brews, tutorial, newspapers, save migration, registry, 128 draws, busy day, mid-order resume, 25-gold payments, loyalty, returns, Oz and reputation branches.";
         }
         finally
         {
@@ -361,6 +362,123 @@ public static class CaravanModelChecks
             game.Advance();
         }
         Check(game.Customer.id == "lady", "scheduled lore visit retained");
+    }
+
+    static void CheckRelationships(string path)
+    {
+        // Private schedules reuse the flower request and available poses. No test casting ships.
+        var source = CaravanContent.Load();
+        var day = source.FirstDay;
+        day.regularPool = null;
+        var template = day.customers[0];
+        var catalog = JsonUtility.FromJson<CaravanCatalog>(Resources.Load<TextAsset>("CaravanRecipes").text);
+        var store = new CaravanSaveStore(path);
+        int serial = 0;
+        CaravanEncounter Slot(string person, CaravanCondition when = null)
+        {
+            var slot = template.ForVisit("slot-" + ++serial);
+            slot.characterId = person;
+            slot.profileId = serial % 2 == 0 ? "satyr" : "elf";
+            slot.when = when;
+            return slot;
+        }
+        CaravanCampaign Build(params CaravanDay[] days) =>
+            new CaravanCampaign(catalog, source.Registry, days, source.RegularOrders, source.Loyalty);
+        CaravanSession Start(CaravanCampaign content)
+        {
+            var session = new CaravanSession(content, content.Begin(), 1);
+            session.Advance();
+            session.Advance();
+            return session;
+        }
+        void Deliver(CaravanSession session, bool fast)
+        {
+            AcceptNext(session);
+            if (!fast) session.Tick(31);
+            Make(session, 134);
+            session.Serve();
+            session.Serve();
+            session.Advance();
+        }
+
+        var dark = new CaravanCondition { reputation = "dark", loyal = new[] { "toad" } };
+        var lost = new CaravanCondition { reputation = "normal", lost = new[] { "toad" } };
+        var villains = new[] { "huntsman", "bad-wolf", "evil-queen", "sea-witch" };
+        day.customers = Enumerable.Range(0, 5).Select(_ => Slot("toad"))
+            .Concat(villains.SelectMany(id => new[] { Slot(id), Slot(id) }))
+            .Concat(new[] { Slot("elf", lost), Slot("toad", dark), Slot("toad"), Slot("satyr", lost) }).ToArray();
+        day.news = new[] { new CaravanArticle { headline = "Closed", body = "Test", when = lost } }
+            .Concat(day.news).ToArray();
+        var next = JsonUtility.FromJson<CaravanDay>(JsonUtility.ToJson(day));
+        next.id = "test-next";
+        next.number++;
+        next.customers = new[] { Slot("toad"), Slot("dorothy") };
+        var campaign = Build(day, next);
+        var game = Start(campaign);
+        var bonds = game.Relationships;
+        Check(!bonds.Met.Any() && bonds.For("elf") == null && !bonds.CanVisit("thumbelina"), "new journey");
+        for (int i = 0; i < 3; i++) Deliver(game, false);
+        Deliver(game, true);
+        var toad = bonds.For("toad");
+        Check(toad.Good == 3 && toad.Incredible == 1 && !toad.Loyal && toad.Satisfied &&
+            game.LastProfile(toad).id == "satyr", "separate grades, one identity across profiles");
+        Deliver(game, false);
+        Check(bonds.For("toad").Loyal && bonds.LoyalVillains == 1, "four Good");
+        foreach (string id in villains)
+        {
+            Deliver(game, true);
+            Check(!bonds.For(id).Loyal && !bonds.DarkReputation, "one Incredible and fewer than five villains");
+            Deliver(game, true);
+            Check(bonds.For(id).Loyal, "two Incredible");
+        }
+        Check(bonds.DarkReputation && bonds.LoyalVillains == 5 && game.Customer.when == dark &&
+            game.VisitsCompleted == 13, "five distinct villains trigger dark visit");
+        AcceptNext(game);
+        game.Refuse();
+        store.Write(game.State);
+        game = new CaravanSession(campaign, store.Read(campaign), 1);
+        bonds = game.Relationships;
+        Check(game.State.phase == "reaction" && bonds.For("toad").Visits == 6 && !bonds.CanVisit("toad") &&
+            !bonds.DarkReputation && bonds.LoyalVillains == 4, "refusal closes loyalty on resume");
+        game.Advance();
+        Check(game.Character.id == "satyr" && game.Customer.when == lost, "skip barred return");
+        AcceptNext(game);
+        game.Refuse();
+        game.Advance();
+        Check(game.Newspaper.headline == "Closed" && bonds.CanVisit("satyr") && bonds.Met.Count() == 5,
+            "relationship article and no regular penalty");
+
+        // Simulate the next day's entry point, including a fully ineligible day.
+        game.State.dayId = next.id;
+        game.State.visitId = next.customers[0].id;
+        game.State.phase = "waiting";
+        game = new CaravanSession(campaign, game.State, 1);
+        store.Write(game.State);
+        Check(game.State.phase == "summary" && game.VisitsCompleted == 0 &&
+            store.Read(campaign)?.dayId == next.id, "no eligible visitors on later day, summary survives reload");
+
+        var satisfied = new CaravanCondition { satisfied = new[] { "lady" } };
+        day.customers = new[] { Slot("thumbelina"), Slot("lady"), Slot("thumbelina", satisfied),
+            Slot("lion"), Slot("tin-man"), Slot("scarecrow"), Slot("dorothy"), Slot("wizard-of-oz"), Slot("dorothy") };
+        game = Start(Build(day));
+        Check(game.Character.id == "lady", "skip locked first visit");
+        Deliver(game, false);
+        Check(game.Character.id == "thumbelina", "satisfied mother unlocks Thumbelina");
+        for (int i = 0; i < 4; i++) Deliver(game, true);
+        Check(game.Character.id == "wizard-of-oz" && !game.Relationships.CanVisit("dorothy"), "Oz incomplete");
+        Deliver(game, false);
+        Check(game.Character.id == "dorothy" && game.VisitsCompleted == 6, "all four Oz contacts unlock Dorothy");
+        foreach (bool timeout in new[] { false, true })
+        {
+            day.customers = new[] { Slot("lady"), Slot("lady"), Slot("thumbelina") };
+            game = Start(Build(day));
+            AcceptNext(game);
+            if (timeout) game.Tick(61);
+            else { Make(game, 2); game.Serve(); }
+            game.Advance();
+            Check(game.State.phase == "summary" && game.VisitsCompleted == 1 && game.Relationships.For("lady").Lost,
+                "poor service blocks returns and dependent characters");
+        }
     }
 
     static void CheckCampaignExtension(string path)

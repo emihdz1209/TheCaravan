@@ -29,6 +29,25 @@ public sealed class CaravanRegistry
             if (!string.IsNullOrEmpty(person.profileId) && !profiles.ContainsKey(person.profileId))
                 throw new ArgumentException("Unknown default profile for " + person.id);
         }
+        var validated = new HashSet<string>();
+        var path = new HashSet<string>();
+        foreach (var person in cast.Values) ValidateRequirements(person);
+
+        void ValidateRequirements(CaravanCharacter person)
+        {
+            if (validated.Contains(person.id)) return;
+            if (!path.Add(person.id)) throw new ArgumentException("Circular relationship requirement: " + person.id);
+            if (person.kind != "lore" && (person.villain || person.requiresSatisfied?.Length > 0))
+                throw new ArgumentException("Regulars cannot have loyalty or relationship requirements: " + person.id);
+            foreach (var id in person.requiresSatisfied ?? Array.Empty<string>())
+            {
+                var required = Character(id);
+                if (required.kind != "lore") throw new ArgumentException("Expected a lore prerequisite: " + id);
+                ValidateRequirements(required);
+            }
+            path.Remove(person.id);
+            validated.Add(person.id);
+        }
     }
 
     public CaravanCharacter Character(string id) => id != null && cast.TryGetValue(id, out var person)

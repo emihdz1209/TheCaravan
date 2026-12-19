@@ -19,7 +19,10 @@ public class CaravanSession
     public CaravanEncounter Customer => flow.Current;
     public CaravanCharacter Character => campaign.Character(Customer.characterId);
     public CaravanPortrait Profile => campaign.Registry.Profile(Customer);
-    public CaravanArticle Newspaper => day.Newspaper(State);
+    public CaravanPortrait LastProfile(CaravanRelationship person) =>
+        campaign.Registry.Profile(campaign.Day(person.Last.dayId).Visit(person.Last.encounterId));
+    public CaravanRelationships Relationships { get; }
+    public CaravanArticle Newspaper => day.Newspaper(Relationships);
     public int DayNumber => day.number;
     public int VisitIndex => flow.Index;
     public int VisitsCompleted => flow.Completed;
@@ -36,7 +39,8 @@ public class CaravanSession
         State = state;
         this.checkpoint = checkpoint;
         day = campaign.Day(state.dayId) ?? throw new ArgumentException("Unknown day " + state.dayId);
-        flow = new CaravanVisitFlow(day, state, campaign.Schedule(day, state));
+        Relationships = new CaravanRelationships(campaign, state);
+        flow = new CaravanVisitFlow(day, state, campaign.Schedule(day, state), Relationships);
         inventory = new CaravanInventory(state);
         bench = new CaravanWorkbench(state, campaign.Recipes, inventory);
         lesson = new CaravanLesson(state, lessonPages, flow.Index == 0 && day == campaign.FirstDay);

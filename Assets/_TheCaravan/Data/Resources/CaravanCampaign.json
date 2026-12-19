@@ -2,6 +2,11 @@
   "days": [
     "CaravanDayOne"
   ],
+  "loyalty": {
+    "good": 4,
+    "incredible": 2,
+    "villains": 5
+  },
   "registry": "CaravanCharacters",
   "profiles": "CaravanProfiles",
   "regularOrders": "CaravanRegularOrders"

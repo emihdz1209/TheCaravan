@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,6 +15,7 @@ public partial class CaravanGame
 
     int ingredientPage;
     int formulaPage;
+    int personPage;
     bool replaceSave;
     bool restocking;
     string shopReceipt = "";
@@ -104,7 +106,11 @@ public partial class CaravanGame
         Cut("book_sprites_talking", 1460, 245, 190, 460);
         Panel(1434, 761, 424, 128, Binding);
         Label("“Good. That means you have to start working now.”", 1454, 770, 382, 108, 29, Cream, Centered);
-        Button("Open the caravan", 1420, 911, 450, 84, () => { model.Advance(); Show("counter"); }, cue: CaravanCue.CaravanCreak);
+        Button("Open the caravan", 1420, 911, 450, 84, () =>
+        {
+            model.Advance();
+            Show(model.State.phase == "summary" ? "summary" : "counter");
+        }, cue: CaravanCue.CaravanCreak);
     }
 
     void Paper(float x, float y, float w, float h)
@@ -250,10 +256,60 @@ public partial class CaravanGame
         LedgerLine("Ingredient purchases", model.State.spent + " gold", 626);
         LedgerLine("Gold on hand", model.State.gold + " gold", 704);
         if (model.State.infiniteIngredients)
-            Label("Infinite stock", 474, 854, 445, 81, 32, PageAccent, Centered);
+            Label("Infinite stock", 417, 854, 303, 81, 32, PageAccent, Centered);
         else
-            Button("Buy ingredients", 474, 854, 445, 81, () => { restocking = true; shopReceipt = ""; Show("summary"); });
-        Button("Read tomorrow’s paper", 975, 854, 475, 81, CloseDay, cue: CaravanCue.Newspaper);
+            Button("Buy ingredients", 417, 854, 303, 81, () => { restocking = true; shopReceipt = ""; Show("summary"); });
+        PeopleButton(747, 854, 305);
+        Button("Read tomorrow’s paper", 1079, 854, 424, 81, CloseDay, cue: CaravanCue.Newspaper);
+    }
+
+    void PeopleButton(float x, float y, float width)
+    {
+        Button("People met", x, y, width, 81, () => { personPage = 0; Show("people"); },
+            cue: CaravanCue.PageTurn).interactable = model.Relationships.Met.Any();
+    }
+
+    void People()
+    {
+        var people = model.Relationships.Met.ToArray();
+        var person = people[personPage];
+        var portrait = model.LastProfile(person);
+        bool paper = model.State.phase == "news";
+        Art(paper ? "forest_day" : "forest_night", 0, 0, 1920, 1080, false);
+        Paper(288, 85, 1344, 918);
+        Label("People met", 412, 150, 1096, 50, 32, PageAccent, Centered);
+        Heading(person.Character.name, 397, 210, 1126, 95, 62);
+        Panel(510, 321, 900, 4, PageAccent);
+        string pose = person.Last.outcome switch
+        {
+            "correct" => portrait.correct,
+            "refused" => portrait.refused,
+            _ => portrait.failed
+        };
+        Cut(pose, 475, 355, 365, 420);
+        string status = !model.Relationships.CanVisit(person.Character.id) ? "Will not return" :
+            person.Loyal ? "Loyal" : "May return";
+        Heading(status, 875, 365, 540, 75, 48);
+        Label("Last service  •  " + person.Last.grade, 875, 442, 540, 56, 32, PageAccent, Centered);
+        Panel(905, 519, 480, 2, PageAccent);
+        void Count(string caption, int count, int y)
+        {
+            Label(caption, 925, y, 355, 54, 34, PageInk);
+            Label(count.ToString(), 1285, y, 80, 54, 34, PageAccent, TextAnchor.MiddleRight);
+        }
+        Count("Visits", person.Visits, 540);
+        Count("Good", person.Good, 610);
+        Count("Incredible", person.Incredible, 680);
+        if (people.Length > 1)
+        {
+            Button("Previous", 470, 851, 235, 78, () => { personPage--; Show("people"); },
+                cue: CaravanCue.PageTurn).interactable = personPage > 0;
+            Button("Next", 1215, 851, 235, 78, () => { personPage++; Show("people"); },
+                cue: CaravanCue.PageTurn).interactable = personPage + 1 < people.Length;
+            Label($"{personPage + 1} / {people.Length}", 805, 788, 310, 48, 26, PageAccent, Centered);
+        }
+        Button(paper ? "Back to paper" : "Back to ledger", 760, 851, 400, 78,
+            () => Show(paper ? "news" : "summary"), cue: CaravanCue.PageTurn);
     }
 
     void LedgerLine(string name, string value, float y)
@@ -309,6 +365,7 @@ public partial class CaravanGame
         Cut(article.art, 466, 516, 237, 341);
         Label(article.body, 778, 525, 658, 245, 38, PageInk);
         Label("Elsewhere, townsfolk report a rise in the magical arts.", 778, 774, 658, 98, 29, PageAccent).fontStyle = FontStyle.Italic;
-        Button("Return to title", 745, 894, 430, 75, () => Show("title"));
+        PeopleButton(510, 890, 430);
+        Button("Return to title", 980, 890, 430, 81, () => Show("title"));
     }
 }

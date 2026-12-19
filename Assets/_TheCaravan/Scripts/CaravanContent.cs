@@ -12,6 +12,7 @@ public static class CaravanContent
     class Manifest
     {
         public string[] days = null;
+        public CaravanLoyaltyRules loyalty = null;
         public string registry = null, profiles = null, regularOrders = null;
     }
 
@@ -30,8 +31,9 @@ public static class CaravanContent
     static IEnumerable<CaravanCharacter> ReadCast(string key)
     {
         using var reader = new StringReader(Source(key));
-        if (reader.ReadLine()?.TrimStart('\uFEFF') != "id,name,kind,profileId")
-            throw new InvalidDataException("Expected id,name,kind,profileId in " + key);
+        const string header = "id,name,kind,profileId,villain,requiresSatisfied";
+        if (reader.ReadLine()?.TrimStart('\uFEFF') != header)
+            throw new InvalidDataException("Expected " + header + " in " + key);
         int line = 1;
         string row;
         while ((row = reader.ReadLine()) != null)
@@ -53,8 +55,12 @@ public static class CaravanContent
                 else cell.Append(ch);
             }
             cells.Add(cell.ToString().Trim());
-            if (quoted || cells.Count != 4) throw new InvalidDataException($"Invalid {key} row {line}");
-            yield return new CaravanCharacter { id = cells[0], name = cells[1], kind = cells[2], profileId = cells[3] };
+            if (quoted || cells.Count != 6 || !bool.TryParse(cells[4], out bool villain))
+                throw new InvalidDataException($"Invalid {key} row {line}");
+            yield return new CaravanCharacter {
+                id = cells[0], name = cells[1], kind = cells[2], profileId = cells[3], villain = villain,
+                requiresSatisfied = cells[5].Length == 0 ? Array.Empty<string>() : cells[5].Split('|').Select(id => id.Trim()).ToArray()
+            };
         }
     }
 
@@ -64,7 +70,7 @@ public static class CaravanContent
         var days = manifest.days.Select(Read<CaravanDay>).ToArray();
         var registry = new CaravanRegistry(ReadCast(manifest.registry), Read<Profiles>(manifest.profiles).profiles);
         var campaign = new CaravanCampaign(Read<CaravanCatalog>("CaravanRecipes"), registry, days,
-            Read<Orders>(manifest.regularOrders).orders);
+            Read<Orders>(manifest.regularOrders).orders, manifest.loyalty);
         if (hasArt == null) return campaign;
 
         void Require(string key, string owner)

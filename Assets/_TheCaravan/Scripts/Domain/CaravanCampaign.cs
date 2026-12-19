@@ -7,16 +7,20 @@ public sealed class CaravanCampaign
 {
     readonly Dictionary<string, CaravanEncounter> templates = new Dictionary<string, CaravanEncounter>();
     public CaravanRegistry Registry { get; }
+    public CaravanLoyaltyRules Loyalty { get; }
     public IReadOnlyCollection<CaravanEncounter> RegularOrders => templates.Values;
     readonly Dictionary<string, CaravanDay> days = new Dictionary<string, CaravanDay>();
     public CaravanRecipes Recipes { get; }
     public CaravanDay FirstDay { get; }
 
     public CaravanCampaign(CaravanCatalog catalog, CaravanRegistry registry, CaravanDay[] schedule,
-        IEnumerable<CaravanEncounter> regularOrders)
+        IEnumerable<CaravanEncounter> regularOrders, CaravanLoyaltyRules loyalty = null)
     {
         Recipes = new CaravanRecipes(catalog);
         Registry = registry ?? throw new ArgumentNullException(nameof(registry));
+        Loyalty = loyalty ?? new CaravanLoyaltyRules();
+        if (Loyalty.good < 1 || Loyalty.incredible < 1 || Loyalty.villains < 1)
+            throw new ArgumentException("Loyalty thresholds must be positive.");
         if (schedule == null || schedule.Length == 0)
             throw new ArgumentException("A campaign needs characters and an opening day.");
 
@@ -95,17 +99,17 @@ public sealed class CaravanCampaign
             ValidateVisit(visit);
         }
         day.regularPool?.Validate(day, templates);
-        if (!CaravanCondition.Unconditional(day.customers[0].when))
-            throw new ArgumentException("The opening visit must be unconditional: " + day.id);
         if (day.news == null || day.news.Length == 0 || day.news.Any(n => n == null ||
             string.IsNullOrWhiteSpace(n.headline) || string.IsNullOrWhiteSpace(n.body)) ||
             !CaravanCondition.Unconditional(day.news[day.news.Length - 1].when))
             throw new ArgumentException("Supply newspaper articles ending with an unconditional fallback for " + day.id);
+        foreach (var article in day.news) article.when?.Validate(Registry);
     }
 
     void ValidateVisit(CaravanEncounter visit)
     {
         Registry.Profile(visit);
+        visit.when?.Validate(Registry);
         if (visit.dialogue == null || visit.dialogue.Length == 0 || visit.dialogue.Any(string.IsNullOrWhiteSpace) ||
             string.IsNullOrWhiteSpace(visit.request) || CaravanOrders.Outcomes.Any(o => string.IsNullOrWhiteSpace(visit.Reaction(o))))
             throw new ArgumentException("Missing dialogue, request or reaction for " + visit.id);

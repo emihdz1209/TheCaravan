@@ -8,17 +8,38 @@ internal sealed class CaravanVisitFlow
     readonly CaravanDay day;
     readonly CaravanEncounter[] visits;
     readonly CaravanSave state;
+    readonly CaravanRelationships relationships;
     public int Index { get; private set; }
     public CaravanEncounter Current => visits[Index];
     public int Completed => state.settlements.Count(s => s.dayId == day.id);
 
-    public CaravanVisitFlow(CaravanDay day, CaravanSave state, CaravanEncounter[] visits)
+    public CaravanVisitFlow(CaravanDay day, CaravanSave state, CaravanEncounter[] visits, CaravanRelationships relationships)
     {
         this.day = day;
         this.state = state;
         this.visits = visits;
+        this.relationships = relationships;
         Index = Array.FindIndex(visits, visit => visit.id == state.visitId);
         if (Index < 0) throw new ArgumentException("Unknown active visit " + state.visitId);
+        if (state.phase == "waiting") Seek(Index);
+    }
+
+    // Evaluate only on entering a slot. A just-settled lore guest must still
+    // finish their reaction even when the result prevents a future visit.
+    void Seek(int start)
+    {
+        state.dialogueIndex = 0;
+        for (int next = start; next < visits.Length; next++)
+        {
+            var visit = visits[next];
+            if (!relationships.CanVisit(visit.characterId) || !relationships.Matches(visit.when) ||
+                state.settlements.Exists(s => s.dayId == day.id && s.encounterId == visit.id)) continue;
+            Index = next;
+            state.visitId = visit.id;
+            state.phase = "waiting";
+            return;
+        }
+        state.phase = "summary";
     }
 
     public bool Advance()
@@ -26,7 +47,7 @@ internal sealed class CaravanVisitFlow
         switch (state.phase)
         {
             case "arrival": state.phase = "notice"; break;
-            case "notice": state.phase = "waiting"; break;
+            case "notice": Seek(0); break;
             case "waiting":
                 state.phase = "dialogue";
                 state.view = "counter";
@@ -37,18 +58,7 @@ internal sealed class CaravanVisitFlow
                 else state.phase = "requested";
                 break;
             case "reaction":
-                state.dialogueIndex = 0;
-                state.phase = "summary";
-                for (int next = Index + 1; next < visits.Length; next++)
-                {
-                    var visit = visits[next];
-                    if (!CaravanCondition.Matches(visit.when, state.flags) ||
-                        state.settlements.Exists(s => s.dayId == day.id && s.encounterId == visit.id)) continue;
-                    Index = next;
-                    state.visitId = visit.id;
-                    state.phase = "waiting";
-                    break;
-                }
+                Seek(Index + 1);
                 break;
             default: return false;
         }

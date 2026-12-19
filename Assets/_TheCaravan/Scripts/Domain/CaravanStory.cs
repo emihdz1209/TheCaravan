@@ -6,6 +6,8 @@ using System.Linq;
 public class CaravanCharacter
 {
     public string id, name, kind, profileId;
+    public bool villain;
+    public string[] requiresSatisfied;
 }
 
 [Serializable]
@@ -20,13 +22,22 @@ public class CaravanPortrait
 public class CaravanCondition
 {
     public string[] all, none;
+    public string[] satisfied, loyal, lost;
+    public string reputation;
 
     public static bool Unconditional(CaravanCondition rule) =>
-        rule == null || ((rule.all == null || rule.all.Length == 0) && (rule.none == null || rule.none.Length == 0));
+        rule == null || (!(rule.all?.Length > 0 || rule.none?.Length > 0 || rule.satisfied?.Length > 0 ||
+            rule.loyal?.Length > 0 || rule.lost?.Length > 0) && string.IsNullOrEmpty(rule.reputation));
 
-    public static bool Matches(CaravanCondition rule, List<string> flags) =>
-        rule == null || ((rule.all == null || rule.all.All(flags.Contains)) &&
-                         (rule.none == null || !rule.none.Any(flags.Contains)));
+    internal void Validate(CaravanRegistry registry)
+    {
+        if (!string.IsNullOrEmpty(reputation) && reputation is not ("dark" or "normal"))
+            throw new ArgumentException("Invalid reputation condition: " + reputation);
+        foreach (var ids in new[] { satisfied, loyal, lost })
+            foreach (var id in ids ?? Array.Empty<string>())
+                if (registry.Character(id).kind != "lore")
+                    throw new ArgumentException("Relationship conditions require lore characters: " + id);
+    }
 }
 
 [Serializable]
@@ -87,5 +98,5 @@ public class CaravanDay
     public CaravanArticle[] news;
 
     public CaravanEncounter Visit(string visitId) => Array.Find(customers, c => c.id == visitId);
-    public CaravanArticle Newspaper(CaravanSave state) => news.First(article => CaravanCondition.Matches(article.when, state.flags));
+    public CaravanArticle Newspaper(CaravanRelationships relationships) => news.First(article => relationships.Matches(article.when));
 }

@@ -112,6 +112,7 @@ public partial class CaravanGame : MonoBehaviour
             case "bank": Bank(); break;
             case "book": Journal(); break;
             case "summary": Summary(); break;
+            case "people": People(); break;
             case "news": Newspaper(); break;
             case "counter": Counter(); break;
             case "brew": BreweryWithLesson(); break;

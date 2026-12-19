@@ -377,7 +377,35 @@ public static class VerifyDayOneUI
         var save = CaravanModel.Load().State;
         if (!HasText("A daughter as small as a thumb") || save.phase != "news" || !save.flags.Contains("thumbelina.born") || save.satisfied != 2 || !save.discoveries.Contains(2)
               || !save.discoveries.Contains(134) || save.spent != 2) throw new Exception("Unexpected restored state");
-        return "Positive newspaper, restored from Continue. Gold=" + save.gold;
+        await CheckPeople("May return", "Back to paper");
+        return "Positive newspaper and relationship restored from Continue. Gold=" + save.gold;
+    }
+
+    static async Task CheckPeople(string status, string back)
+    {
+        await Click("People met");
+        var game = LiveModel();
+        var person = game.Relationships.Met.Single();
+        var profile = game.LastProfile(person);
+        var pose = person.Lost ? profile.refused : profile.correct;
+        if (!HasText("Elderly woman") || !HasText(status) || !HasText("Last service  •  " + person.Last.grade) ||
+            !UnityEngine.Object.FindObjectsByType<Image>().Any(i => i.name == pose && i.sprite))
+            throw new Exception("Unexpected relationship ledger for " + status);
+        await Click(back);
+    }
+
+    public static async Task<string> PeopleRoute()
+    {
+        var result = await RegularRoute();
+        await ClickAll("Return to title", "Continue", "People met");
+        await Frames(8);
+        if (!HasText("May return") || !HasText("Last service  •  Incredible"))
+            throw new Exception("Unexpected saved relationship");
+        string image = Path.GetFullPath("development/evidence/people-met.png");
+        ScreenCapture.CaptureScreenshot(image);
+        await Frames(10);
+        await Click("Back to paper");
+        return result + ". Restored people page at " + image;
     }
 
     public static async Task<string> Refusals()
@@ -389,6 +417,7 @@ public static class VerifyDayOneUI
             await Welcome();
             await ClickAll("Decline","Continue");
         }
+        await CheckPeople("Will not return", "Back to ledger");
         await Click("Read tomorrow’s paper");
         var state = CaravanModel.Load().State;
         if (!HasText("An empty flowerpot") || state.phase != "news" || state.flags.Contains("thumbelina.born") || state.settlements.Count != count || state.satisfied != 0)
@@ -444,6 +473,7 @@ public static class VerifyDayOneUI
             await Click("Continue");
         }
         if (!HasText(count + " / " + count)) throw new Exception("Ledger did not count all orders");
+        await CheckPeople("May return", "Back to ledger");
         await Click("Read tomorrow’s paper");
         var save = CaravanModel.Load().State;
         if (save.satisfied != count || save.gold != 120 + 25 * extra || !HasText("A daughter as small as a thumb") ||

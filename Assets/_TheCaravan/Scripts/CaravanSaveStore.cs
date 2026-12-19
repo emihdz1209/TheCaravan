@@ -167,6 +167,11 @@ public sealed class CaravanSaveStore
             if (!visits.Any(v => v.id == receipt.encounterId && v.characterId == receipt.characterId))
                 return false;
         }
+        if (state.phase is "summary" or "news" && !state.settlements.Any(s => s.dayId == day.id))
+        {
+            var relationships = new CaravanRelationships(campaign, state);
+            return !schedule.Any(v => relationships.CanVisit(v.characterId) && relationships.Matches(v.when));
+        }
         return settled.Contains((state.dayId, state.visitId)) == (state.phase is "reaction" or "summary" or "news");
     }
 }
