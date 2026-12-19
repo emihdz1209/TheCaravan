@@ -91,6 +91,7 @@ public static class CaravanModelChecks
             game.Serve();
             Check(game.State.flags.Contains("unicorn-hair.received"), "clockmaker reward");
             game.Advance();
+            DeclineExtras(game);
             AcceptNext(game);
             Make(game, 134);
             game.Serve();
@@ -117,10 +118,11 @@ public static class CaravanModelChecks
             AcceptNext(game);
             Check(game.Tick(999) && !game.Tick(1) && game.State.lastOutcome == "timeout", "single timeout");
             game.Advance();
+            DeclineExtras(game);
             AcceptNext(game);
             game.Refuse();
             game.Refuse();
-            Check(!game.State.flags.Contains("thumbelina.born") && game.State.settlements.Count == 3, "no flag on refusal");
+            Check(!game.State.flags.Contains("thumbelina.born") && game.State.settlements.Count == 3 + game.State.regularVisits.Count, "no flag on refusal");
             game.Advance();
             game.FinishDay();
             Check(game.State.phase == "news" && !game.State.flags.Contains("thumbelina.born"), "negative newspaper checkpoint");
@@ -134,6 +136,7 @@ public static class CaravanModelChecks
             AcceptNext(game);
             game.Refuse();
             game.Advance();
+            DeclineExtras(game);
             AcceptNext(game);
             Make(game, 8);
             game.Serve();
@@ -145,7 +148,8 @@ public static class CaravanModelChecks
             CheckLegacyAndRecovery(path);
             CheckLockedCheckpoint(path);
             CheckCampaignExtension(path);
-            return "Passed Day 1, all four service grades, timed and Element perfection, both stock modes, 576 brews, tutorial, newspapers, save migration and recovery, returning visitors and branches.";
+            CheckRegularPool(path);
+            return "Passed Day 1, four grades, both stock modes, 576 brews, tutorial, newspapers, save migration, registry, 128 draws, busy day, mid-order resume, 25-gold payments and lore branches.";
         }
         finally
         {
@@ -264,15 +268,112 @@ public static class CaravanModelChecks
             "newest checkpoint lands after the lock is released");
     }
 
+    static void CheckRegularPool(string path)
+    {
+        var content = CaravanContent.Load();
+        var day = content.FirstDay;
+        var catalog = JsonUtility.FromJson<CaravanCatalog>(Resources.Load<TextAsset>("CaravanRecipes").text);
+        Check(content.Character("lady").kind == "lore" && content.Character("elf").kind == "regular",
+            "registry separates regulars from lore");
+        var counts = new System.Collections.Generic.HashSet<int>();
+        var drawn = new System.Collections.Generic.HashSet<string>();
+        for (int seed = 0; seed < 128; seed++)
+        {
+            var draw = content.Begin(new System.Random(seed));
+            var queue = content.Schedule(day, draw);
+            counts.Add(draw.regularVisits.Count);
+            drawn.UnionWith(draw.regularVisits.Select(v => v.orderId));
+            Check(queue.Length == 3 + draw.regularVisits.Count && queue[0].id == "elf" &&
+                queue[1].id == "satyr" && queue.Last().id == "lady", "random slots preserve scheduled visits");
+            Check(draw.regularVisits.Select(v => v.orderId).Distinct().Count() == draw.regularVisits.Count,
+                "no duplicate order before pool refill");
+        }
+        Check(counts.SetEquals(new[] { 0, 1, 2 }) && drawn.SetEquals(day.regularPool.orders), "inclusive draws and coverage");
+
+        var busy = JsonUtility.FromJson<CaravanDay>(JsonUtility.ToJson(day));
+        busy.id = "busy";
+        busy.number = 2;
+        busy.regularPool.min = busy.regularPool.max = 7;
+        busy.regularPool.afterVisits = new[] { "elf", "satyr" };
+        var campaign = new CaravanCampaign(catalog, content.Registry, new[] { day, busy }, content.RegularOrders);
+        var state = campaign.Begin(new System.Random(0));
+        var visits = campaign.Schedule(busy, state);
+        Check(visits.Length == 10 && visits.Select(v => v.id).Distinct().Count() == 10 &&
+            visits.Last().id == "lady" && day.customers.Length == 3, "independent days and unique repeated visits");
+        state.dayId = busy.id;
+        var game = new CaravanSession(campaign, state, 1);
+        var store = new CaravanSaveStore(path);
+        game.Advance();
+        game.Advance();
+        int served = 0;
+        foreach (var visit in visits)
+        {
+            Check(game.Customer.id == visit.id, "schedule in order");
+            AcceptNext(game);
+            if (visit.id.StartsWith("regular-", StringComparison.Ordinal))
+            {
+                game.Tick(7);
+                store.Write(game.State);
+                var reloaded = store.Read(campaign);
+                game = new CaravanSession(campaign, reloaded, 1);
+                Check(game.Customer.id == visit.id && game.Customer.request == visit.request &&
+                    game.Profile.id == visit.profileId && game.State.remaining == 53, "saved order, pose and timer");
+                int row = catalog.recipes.First(r => r.name == visit.acceptedEffect).row;
+                Make(game, row);
+                game.Serve();
+                game.Serve();
+                served++;
+                Check(game.State.flags.Count == 0 && game.State.income == 25 * served,
+                    "single regular payment with no story changes");
+            }
+            else game.Refuse();
+            game.Advance();
+        }
+        Check(served == 7 && game.VisitsCompleted == 10 && game.State.phase == "summary", "busy ledger");
+        var legacy = content.Begin();
+        legacy.version = 4;
+        legacy.regularVisits = null;
+        store.Write(legacy);
+        Check(store.Read(content).regularVisits.Count == 0, "older saves never gain visitors");
+
+        bool Rejected()
+        {
+            try { new CaravanCampaign(catalog, content.Registry, new[] { busy }, content.RegularOrders); }
+            catch (ArgumentException) { return true; }
+            return false;
+        }
+        busy.regularPool.min = 8;
+        Check(Rejected(), "invalid range rejected");
+        busy.regularPool.min = 1;
+        busy.regularPool.orders = new[] { "unknown" };
+        Check(Rejected(), "missing template rejected");
+        busy.regularPool.orders = day.regularPool.orders;
+        content.RegularOrders.First().characterId = "lady";
+        Check(Rejected(), "lore cannot enter random pool");
+    }
+
+    static void DeclineExtras(CaravanSession game)
+    {
+        while (game.State.phase == "waiting" && game.Character.kind == "regular")
+        {
+            AcceptNext(game);
+            game.Refuse();
+            game.Advance();
+        }
+        Check(game.Customer.id == "lady", "scheduled lore visit retained");
+    }
+
     static void CheckCampaignExtension(string path)
     {
         // Use private copies. These extra visits and flags never enter the shipped campaign.
         var original = CaravanContent.Load();
         var day = original.FirstDay;
+        day.regularPool = null;
         var catalog = JsonUtility.FromJson<CaravanCatalog>(Resources.Load<TextAsset>("CaravanRecipes").text);
         Array.Reverse(catalog.recipes);
         var cast = day.customers.Select(c => original.Character(c.characterId)).ToList();
-        cast.Add(new CaravanCharacter { id = "test-visitor", name = "Test visitor" });
+        cast.Add(new CaravanCharacter { id = "test-visitor", name = "Test visitor", kind = "lore", profileId = "elf" });
+        var registry = new CaravanRegistry(cast, original.Registry.Profiles);
         CaravanEncounter Copy(string id, string person)
         {
             var visit = JsonUtility.FromJson<CaravanEncounter>(JsonUtility.ToJson(day.customers[0]));
@@ -289,7 +390,7 @@ public static class CaravanModelChecks
         day.customers = day.customers.Concat(new[] { extra, repeat }).ToArray();
         day.news = new[] { new CaravanArticle { when = repeat.when, headline = "Test branch", body = "Test" } }
             .Concat(day.news).ToArray();
-        var campaign = new CaravanCampaign(catalog, cast.ToArray(), new[] { day });
+        var campaign = new CaravanCampaign(catalog, registry, new[] { day }, original.RegularOrders);
         var game = new CaravanSession(campaign, campaign.Begin(), 1);
         game.Advance();
         game.Advance();
@@ -304,7 +405,7 @@ public static class CaravanModelChecks
         var store = new CaravanSaveStore(path);
         store.Write(game.State);
         Array.Reverse(day.customers, 1, 4);
-        campaign = new CaravanCampaign(catalog, cast.ToArray(), new[] { day });
+        campaign = new CaravanCampaign(catalog, registry, new[] { day }, original.RegularOrders);
         var resumed = new CaravanSession(campaign, store.Read(campaign), 1);
         Check(resumed.VisitIndex == 1 && resumed.Customer.id == "return", "resume by visit ID after reordering");
         AcceptNext(resumed);
@@ -331,7 +432,7 @@ public static class CaravanModelChecks
             alternate.Newspaper.headline == "An empty flowerpot", "gated visits skipped and fallback article chosen");
         repeat.id = extra.id;
         bool rejected = false;
-        try { new CaravanCampaign(catalog, cast.ToArray(), new[] { day }); }
+        try { new CaravanCampaign(catalog, registry, new[] { day }, original.RegularOrders); }
         catch (ArgumentException e) { rejected = e.Message.Contains("duplicate visit"); }
         Check(rejected, "duplicate visit rejected before launching a journey");
     }

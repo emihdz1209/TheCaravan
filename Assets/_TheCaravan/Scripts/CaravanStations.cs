@@ -111,7 +111,7 @@ public partial class CaravanGame
 
     void DrawVisitor()
     {
-        var pose = model.Character.portrait;
+        var pose = model.Profile;
         string art = model.State.phase switch
         {
             "dialogue" => pose.introduction,
@@ -225,7 +225,7 @@ public partial class CaravanGame
     {
         var settlements = model.State.settlements;
         var receipt = settlements[settlements.Count - 1];
-        bool female = model.Character.voice == "female";
+        bool female = model.Profile.voice == "female";
         sound.Play(receipt.outcome switch
         {
             "correct" => female ? CaravanCue.HappyFemale : CaravanCue.HappyMale,

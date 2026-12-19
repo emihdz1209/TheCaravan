@@ -6,6 +6,12 @@
   "restockPrice": 2,
   "timeLimit": 60,
   "tipThreshold": 30,
+  "regularPool": {
+    "min": 0,
+    "max": 2,
+    "afterVisits": ["satyr"],
+    "orders": ["thorn", "riddle", "encore", "portrait"]
+  },
   "customers": [
     {
       "id": "elf",

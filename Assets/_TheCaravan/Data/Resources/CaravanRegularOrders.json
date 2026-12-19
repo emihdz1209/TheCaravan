@@ -1,0 +1,64 @@
+{
+  "orders": [
+    {
+      "id": "thorn", "characterId": "elf", "profileId": "elf-traveller",
+      "background": "forest_day", "price": 25,
+      "request": "Heal my scratched hands",
+      "acceptedEffect": "Healing",
+      "dialogue": [
+        "Elf  ·  The blackberries were splendid. The brambles had other ideas.",
+        "Elf  ·  Could you mend these scratches? I still have six baskets to fill."
+      ],
+      "success": "The scratches close. “Excellent! This time I’m bringing gloves.”",
+      "wrong": "“That’s quite a trick. My hands still sting, though.”",
+      "failure": "“I think the berries had more magic in them.”",
+      "refusal": "“A bandage will have to do.”",
+      "timeout": "The berry picker hears a whistle and hurries back to the hedge."
+    },
+    {
+      "id": "riddle", "characterId": "satyr", "profileId": "satyr-traveller",
+      "background": "forest_day", "price": 25,
+      "request": "Sharpen my wits",
+      "acceptedEffect": "Intelligence",
+      "dialogue": [
+        "Satyr  ·  A troll charges a riddle to cross his bridge. I’ve been on this bank since breakfast.",
+        "Satyr  ·  Anything to make me a little cleverer?"
+      ],
+      "success": "“A candle! Of course!” The satyr runs for the bridge, laughing.",
+      "wrong": "“Lovely. I’m still going to have to swim.”",
+      "failure": "“I can think of one fool who nearly paid for water.”",
+      "refusal": "“Then I’ll try the ferry.”",
+      "timeout": "The satyr rolls up his trousers and heads for the river."
+    },
+    {
+      "id": "encore", "characterId": "satyr", "profileId": "satyr-traveller",
+      "background": "forest_day", "price": 25,
+      "request": "Bring back my lost voice",
+      "acceptedEffect": "Restore lost voice",
+      "dialogue": [
+        "Apprentice  ·  The satyr hands me a scrap of sheet music. There’s a note on the back.",
+        "Satyr’s note  ·  Three encores last night. No voice this morning. Please bring it back!"
+      ],
+      "success": "A clear note rings through the caravan. “One more verse?”",
+      "wrong": "The satyr mouths a silent complaint and points to his throat.",
+      "failure": "The satyr shakes the empty bottle. It makes more noise than he can.",
+      "refusal": "The satyr folds up the music and bows.",
+      "timeout": "A distant drum calls the satyr back to rehearsal."
+    },
+    {
+      "id": "portrait", "characterId": "elf", "profileId": "elf-traveller",
+      "background": "forest_day", "price": 25,
+      "request": "Make me beautiful for my portrait",
+      "acceptedEffect": "Beauty",
+      "dialogue": [
+        "Elf  ·  My portrait goes up in the guildhall today. Between two of the loveliest elves alive.",
+        "Elf  ·  Could you lend me a little beauty before the painter arrives?"
+      ],
+      "success": "The elf admires a reflection in a spoon. “Perhaps they’ll put me in the middle!”",
+      "wrong": "“I see a difference. I’m not sure the painter will thank you.”",
+      "failure": "“That’s exactly the same face I brought in.”",
+      "refusal": "“Perhaps a very fine hat will do.”",
+      "timeout": "The painter arrives. The elf goes to sit for the portrait."
+    }
+  ]
+}

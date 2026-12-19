@@ -64,11 +64,12 @@ public class CaravanPortion
 [Serializable]
 public class CaravanSave
 {
-    public const int CurrentVersion = 4;
+    public const int CurrentVersion = 5;
     public int version = CurrentVersion;
     public bool infiniteIngredients = true;
     public bool fastBrew;
     public string dayId, visitId;
+    public List<CaravanRegularVisit> regularVisits = new List<CaravanRegularVisit>();
     public List<string> flags = new List<string>();
     public string phase = "arrival", view = "counter";
     public CaravanTutorial tutorial;

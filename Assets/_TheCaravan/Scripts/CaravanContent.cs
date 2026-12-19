@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEngine;
@@ -11,21 +12,59 @@ public static class CaravanContent
     class Manifest
     {
         public string[] days = null;
-        public CaravanCharacter[] characters = null;
+        public string registry = null, profiles = null, regularOrders = null;
     }
 
-    static T Read<T>(string key)
+    [Serializable] class Profiles { public CaravanPortrait[] profiles = null; }
+    [Serializable] class Orders { public CaravanEncounter[] orders = null; }
+
+    static string Source(string key)
     {
         var asset = Resources.Load<TextAsset>(key);
         if (!asset) throw new InvalidDataException("Missing Caravan resource: " + key);
-        return JsonUtility.FromJson<T>(asset.text);
+        return asset.text;
+    }
+
+    static T Read<T>(string key) => JsonUtility.FromJson<T>(Source(key));
+
+    static IEnumerable<CaravanCharacter> ReadCast(string key)
+    {
+        using var reader = new StringReader(Source(key));
+        if (reader.ReadLine()?.TrimStart('\uFEFF') != "id,name,kind,profileId")
+            throw new InvalidDataException("Expected id,name,kind,profileId in " + key);
+        int line = 1;
+        string row;
+        while ((row = reader.ReadLine()) != null)
+        {
+            line++;
+            if (string.IsNullOrWhiteSpace(row)) continue;
+            var cells = new List<string>();
+            var cell = new System.Text.StringBuilder();
+            bool quoted = false;
+            for (int i = 0; i < row.Length; i++)
+            {
+                char ch = row[i];
+                if (ch == '"')
+                {
+                    if (quoted && i + 1 < row.Length && row[i + 1] == '"') { cell.Append(ch); i++; }
+                    else quoted = !quoted;
+                }
+                else if (!quoted && ch == ',') { cells.Add(cell.ToString().Trim()); cell.Clear(); }
+                else cell.Append(ch);
+            }
+            cells.Add(cell.ToString().Trim());
+            if (quoted || cells.Count != 4) throw new InvalidDataException($"Invalid {key} row {line}");
+            yield return new CaravanCharacter { id = cells[0], name = cells[1], kind = cells[2], profileId = cells[3] };
+        }
     }
 
     public static CaravanCampaign Load(Func<string, bool> hasArt = null)
     {
         var manifest = Read<Manifest>("CaravanCampaign");
         var days = manifest.days.Select(Read<CaravanDay>).ToArray();
-        var campaign = new CaravanCampaign(Read<CaravanCatalog>("CaravanRecipes"), manifest.characters, days);
+        var registry = new CaravanRegistry(ReadCast(manifest.registry), Read<Profiles>(manifest.profiles).profiles);
+        var campaign = new CaravanCampaign(Read<CaravanCatalog>("CaravanRecipes"), registry, days,
+            Read<Orders>(manifest.regularOrders).orders);
         if (hasArt == null) return campaign;
 
         void Require(string key, string owner)
@@ -33,14 +72,12 @@ public static class CaravanContent
             if (string.IsNullOrWhiteSpace(key) || !hasArt(key))
                 throw new InvalidDataException($"Missing artwork '{key}' for {owner}. Refresh the scene artwork bindings.");
         }
-        foreach (var character in manifest.characters)
+        foreach (var p in registry.Profiles)
         {
-            var p = character.portrait;
-            if (p == null || p.width <= 0 || p.height <= 0 || character.voice is not ("male" or "female"))
-                throw new InvalidDataException("Check counter placement and voice for " + character.id);
             foreach (var art in new[] { p.introduction, p.request, p.correct, p.failed, p.refused })
-                Require(art, character.id);
+                Require(art, p.id);
         }
+        foreach (var order in campaign.RegularOrders) Require(order.background, order.id);
         foreach (var day in days)
         {
             foreach (var visit in day.customers) Require(visit.background, visit.id);

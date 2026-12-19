@@ -5,13 +5,13 @@ using System.Linq;
 [Serializable]
 public class CaravanCharacter
 {
-    public string id, name, voice;
-    public CaravanPortrait portrait;
+    public string id, name, kind, profileId;
 }
 
 [Serializable]
 public class CaravanPortrait
 {
+    public string id, voice;
     public string introduction, request, correct, refused, failed;
     public float x, y, width, height;
 }
@@ -47,7 +47,13 @@ public class CaravanArticle
 public class CaravanEncounter
 {
     // id identifies this authored visit. characterId can occur many times in the schedule.
-    public string id, characterId, background, request, acceptedEffect;
+    public string id, characterId, profileId, background, request, acceptedEffect;
+    public CaravanEncounter ForVisit(string visitId)
+    {
+        var visit = (CaravanEncounter)MemberwiseClone();
+        visit.id = visitId;
+        return visit;
+    }
     public int[] perfectRows;
     public bool requireTemporary, payBeforeTest;
     public int price, fine, tip;
@@ -77,6 +83,7 @@ public class CaravanDay
     public int number, startingGold, startingStock, restockPrice;
     public float timeLimit, tipThreshold;
     public CaravanEncounter[] customers;
+    public CaravanRegularPool regularPool;
     public CaravanArticle[] news;
 
     public CaravanEncounter Visit(string visitId) => Array.Find(customers, c => c.id == visitId);

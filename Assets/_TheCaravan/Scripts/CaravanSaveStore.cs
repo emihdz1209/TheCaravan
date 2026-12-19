@@ -35,14 +35,16 @@ public sealed class CaravanSaveStore
                 var state = JsonUtility.FromJson<CaravanSave>(json);
                 if (state == null || state.version < 1 || state.version > CaravanSave.CurrentVersion) continue;
                 if (state.version < 3 && !Upgrade(json, state, campaign)) continue;
+                // Existing journeys retain their authored queue. Only new games draw guests.
+                if (state.version < 5) state.regularVisits = new List<CaravanRegularVisit>();
                 if (!Valid(state, campaign)) continue;
                 if (state.version < 4)
                 {
                     state.infiniteIngredients = true;
                     foreach (var receipt in state.settlements)
                         receipt.GradeService(receipt.tip > 0, false);
-                    state.version = CaravanSave.CurrentVersion;
                 }
+                state.version = CaravanSave.CurrentVersion;
                 recovered = candidate != path;
                 return state;
             }
@@ -135,7 +137,10 @@ public sealed class CaravanSaveStore
 
     static bool Valid(CaravanSave state, CaravanCampaign campaign)
     {
-        var visit = campaign.Day(state.dayId)?.Visit(state.visitId);
+        var day = campaign.Day(state.dayId);
+        if (day == null || state.regularVisits == null) return false;
+        var schedule = campaign.Schedule(day, state);
+        var visit = Array.Find(schedule, v => v.id == state.visitId);
         if (visit == null || state.inventory == null || state.discoveries == null ||
             state.settlements == null || state.flags == null || state.portions == null) return false;
         if (state.phase is not ("arrival" or "notice" or "waiting" or "dialogue" or "requested" or
@@ -155,8 +160,11 @@ public sealed class CaravanSaveStore
         var settled = new HashSet<(string, string)>();
         foreach (var receipt in state.settlements)
         {
-            if (receipt == null || !settled.Add((receipt.dayId, receipt.encounterId)) ||
-                campaign.Day(receipt.dayId)?.Visit(receipt.encounterId)?.characterId != receipt.characterId)
+            if (receipt == null || !settled.Add((receipt.dayId, receipt.encounterId))) return false;
+            var owner = campaign.Day(receipt.dayId);
+            if (owner == null) return false;
+            var visits = owner == day ? schedule : campaign.Schedule(owner, state);
+            if (!visits.Any(v => v.id == receipt.encounterId && v.characterId == receipt.characterId))
                 return false;
         }
         return settled.Contains((state.dayId, state.visitId)) == (state.phase is "reaction" or "summary" or "news");

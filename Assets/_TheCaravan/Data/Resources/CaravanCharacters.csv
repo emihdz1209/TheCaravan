@@ -1,0 +1,25 @@
+id,name,kind,profileId
+elf,Elf,regular,elf
+satyr,Satyr,regular,satyr
+goblin,Goblin,regular,
+giant,Giant,regular,
+fairy,Fairy,regular,
+lady,Elderly woman,lore,lady
+toad,Toad,lore,
+thumbelina,Thumbelina,lore,
+huntsman,Huntsman,lore,
+evil-queen,Evil Queen,lore,
+pinocchio,Pinocchio,lore,
+red-riding-hood,Little Red Riding Hood,lore,
+bad-wolf,Bad Wolf,lore,
+sea-witch,Witch of the Sea,lore,
+little-mermaid,Little Mermaid,lore,
+fairy-godmother,Fairy Godmother,lore,
+stepsister,Stepsister,lore,
+maleficent,Maleficent,lore,
+sleeping-beauty-prince,Prince,lore,
+lion,Lion,lore,
+tin-man,Tin Man,lore,
+scarecrow,Scarecrow,lore,
+wizard-of-oz,Wizard of Oz,lore,
+dorothy,Dorothy,lore,

@@ -6,16 +6,18 @@ using System.Linq;
 internal sealed class CaravanVisitFlow
 {
     readonly CaravanDay day;
+    readonly CaravanEncounter[] visits;
     readonly CaravanSave state;
     public int Index { get; private set; }
-    public CaravanEncounter Current => day.customers[Index];
+    public CaravanEncounter Current => visits[Index];
     public int Completed => state.settlements.Count(s => s.dayId == day.id);
 
-    public CaravanVisitFlow(CaravanDay day, CaravanSave state)
+    public CaravanVisitFlow(CaravanDay day, CaravanSave state, CaravanEncounter[] visits)
     {
         this.day = day;
         this.state = state;
-        Index = Array.FindIndex(day.customers, visit => visit.id == state.visitId);
+        this.visits = visits;
+        Index = Array.FindIndex(visits, visit => visit.id == state.visitId);
         if (Index < 0) throw new ArgumentException("Unknown active visit " + state.visitId);
     }
 
@@ -37,9 +39,9 @@ internal sealed class CaravanVisitFlow
             case "reaction":
                 state.dialogueIndex = 0;
                 state.phase = "summary";
-                for (int next = Index + 1; next < day.customers.Length; next++)
+                for (int next = Index + 1; next < visits.Length; next++)
                 {
-                    var visit = day.customers[next];
+                    var visit = visits[next];
                     if (!CaravanCondition.Matches(visit.when, state.flags) ||
                         state.settlements.Exists(s => s.dayId == day.id && s.encounterId == visit.id)) continue;
                     Index = next;

@@ -29,7 +29,9 @@ public static class CaravanSceneAuthoring
             if (!names.Add(texture.name)) throw new InvalidDataException("Duplicate artwork key " + texture.name);
         }
         var campaign = CaravanContent.Load(names.Contains);
-        return $"Campaign valid. {names.Count} art bindings, {campaign.FirstDay.customers.Length} opening day visits.";
+        return $"Campaign valid. {names.Count} art bindings, {campaign.Registry.Characters.Count} characters, " +
+            $"{campaign.Registry.Profiles.Count} profiles, {campaign.RegularOrders.Count} regular orders, " +
+            $"{campaign.FirstDay.customers.Length} scheduled opening day visits.";
     }
 
     [MenuItem("The Caravan/Create or refresh Day One scene")]

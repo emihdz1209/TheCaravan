@@ -294,6 +294,7 @@ public static class VerifyDayOneUI
         await Task.Delay(350);
         if (satyr.TutorialActive || satyr.State.remaining >= time) throw new Exception("The next order is paused");
         await ClickAll("To counter", "Withhold service", "Continue");
+        await DeclineExtras();
         await Welcome();
         await ClickAll("Take order", "Recipe book");
         if (!HasText("Fertility/Growth") && UnityEngine.Object.FindObjectsByType<Button>()
@@ -335,8 +336,8 @@ public static class VerifyDayOneUI
         int smallest = int.MaxValue;
         try
         {
-            var day = JsonUtility.FromJson<CaravanDay>(Resources.Load<TextAsset>("CaravanDayOne").text);
-            foreach (var customer in day.customers)
+            var campaign = CaravanContent.Load();
+            foreach (var customer in campaign.FirstDay.customers.Concat(campaign.RegularOrders))
             {
                 var lines = customer.dialogue.Concat(new[]{customer.request,customer.success,customer.wrong,customer.failure,
                     customer.timeout,customer.refusal});
@@ -354,11 +355,22 @@ public static class VerifyDayOneUI
         finally { text.text = original; }
         return $"{samples} dialogue and outcome strings fit at {Screen.width}x{Screen.height}. Smallest font size rendered: {smallest}px.";
     }
+    static async Task DeclineExtras()
+    {
+        while (LiveModel().State.phase == "waiting" && LiveModel().Character.kind == "regular")
+        {
+            await Welcome();
+            await ClickAll("Decline", "Continue");
+        }
+        if (LiveModel().Customer.id != "lady") throw new Exception("Missing scheduled lore visit");
+    }
+
     public static async Task<string> Finish()
     {
         await ClickAll("Recipe book","Close book","Bottle potion","Take to counter","Give potion","Continue");
         await Welcome();
         await ClickAll("Decline","Continue");
+        await DeclineExtras();
         await Welcome();
         await ClickAll("Take order","Effect","Select Dragon Tooth","Add to cauldron","Target","Select Moss","Add to cauldron","Brew potion","Bottle potion",
             "Take to counter","Give potion","Continue","Buy ingredients","Buy 1","Return to ledger","Read tomorrow’s paper","Return to title","Continue");
@@ -371,28 +383,52 @@ public static class VerifyDayOneUI
     public static async Task<string> Refusals()
     {
         await ClickAll("Return to title","New Game","New Game","Read the scroll","Open the caravan");
-        for (int i = 0; i < 3; i++)
+        int count = 3 + LiveModel().State.regularVisits.Count;
+        for (int i = 0; i < count; i++)
         {
             await Welcome();
             await ClickAll("Decline","Continue");
         }
         await Click("Read tomorrow’s paper");
         var state = CaravanModel.Load().State;
-        if (!HasText("An empty flowerpot") || state.phase != "news" || state.flags.Contains("thumbelina.born") || state.settlements.Count != 3 || state.satisfied != 0)
+        if (!HasText("An empty flowerpot") || state.phase != "news" || state.flags.Contains("thumbelina.born") || state.settlements.Count != count || state.satisfied != 0)
             throw new Exception("Unexpected refusal branch");
-        return "Three refusals, empty flowerpot newspaper, balance " + state.gold;
+        return count + " refusals, empty flowerpot newspaper, balance " + state.gold;
     }
 
     public static async Task<string> AllServed()
     {
         await ClickAll("Return to title","New Game","New Game","Read the scroll","Open the caravan");
-        foreach (int row in new[] { 134, 158, 134 })
+        return await ServeQueue();
+    }
+
+    // Seed only the disposable file. Continue must read the saved lineup from disk.
+    public static async Task<string> RegularRoute()
+    {
+        CaravanModel.SavePathOverride = Path.Combine(Application.temporaryCachePath, "caravan-qa-" + Guid.NewGuid() + ".json");
+        var campaign = CaravanContent.Load();
+        var state = Enumerable.Range(0, 100).Select(seed => campaign.Begin(new System.Random(seed)))
+            .First(s => s.regularVisits.Count == 2);
+        new CaravanSaveStore(CaravanModel.SavePathOverride).Write(state);
+        await ClickAll("Credits", "Back to title", "Continue", "Read the scroll", "Open the caravan");
+        var saved = state.regularVisits.Select(v => v.orderId);
+        if (!saved.SequenceEqual(LiveModel().State.regularVisits.Select(v => v.orderId)))
+            throw new Exception("Continue changed regular orders");
+        return string.Join(", ", saved) + " restored. " + await ServeQueue();
+    }
+
+    static async Task<string> ServeQueue()
+    {
+        int extra = LiveModel().State.regularVisits.Count;
+        int count = 3 + extra;
+        for (int i = 0; i < count; i++)
         {
             await Welcome();
             var game = LiveModel();
+            int row = Enumerable.Range(2, 288).First(r => game.Recipe(r).name == game.Customer.acceptedEffect);
             var images = UnityEngine.Object.FindObjectsByType<Image>();
             int Layer(string key) => images.Single(i => i.name == key).transform.GetSiblingIndex();
-            string pose = game.Character.portrait.request;
+            string pose = game.Profile.request;
             var customer = images.Single(i => i.name == pose);
             if (Layer(game.Customer.background) >= Layer("curtain") || Layer("curtain") >= Layer(pose) ||
                 Layer(pose) >= Layer("counter") || !customer.GetComponent<Shadow>() || !customer.GetComponent<CaravanSway>())
@@ -402,16 +438,16 @@ public static class VerifyDayOneUI
             await BrewRow(row);
             await ClickAll("Bottle potion","Take to counter","Give potion");
             if (game.State.lastOutcome != "correct" ||
-                !UnityEngine.Object.FindObjectsByType<Image>().Any(i => i.name == game.Character.portrait.correct) ||
+                !UnityEngine.Object.FindObjectsByType<Image>().Any(i => i.name == game.Profile.correct) ||
                 (row == 158 && !HasText("Baby unicorn hair")))
                 throw new Exception("Wrong reaction or missing reward for " + game.Character.name);
             await Click("Continue");
         }
-        if (!HasText("3 / 3")) throw new Exception("Ledger did not count all three orders");
+        if (!HasText(count + " / " + count)) throw new Exception("Ledger did not count all orders");
         await Click("Read tomorrow’s paper");
         var save = CaravanModel.Load().State;
-        if (save.satisfied != 3 || save.gold != 120 || !HasText("A daughter as small as a thumb") ||
+        if (save.satisfied != count || save.gold != 120 + 25 * extra || !HasText("A daughter as small as a thumb") ||
             !save.flags.Contains("unicorn-hair.received")) throw new Exception("Unexpected perfect day");
-        return "All three deliveries, character layers and poses, Satyr reward and positive paper, balance " + save.gold;
+        return count + " deliveries, character layers and poses, Satyr reward and positive paper, balance " + save.gold;
     }
 }
