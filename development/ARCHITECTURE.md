@@ -20,7 +20,7 @@ The [campaign manifest](../Assets/_TheCaravan/Data/Resources/CaravanCampaign.jso
 ### Add or adjust a character
 
 1. Put the original textures under `Assets/_TheCaravan/Art`. Give each texture a unique filename across that tree. Keys use the exact name without the extension. Save any open scene changes and use **The Caravan → Create or refresh Day One scene** to bind new art.
-2. In the UTF-8 CSV, use one row per character with `id,name,kind,profileId`. Use `regular` or `lore` for kind. A blank profile reserves a character for later. In the profiles file, give the profile a matching ID, a reaction sound set (`male` or `female`), and keys for `introduction`, `request`, `correct`, `refused` and `failed`. Wrong deliveries, failed brews and timeouts share the last pose. Multiple poses can reference one illustration.
+2. In the UTF-8 CSV, use one row per character with `id,name,kind,profileId,villain,requiresSatisfied`. Use `regular` or `lore` for kind. Regulars always use `false` and an empty final column. A blank profile reserves a character for later. In the profiles file, give the profile a matching ID, a reaction sound set (`male` or `female`), and keys for `introduction`, `request`, `correct`, `refused` and `failed`. Wrong deliveries, failed brews and timeouts share the last pose. Multiple poses can reference one illustration.
 3. Set `x` and `y` from the top left of the 1920 × 1080 stage. `width` and `height` define the box. The image keeps its proportions and sways from the bottom. The drawing order stays forest, curtain, visitor, Prof. Glossaric, counter, then controls.
 4. Copy a visit record in the day file. Use a unique visit `id` for that day and set `characterId` to the character’s permanent ID. Keep the same character ID for return visits. An optional visit `profileId` selects another appearance, so Pinocchio could have puppet and donkey profiles while sharing one identity. Set the forest `background`, dialogue and five reactions. `acceptedEffect` uses the exact name of a valid potion. Set `requireTemporary` only when the order requires extraction.
 5. Open DayOne and run **The Caravan → Validate campaign**. Check the pose, text wrapping and receipt in Play Mode. The validator checks references and basic content structure. It cannot evaluate the composition of an illustration or the reachability of every story path.
@@ -55,13 +55,32 @@ The elderly woman’s successful order records a fact. The paper uses the same f
 ```
 
 ```json
-"when": { "all": ["thumbelina.born"] }
+"when": { "all": ["thumbelina.born"], "satisfied": ["lady"] }
 ```
 
 - Use one consequence per outcome. The supported outcomes are `correct`, `wrong`, `failed`, `refused` and `timeout`. A consequence may also set `reward` for a named receipt item such as the Satyr’s hair. The day’s existing price, refund, fine, and tip rules still determine coins.
 - Facts persist for the journey. A condition passes when every flag in `all` is present and every flag in `none` is absent. Either list can be omitted. Spelling and case must match.
-- Keep the opening visit unconditional. After a reaction the game scans forward to the next eligible unsettled visit. Use complementary conditions for mutually exclusive visits. If several visits qualify, the player sees each in order. Skipped visits do not count on the ledger.
+- Keep the Day 1 Elf first for the tutorial. On opening and after each reaction the game scans forward to the next eligible unsettled visit. If several visits qualify, the player sees each in order. Skipped visits do not count on the ledger. With no eligible visitors the day goes straight to its summary.
 - The paper selects the first matching article. Keep an unconditional article last. The original empty flowerpot story is the fallback for Day 1.
+
+### Schedule a returning lore character
+
+Copy the original visit, assign a fresh visit ID and keep the same `characterId`. The new visit can use a different pose set, request or price. The character must still be eligible when the slot is reached. A character who received Poor service or a refusal never returns in that journey. Their final reaction still plays. A scheduled regular may reappear regardless of past service.
+
+Use the CSV for prerequisites common to **every** appearance. For example, the last column on Dorothy’s row contains `lion|tin-man|scarecrow|wizard-of-oz`. Each must have received Good or Incredible service and remain in good standing. Thumbelina requires `lady`. Registering a character alone never schedules them.
+
+Use `when` on an individual visit or newspaper article for a particular scene. Every supplied condition must pass, including each ID within a list.
+
+| Condition | Example | When it passes |
+|---|---|---|
+| Satisfied | `"satisfied": ["lady"]` | At least one success and no Poor or Refused result |
+| Loyal | `"loyal": ["toad"]` | A loyalty threshold has been reached and the relationship is still open |
+| Lost | `"lost": ["huntsman"]` | The Huntsman received Poor service or a refusal. Give this scene to another visitor. |
+| Reputation | `"reputation": "dark"` | At least five distinct villains are currently loyal. Use `"normal"` for fewer. |
+
+The campaign manifest’s `loyalty` object sets the counts. Four Good visits or two Incredible visits qualify. Three Good and one Incredible fall short. The CSV’s `villain` column marks which loyal people count toward dark reputation. Conditions use the current history each time a slot is checked. To keep a branch fixed after a specific decision, record a story flag in that decision's consequences.
+
+The **People met** page uses the latest visit's profile for each lore identity. Version 5 saves already store the full history. Changing thresholds or villain classifications also affects existing journeys on load. Keep the CSV as shared authoring data. Player progress belongs in the local save.
 
 ## Code boundaries
 
@@ -72,6 +91,7 @@ The elderly woman’s successful order records a fact. The paper uses the same f
 | Route player commands and checkpoint changes | `CaravanSession` |
 | Validate definitions and create fresh state | `CaravanCampaign` |
 | Resolve character identities and visual profiles | `CaravanRegistry` |
+| Derive lore history, return eligibility, loyalty and story conditions | `CaravanRelationships` |
 | Draw guests and merge them into scheduled visits | `CaravanRegularPool`, `CaravanCampaign.Schedule` |
 | Dialogue, eligible visits, timer and first brewery lesson | `CaravanVisitFlow`, `CaravanLesson` |
 | Workbook lookup, portions, stock and discoveries | `CaravanRecipes`, `CaravanWorkbench`, `CaravanInventory` |
@@ -88,4 +108,4 @@ If a checkpoint cannot be written, the active game keeps the newest complete sna
 
 Optional `perfectRows` on a visit lists valid workbook rows with an Element that satisfy this specific order exceptionally well. Each must still satisfy any temporary requirement. The other path to Incredible service is brewing a correct potion before the speed cutoff, inclusive. The receipt keeps its original outcome for story flags and a separate grade for future relationships. Version 4 saves also retain the brew’s speed credit and the infinite stock toggle.
 
-The campaign lists day resources in order. Only the opening day is playable. Advancing across days, relationship scores and endings remain future work.
+The campaign lists day resources in order. Only the opening day is playable. Day transitions and endings remain future work.

@@ -102,3 +102,13 @@ Unity CLI 1.4.0 drove the connected Unity 6000.4.4f1 Editor using isolated saves
 To repeat, start a fresh Play Mode session for each route and run the corresponding static method in `development/VerifyDayOneUI.cs` via Pipeline. The five-visitor fixture uses a temporary file and leaves the production random source untouched.
 
 Windows x64 build `build_bd60e99233ad` succeeded with zero errors and zero warnings. Checked the packaged resources for the registry, visual profiles, traveller pose IDs, order templates and day configuration. Playtesting took place in the Editor. The Editor was returned to Edit Mode, with no new errors since the baseline console cursor.
+
+## Milestone 4 · Relationships
+
+Unity 6000.4.4f1 compiled the changes. Campaign validation resolved 98 art bindings, 24 characters, five profiles, four regular orders and three scheduled visits. Run **The Caravan → Verify Day 1 model** for the regression checks and additional schedules built in memory.
+
+- Repeated visits across two profiles counted once per receipt. Three Good plus one Incredible fell short of loyalty. Four Good or two Incredible qualified. Five distinct loyal villains enabled the dark visit. Refusing a loyal villain and reloading during the reaction reduced the count to four, skipped the return and selected the alternate headline.
+- Simulated visits checked Thumbelina’s prerequisite, all four Oz contacts before Dorothy, a wrong delivery, timeout, an ineligible opening visit and reloading an empty later day. The shipped story still ends at the morning paper.
+- In fresh Play Mode sessions with disposable saves, **RegularRoute** and **PeopleRoute** restored two extra orders, served all five visitors and finished with 170 gold. Only the elderly woman appeared in the ledger. Continue restored the portrait and Incredible grade. [Game view at 1280 × 720](evidence/people-met.png)
+- **ServiceRoute** passed drag and drop, workspace restore, 65 dialogue and reaction strings, the shop, both newspapers and both return states. A purchase left 113 gold, four refusals left 35 gold and four successes left 145 gold. **TutorialRoute** passed all 21 lines, paused clock, discovery reuse, later timers and Skip.
+- Windows x64 build `build_e62edd856fc7` succeeded with zero errors and zero warnings. The packaged resources contain the CSV prerequisites, Dorothy’s four IDs, loyalty configuration and birth flag. Gameplay was exercised in the Editor. The standalone build was inspected without launching it.

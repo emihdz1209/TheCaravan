@@ -12,6 +12,7 @@ The playable entry point is `Assets/_TheCaravan/Scenes/DayOne.unity`. The origin
 | Architecture | The [authoring guide](ARCHITECTURE.md) covers the engine-independent rules, campaign definitions, save adapter and Unity presentation. |
 | Milestone 2 | Four service grades, customer-specific Element alternatives and saved infinite stock mode, enabled by default. |
 | Milestone 3 | CSV registry, five portrait profiles, four regular order templates, configurable traffic and persistent schedules. |
+| Milestone 4 | People met, persistent lore relationships, return rules, loyalty, villain reputation and conditional visits and headlines. The elderly woman is the first playable lore contact. Automated scenarios exercise later visits. |
 | Verification | See TESTS.md and the captured Game views under evidence. |
 
 The slice ends at the Day 2 newspaper. The opening uses the supplied Donkey illustration. The game includes music, ambient sound and interaction cues. The newspaper uses a supplied customer pose. Later days, campaign progression and endings remain future work.

@@ -12,6 +12,8 @@ New journeys have the three scripted visitors plus zero to two random passersby 
 
 On the first visit to the brewing room, the talking Book walks through the ingredient shelves, oven, mortar, extractor, and journal. Use **Next** and **Back** to read at your own pace. **Back to the table** finishes the lesson and **Skip tutorial** dismisses it early. An accepted order's clock pauses while the Book speaks and resumes when you regain control. Continue restores the line you were reading.
 
+Open **People met** on the evening ledger or the next morning’s paper to see the lore characters you’ve served or turned away. Each page shows their latest reaction, service grade, visit counts and whether they may return. Day 1 introduces the elderly woman. Regulars stay out of this record.
+
 ## Content and verification
 
 - [Architecture and authoring guide](development/ARCHITECTURE.md) covers character art, regular traffic, returning visitors, story conditions and save compatibility. Use **The Caravan → Validate campaign** with DayOne open to check references.
