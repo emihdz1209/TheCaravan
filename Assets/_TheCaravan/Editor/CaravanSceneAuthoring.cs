@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -9,6 +10,27 @@ using UnityEngine.SceneManagement;
 public static class CaravanSceneAuthoring
 {
     public const string ScenePath = "Assets/_TheCaravan/Scenes/DayOne.unity";
+
+    [MenuItem("The Caravan/Validate campaign")]
+    public static void ValidateMenu() => Debug.Log(ValidateCampaign());
+
+    public static string ValidateCampaign()
+    {
+        var scene = SceneManager.GetSceneByPath(ScenePath);
+        if (!scene.isLoaded) throw new InvalidOperationException("Open the DayOne scene before checking its artwork.");
+        var game = scene.GetRootGameObjects().Select(x => x.GetComponent<CaravanGame>()).FirstOrDefault(x => x);
+        if (!game) throw new InvalidOperationException("DayOne is missing its CaravanGame component.");
+        var items = new SerializedObject(game).FindProperty("artwork");
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        for (int i = 0; i < items.arraySize; i++)
+        {
+            var texture = items.GetArrayElementAtIndex(i).FindPropertyRelative("texture").objectReferenceValue;
+            if (!texture) throw new InvalidDataException("Missing artwork at scene slot " + i);
+            if (!names.Add(texture.name)) throw new InvalidDataException("Duplicate artwork key " + texture.name);
+        }
+        var campaign = CaravanContent.Load(names.Contains);
+        return $"Campaign valid. {names.Count} art bindings, {campaign.FirstDay.customers.Length} opening day visits.";
+    }
 
     [MenuItem("The Caravan/Create or refresh Day One scene")]
     public static void BuildScene()

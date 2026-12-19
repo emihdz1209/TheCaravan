@@ -137,7 +137,10 @@ public static class CaravanModelChecks
             Check(!game.State.flags.Contains("thumbelina.born") && game.State.lastOutcome == "failed" &&
                 game.State.gold == openingGold, "old lady failure without prepayment");
             CheckTutorial(path);
-            return "Passed Day 1 model checks: 288 formulas, preparation and discovery, all customer outcomes, both newspapers, and the first brewery lesson with timer, repeat visits, skip, and save migration.";
+            CheckRecipeMatrix();
+            CheckLegacyAndRecovery(path);
+            CheckCampaignExtension(path);
+            return "Passed Day 1, 576 brews, all order outcomes, tutorial, both papers, v1/v2 migration, backup recovery, extra and returning visitors, branch conditions and stable IDs.";
         }
         finally
         {
@@ -146,7 +149,122 @@ public static class CaravanModelChecks
         }
     }
 
-    private static void AcceptNext(CaravanModel game, bool guided = false)
+    static void CheckRecipeMatrix()
+    {
+        var campaign = CaravanContent.Load();
+        var rows = Enumerable.Range(2, 288).Select(campaign.Recipes.Row);
+        foreach (var recipe in rows)
+        foreach (bool extract in new[] { false, true })
+        {
+            var game = new CaravanSession(campaign, campaign.Begin(), 1);
+            game.Advance();
+            game.Advance();
+            Make(game, recipe.row, extract);
+            Check(game.State.bottledTemporary == (extract && !recipe.failed) &&
+                game.State.discoveries.Contains(recipe.row) == !recipe.failed &&
+                game.Stock(recipe.effect) == campaign.FirstDay.startingStock - 1,
+                $"duration, discovery and consumption at row {recipe.row}, extraction {extract}");
+        }
+    }
+
+    static void CheckLegacyAndRecovery(string path)
+    {
+        // Actual v2 field names, with no day, visit, character, reward or story fields.
+        string stock = string.Join(",", CaravanContent.Load().Begin().inventory.Select(item => JsonUtility.ToJson(item)));
+        string json = @"{""version"":2,""index"":2,""phase"":""news"",""view"":""counter"",
+            ""gold"":120,""thumbelina"":true,""unicornHair"":true,""tutorial"":6,
+            ""settlements"":[{""encounterId"":""elf"",""outcome"":""correct""},
+                {""encounterId"":""satyr"",""outcome"":""correct""},
+                {""encounterId"":""lady"",""outcome"":""correct""}],
+            ""portions"":[],""discoveries"":[134,158],""inventory"":[" + stock + "]}";
+        File.WriteAllText(path, json);
+        var game = CaravanModel.Load(path);
+        Check(game.State.version == CaravanSave.CurrentVersion && game.Customer.id == "lady" &&
+            game.State.settlements[1].reward == "Baby unicorn hair" && game.State.flags.Contains("unicorn-hair.received") &&
+            game.Newspaper.headline == "A daughter as small as a thumb" && game.State.gold == 120 &&
+            File.ReadAllText(path) == json, "legacy flags, receipt, paper and non-destructive read");
+        game.Save();
+        File.WriteAllText(path, "{}");
+        var restored = CaravanModel.Load(path);
+        Check(restored.State.phase == "news" && restored.State.gold == 120, "use backup after invalid primary");
+        restored.Save();
+        Check(File.ReadAllText(path + ".bak") == json && CaravanModel.Load(path).State.discoveries.Count == 2,
+            "recovery retains good backup and current journal");
+    }
+
+    static void CheckCampaignExtension(string path)
+    {
+        // Use private copies. These extra visits and flags never enter the shipped campaign.
+        var original = CaravanContent.Load();
+        var day = original.FirstDay;
+        var catalog = JsonUtility.FromJson<CaravanCatalog>(Resources.Load<TextAsset>("CaravanRecipes").text);
+        Array.Reverse(catalog.recipes);
+        var cast = day.customers.Select(c => original.Character(c.characterId)).ToList();
+        cast.Add(new CaravanCharacter { id = "test-visitor", name = "Test visitor" });
+        CaravanEncounter Copy(string id, string person)
+        {
+            var visit = JsonUtility.FromJson<CaravanEncounter>(JsonUtility.ToJson(day.customers[0]));
+            visit.id = id;
+            visit.characterId = person;
+            return visit;
+        }
+
+        var extra = Copy("guest", "test-visitor");
+        extra.when = new CaravanCondition { none = new[] { "test.closed" } };
+        extra.consequences = new[] { new CaravanConsequence { outcome = "refused", flags = new[] { "test.return" } } };
+        var repeat = Copy("return", "elf");
+        repeat.when = new CaravanCondition { all = new[] { "test.return" }, none = new[] { "test.closed" } };
+        day.customers = day.customers.Concat(new[] { extra, repeat }).ToArray();
+        day.news = new[] { new CaravanArticle { when = repeat.when, headline = "Test branch", body = "Test" } }
+            .Concat(day.news).ToArray();
+        var campaign = new CaravanCampaign(catalog, cast.ToArray(), new[] { day });
+        var game = new CaravanSession(campaign, campaign.Begin(), 1);
+        game.Advance();
+        game.Advance();
+        for (int i = 0; i < 4; i++)
+        {
+            if (i == 3) Check(game.Character.id == "test-visitor", "extra character definition");
+            AcceptNext(game);
+            game.Refuse();
+            game.Advance();
+        }
+        Check(game.Customer.id == "return" && game.Character.id == "elf", "refusal opened a returning visit");
+        var store = new CaravanSaveStore(path);
+        store.Write(game.State);
+        Array.Reverse(day.customers, 1, 4);
+        campaign = new CaravanCampaign(catalog, cast.ToArray(), new[] { day });
+        var resumed = new CaravanSession(campaign, store.Read(campaign), 1);
+        Check(resumed.VisitIndex == 1 && resumed.Customer.id == "return", "resume by visit ID after reordering");
+        AcceptNext(resumed);
+        Make(resumed, 134);
+        resumed.Serve();
+        resumed.Serve();
+        resumed.Advance();
+        Check(resumed.State.phase == "summary" && resumed.VisitsCompleted == 5 &&
+            resumed.State.settlements.Count(s => s.characterId == "elf") == 2 &&
+            resumed.State.income == 30 && resumed.Newspaper.headline == "Test branch",
+            "repeat visit pays once, rows survive reordering, prior visits stay closed");
+        var blocked = campaign.Begin();
+        blocked.flags.Add("test.closed");
+        var alternate = new CaravanSession(campaign, blocked, 1);
+        alternate.Advance();
+        alternate.Advance();
+        for (int i = 0; i < 3; i++)
+        {
+            AcceptNext(alternate);
+            alternate.Refuse();
+            alternate.Advance();
+        }
+        Check(alternate.State.phase == "summary" && alternate.VisitsCompleted == 3 &&
+            alternate.Newspaper.headline == "An empty flowerpot", "gated visits skipped and fallback article chosen");
+        repeat.id = extra.id;
+        bool rejected = false;
+        try { new CaravanCampaign(catalog, cast.ToArray(), new[] { day }); }
+        catch (ArgumentException e) { rejected = e.Message.Contains("duplicate visit"); }
+        Check(rejected, "duplicate visit rejected before launching a journey");
+    }
+
+    private static void AcceptNext(CaravanSession game, bool guided = false)
     {
         Check(game.State.phase == "waiting", "next arrival");
         game.Advance();
@@ -218,7 +336,7 @@ public static class CaravanModelChecks
         Check(!game.TutorialActive && game.State.tutorial == CaravanTutorial.Skipped, "skip persists");
     }
 
-    private static void Make(CaravanModel game, int row, bool extract = false)
+    private static void Make(CaravanSession game, int row, bool extract = false)
     {
         var recipe = game.Recipe(row);
         Check(!game.Brew(), "missing required materials");
@@ -239,7 +357,7 @@ public static class CaravanModelChecks
         Check(game.Brew() && game.State.brewedRow == row && game.Bottle(), "brew and bottle row " + row);
     }
 
-    private static void Move(CaravanModel game, string material, string from, string to)
+    private static void Move(CaravanSession game, string material, string from, string to)
     {
         string reason = game.MoveIngredient(material, from, to);
         Check(string.IsNullOrEmpty(reason), $"moving {material} from {from} to {to}: {reason}");

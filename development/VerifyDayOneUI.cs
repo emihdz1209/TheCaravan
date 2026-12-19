@@ -132,7 +132,9 @@ public static class VerifyDayOneUI
     public static async Task<string> Counter()
     {
         if (CaravanModel.Load().State.phase == "notice") await Click("Open the caravan");
-        await ClickAll("Brewing room","Skip tutorial","Select Caterpillar","Add to cauldron","Target","Select Bone","Add to cauldron","Brew potion","Recipe book","Close book","Discard","To counter");
+        await Click("Brewing room");
+        if (LiveModel().TutorialActive) await Click("Skip tutorial");
+        await ClickAll("Effect","Select Caterpillar","Add to cauldron","Target","Select Bone","Add to cauldron","Brew potion","Recipe book","Close book","Discard","To counter");
         await Click("Welcome visitor");
         var game = CaravanModel.Load();
         while (game.State.dialogueIndex < game.Customer.dialogue.Length - 1)
@@ -333,7 +335,7 @@ public static class VerifyDayOneUI
         await ClickAll("Take order","Effect","Select Dragon Tooth","Add to cauldron","Target","Select Moss","Add to cauldron","Brew potion","Bottle potion",
             "Take to counter","Give potion","Continue","Buy ingredients","Buy 1","Return to ledger","Read tomorrow’s paper","Return to title","Continue");
         var save = CaravanModel.Load().State;
-        if (save.phase != "news" || !save.flags.Contains("thumbelina.born") || save.satisfied != 2 || !save.discoveries.Contains(2)
+        if (!HasText("A daughter as small as a thumb") || save.phase != "news" || !save.flags.Contains("thumbelina.born") || save.satisfied != 2 || !save.discoveries.Contains(2)
               || !save.discoveries.Contains(134) || save.spent != 2) throw new Exception("Unexpected restored state");
         return "Positive newspaper, restored from Continue. Gold=" + save.gold;
     }
@@ -348,8 +350,40 @@ public static class VerifyDayOneUI
         }
         await Click("Read tomorrow’s paper");
         var state = CaravanModel.Load().State;
-        if (state.phase != "news" || state.flags.Contains("thumbelina.born") || state.settlements.Count != 3 || state.satisfied != 0)
+        if (!HasText("An empty flowerpot") || state.phase != "news" || state.flags.Contains("thumbelina.born") || state.settlements.Count != 3 || state.satisfied != 0)
             throw new Exception("Unexpected refusal branch");
         return "Three refusals, empty flowerpot newspaper, balance " + state.gold;
+    }
+
+    public static async Task<string> AllServed()
+    {
+        await ClickAll("Return to title","New Game","New Game","Read the scroll","Open the caravan");
+        foreach (int row in new[] { 134, 158, 134 })
+        {
+            await Welcome();
+            var game = LiveModel();
+            var images = UnityEngine.Object.FindObjectsByType<Image>();
+            int Layer(string key) => images.Single(i => i.name == key).transform.GetSiblingIndex();
+            string pose = game.Character.portrait.request;
+            var customer = images.Single(i => i.name == pose);
+            if (Layer(game.Customer.background) >= Layer("curtain") || Layer("curtain") >= Layer(pose) ||
+                Layer(pose) >= Layer("counter") || !customer.GetComponent<Shadow>() || !customer.GetComponent<CaravanSway>())
+                throw new Exception("Counter layering, shadow or sway failed for " + pose);
+            await Click("Take order");
+            if (game.TutorialActive) await Click("Skip tutorial");
+            await BrewRow(row);
+            await ClickAll("Bottle potion","Take to counter","Give potion");
+            if (game.State.lastOutcome != "correct" ||
+                !UnityEngine.Object.FindObjectsByType<Image>().Any(i => i.name == game.Character.portrait.correct) ||
+                (row == 158 && !HasText("Baby unicorn hair")))
+                throw new Exception("Wrong reaction or missing reward for " + game.Character.name);
+            await Click("Continue");
+        }
+        if (!HasText("3 / 3")) throw new Exception("Ledger did not count all three orders");
+        await Click("Read tomorrow’s paper");
+        var save = CaravanModel.Load().State;
+        if (save.satisfied != 3 || save.gold != 120 || !HasText("A daughter as small as a thumb") ||
+            !save.flags.Contains("unicorn-hair.received")) throw new Exception("Unexpected perfect day");
+        return "All three deliveries, character layers and poses, Satyr reward and positive paper, balance " + save.gold;
     }
 }
