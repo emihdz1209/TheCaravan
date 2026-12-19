@@ -61,3 +61,26 @@ Role, journal and delivery screenshots are under `development/evidence/tutorial-
 - The player brewed, bottled and delivered to the Elf using the regular controls, served later customers, and reached the newspaper. A second first visit from the empty counter exercised Skip and then dragged ingredients through all three processors.
 - Play Mode entry points in VerifyDayOneUI.cs are Start, TutorialBegin, TutorialOven, TutorialJournal, TutorialServe, TutorialContinueDay and TutorialSkip. The separate free-experiment path uses Start and Processors. Screenshots are in development/evidence/brewery-lesson-*.png.
 - Windows build build_26f2372accd6 succeeded with zero errors and zero warnings. The final Editor console showed zero current errors and warnings. Pipeline history retained an earlier CaravanAudio.Update exception from before this change; it did not recur during either playthrough.
+
+## Architecture milestone 1 · 20 December 2026
+
+Verified in Unity 6000.4.4f1 using Unity CLI 1.4.0 and the connected Pipeline 1.0.1 Editor. All journeys used disposable save paths. The baseline at `d761662` passed the original model suite and brewery lesson through the newspaper. A real version 2 rehearsal save loaded after the refactor at the active Elf order with the brewery view, skipped tutorial, 35 gold and 13 stock entries.
+
+| Check | Result |
+|---|---|
+| Compilation and dependencies | Recompile completed. The loaded `Caravan.Domain` assembly referenced only `netstandard`. |
+| **The Caravan → Validate campaign** | Checked 98 scene texture bindings and the three authored visits. |
+| **The Caravan → Verify Day 1 model** | Passed all 288 rows with and without extraction, 576 brews in total. The catalog retains 145 named and 143 failed rows. Also covered tool reservations, mutually exclusive preparation, wrong-potion discoveries, refunds, timeout, restocking, one-time payments, and both newspapers. |
+| Save compatibility | Passed the old unbrewed mixture, legacy version 2 flags and receipts, active order, mid-lesson restore, corrupted primary with a usable backup, and locked staging file tests. The recovery test checked that the next write preserved the usable backup. |
+| Content extension | A private fixture inserted a new guest and a conditional return visit, reversed recipe order, changed the visit order, and resumed the correct encounter by ID. Five visits produced two distinct Elf receipts. The blocked route produced three visits and the fallback story. Duplicate visit IDs were rejected. |
+| `TutorialRoute` | The 1280 × 720 Game view displayed all 20 scroll lines plus the farewell. Controls and the order timer paused during reading. Back, journal preview, handoff, timed delivery, later orders, reuse of the discovery, newspaper and Skip passed. |
+| `ServiceRoute` | Hover and real Input System drag checks passed for all processors. Three prepared outputs survived reload. All 33 dialogue and reaction strings fit, with 15 px the smallest rendered font. The mixed day with a purchase restored the positive story and 113 gold. Refusing every order produced the empty flowerpot story and 35 gold. Serving all three quickly gave 120 gold, the hair reward and the positive story. All three visitor layers, shadows, sway components and reaction poses were checked. |
+| `Start` then `LockedSave` on Windows | Held the primary save open, advanced three times, observed the retry notice and released the file. The notice cleared and Continue data matched the latest dialogue position. |
+
+During development an intermittent Windows sharing violation paused the Editor on `File.Replace`. After the retry fix, the deliberate lock test and both entire routes passed. Pipeline retained the original exception at cursor 1. The subsequent console query returned no new errors or warnings.
+
+The Windows x64 build `build_f5f3a681fcbf` succeeded with zero errors and zero warnings. The packaged data contains `Caravan.Domain.dll`, the cast manifest, the Day 1 schedule, both story flags and the recipe catalog. Gameplay was exercised in Unity Play Mode. The packaged player was checked for these files and data. The final live Editor console reported zero errors and warnings.
+
+Unity CLI workflow references used for these checks include `playmode-verification-loop.md` and `build-run-test.md`.
+
+For repeatable UI checks, open DayOne in a fresh Play Mode session per route. Use the connected Editor’s `script run` command with `development/VerifyDayOneUI.cs` and entry point `VerifyDayOneUI.TutorialRoute` or `VerifyDayOneUI.ServiceRoute`. For the Windows lock test, invoke `VerifyDayOneUI.Start` followed by `VerifyDayOneUI.LockedSave` in one additional session. Exit Play Mode after each run.

@@ -12,6 +12,8 @@ On the first visit to the brewing room, the talking Book walks through the ingre
 
 ## Content and verification
 
+- [Milestone 1 architecture and authoring guide](development/ARCHITECTURE.md) covers character art, returning visitors, story conditions and save compatibility. Use **The Caravan → Validate campaign** with DayOne open to check references.
+- `Assets/_TheCaravan/Data/Resources/CaravanCampaign.json` lists day resources and holds character IDs, portrait placement, poses and voice sets.
 - `Assets/_TheCaravan/Data/Resources/CaravanDayOne.json` holds dialogue, requests, timing, prices, rewards and stock settings.
 - `Tools/import_recipes.py` converts the December workbook into the runtime recipe catalog. Run `python Tools/import_recipes.py` from the repository root. The optional `--overrides` accepts separately approved result-name changes by workbook row.
 - `Assets/_TheCaravan/Scenes/DayOne.unity` references the original textures. The Editor menu **The Caravan → Create or refresh Day One scene** refreshes those bindings.
