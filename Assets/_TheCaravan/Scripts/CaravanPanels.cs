@@ -148,7 +148,8 @@ public partial class CaravanGame
         Panel(220, 243, 586, 3, PageAccent);
         Cut(item, 355, 278, 310, 264);
         Heading(item, 160, 545, 700, 72, 49);
-        Label(model.Role(item) + "     •     In stock  " + model.Stock(item), 160, 619, 700, 53, 30, PageAccent, Centered);
+        string stock = model.State.infiniteIngredients ? "Infinite stock" : "In stock  " + model.Stock(item);
+        Label(model.Role(item) + "     •     " + stock, 160, 619, 700, 53, 30, PageAccent, Centered);
         bool used = false;
         foreach (var row in model.State.discoveries)
         {
@@ -248,7 +249,10 @@ public partial class CaravanGame
         LedgerLine("Day’s earnings", model.State.income + " gold", 548);
         LedgerLine("Ingredient purchases", model.State.spent + " gold", 626);
         LedgerLine("Gold on hand", model.State.gold + " gold", 704);
-        Button("Buy ingredients", 474, 854, 445, 81, () => { restocking = true; shopReceipt = ""; Show("summary"); });
+        if (model.State.infiniteIngredients)
+            Label("Infinite stock", 474, 854, 445, 81, 32, PageAccent, Centered);
+        else
+            Button("Buy ingredients", 474, 854, 445, 81, () => { restocking = true; shopReceipt = ""; Show("summary"); });
         Button("Read tomorrow’s paper", 975, 854, 475, 81, CloseDay, cue: CaravanCue.Newspaper);
     }
 

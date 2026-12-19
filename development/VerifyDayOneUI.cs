@@ -112,7 +112,7 @@ public static class VerifyDayOneUI
             await Drag(mouse,"Collect Dry output","Add to cauldron");
             await Click("Brew potion");
             var game = CaravanModel.Load();
-            if (game.State.brewedRow != 6 || !game.State.brewedTemporary || game.Stock("Feather") != 3)
+            if (game.State.brewedRow != 6 || !game.State.brewedTemporary || !game.State.infiniteIngredients || game.Stock("Feather") != 4)
                 throw new Exception("Dried Wings and independent extraction failed");
             await ClickAll("Discard","Effect");
             await Drag(mouse,"Select Caterpillar","Crush");
@@ -196,7 +196,7 @@ public static class VerifyDayOneUI
     }
     public static async Task<string> Brew()
     {
-        await ClickAll("Take order","Effect","Select Dragon Tooth","Add to cauldron","Target","Select Moss","Extract","Collect Extract output","Add to cauldron","Brew potion");
+        await ClickAll("Take order","Infinite stock · On","Effect","Select Dragon Tooth","Add to cauldron","Target","Select Moss","Extract","Collect Extract output","Add to cauldron","Brew potion");
         return "Temporary Growth in crucible";
     }
 

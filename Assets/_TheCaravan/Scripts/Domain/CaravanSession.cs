@@ -104,12 +104,19 @@ public class CaravanSession
         Save();
     }
 
-    public bool Brew() => Commit(CanSelect && bench.Brew());
+    public bool Brew()
+    {
+        if (!CanSelect || !bench.Brew()) return false;
+        State.fastBrew = State.phase == "accepted" && State.remaining >= day.tipThreshold;
+        Save();
+        return true;
+    }
     public bool Bottle() => Commit(CanBrew && bench.Bottle());
 
     public void Discard()
     {
         if (!CanBrew) return;
+        State.fastBrew = false;
         bench.Discard();
         Save();
     }
@@ -117,8 +124,7 @@ public class CaravanSession
     public void Serve()
     {
         if (!CanServe) return;
-        string outcome = CaravanOrders.Evaluate(Customer, Recipe(State.bottledRow), State.bottledTemporary);
-        if (!CaravanOrders.Resolve(State, day, Customer, outcome)) return;
+        if (!CaravanOrders.Deliver(State, day, Customer, Recipe(State.bottledRow))) return;
         bench.Discard();
         Save();
     }
@@ -129,7 +135,9 @@ public class CaravanSession
             Commit(CaravanOrders.Resolve(State, day, Customer, "refused"));
     }
 
-    public bool CanRestockForTutorial(string material) => day == campaign.FirstDay && VisitIndex == 0 &&
+    public bool SetInfiniteIngredients(bool enabled) => Commit(inventory.SetInfinite(enabled));
+
+    public bool CanRestockForTutorial(string material) => !State.infiniteIngredients && day == campaign.FirstDay && VisitIndex == 0 &&
         State.tutorial == CaravanTutorial.Completed && State.phase == "accepted" &&
         State.view == "brewing" && Stock(material) == 0;
 

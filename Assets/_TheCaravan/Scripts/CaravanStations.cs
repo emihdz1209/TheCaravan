@@ -85,15 +85,19 @@ public partial class CaravanGame
         if (settled)
         {
             var receipt = state.settlements[state.settlements.Count - 1];
-            Label(model.Character.name, 1532, 345, 286, 49, 28, StationInk, TextAnchor.MiddleCenter);
+            string grade = receipt.grade == CaravanServiceGrade.Refused ? "Service refused" : receipt.grade + " service";
+            Label(grade, 1532, 339, 286, 46, 30, StationTeal, TextAnchor.MiddleCenter).font = displayFont;
+            Label(model.Character.name, 1532, 385, 286, 36, 25, StationInk, TextAnchor.MiddleCenter);
             var entries = new List<string>();
+            if (receipt.perfectElement) entries.Add("Perfect Element");
+            else if (receipt.fastBrew) entries.Add("Fast brew");
             if (receipt.payment > 0) entries.Add($"Payment   +{receipt.payment}");
             if (receipt.refund > 0) entries.Add($"Refund   −{receipt.refund}");
             if (receipt.fine > 0) entries.Add($"Fine   −{receipt.fine}");
             if (receipt.tip > 0) entries.Add($"Tip   +{receipt.tip}");
             if (!string.IsNullOrEmpty(receipt.reward)) entries.Add(receipt.reward);
             if (entries.Count == 0) entries.Add("No charge");
-            Label(string.Join("\n", entries), 1534, 412, 281, 200, 28, StationInk, TextAnchor.UpperCenter);
+            Label(string.Join("\n", entries), 1534, 426, 281, 192, 27, StationInk, TextAnchor.UpperCenter);
             return;
         }
         bool hasOrder = state.phase == "accepted" || state.phase == "requested";
@@ -265,7 +269,15 @@ public partial class CaravanGame
 
         // The ingredient cupboard stays clear of the order ticket at all three shelf sizes.
         Panel(718, 134, 714, 584, StationPlum);
-        Label("Ingredient cupboard", 749, 147, 646, 56, 42, StationPaper).font = displayFont;
+        Label("Ingredient cupboard", 749, 147, 379, 56, 40, StationPaper).font = displayFont;
+        if (!model.TutorialActive)
+            Button(state.infiniteIngredients ? "Infinite stock · On" : "Infinite stock · Off", 1137, 148, 264, 54, () =>
+            {
+                heldMaterial = heldSource = null;
+                stationMessage = model.SetInfiniteIngredients(!state.infiniteIngredients)
+                    ? null : "Clear the workbench before switching to limited stock.";
+                Show("brew");
+            }, 26);
         string visibleShelf = model.TutorialActive ? CurrentLessonFocus switch
         {
             LessonFocus.Target => "Target",
@@ -384,7 +396,7 @@ public partial class CaravanGame
         bool needsRestock = !locked && model.CanRestockForTutorial(material);
         Panel(x, y, 205, 187, held ? StationGold : StationPaper);
         var icon = Cut(material, x + 38, y + 10, 126, needsRestock ? 74 : 92);
-        Label(stock.ToString(), x + 160, y + 4, 34, 36, 23, StationInk, TextAnchor.MiddleRight);
+        Label(model.State.infiniteIngredients ? "∞" : stock.ToString(), x + 160, y + 4, 34, 36, 23, StationInk, TextAnchor.MiddleRight);
         Label(material, x + 6, y + (needsRestock ? 80 : 102), 193, 40, 26, StationInk, TextAnchor.MiddleCenter);
         if (visibleShelf != "Element")
             Label(model.Role(material), x + 6, y + (needsRestock ? 112 : 144), 193, 32, 21, StationTeal, TextAnchor.MiddleCenter);

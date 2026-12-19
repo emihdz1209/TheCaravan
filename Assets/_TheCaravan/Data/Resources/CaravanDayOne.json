@@ -13,6 +13,7 @@
       "background": "forest_morning",
       "request": "Make my flower bloom",
       "acceptedEffect": "Fertility/Growth",
+      "perfectRows": [209],
       "price": 25,
       "payBeforeTest": true,
       "tip": 5,

@@ -6,7 +6,9 @@ Choose **New Game** to meet the talking book and read Papa Bear's notice. At the
 
 Drag a raw ingredient straight into the cauldron, or drop it on the dryer, mortar, or extractor first. Pick up the dried ingredient, powder, or extract from the tool and drop it into the cauldron. You can also click an ingredient and then its destination. Brew, bottle, return to the counter, and decide whether to give the potion. The book records named formulas as soon as you make them. Between customers, experiments use stock and take as long as you like.
 
-Complete or refuse all three encounters to reach the ledger. You can buy ingredients before reading the Day 2 newspaper. **Continue** resumes the latest checkpoint. The game saves under Unity's local persistent data directory. For QA, setting `THE_CARAVAN_SAVE_DIRECTORY` on the player process redirects saves to a separate folder.
+**Infinite stock** starts on. Switch it off in the brewery cupboard to use finite quantities and unlock the evening market. The game remembers your choice. Receipts show Poor, Refused, Good or Incredible service. A correct potion brewed in the first 30 seconds or a perfect Element match earns Incredible service.
+
+Complete or refuse all three encounters to reach the ledger. **Continue** resumes the latest checkpoint. The game saves under Unity's local persistent data directory. For QA, setting `THE_CARAVAN_SAVE_DIRECTORY` on the player process redirects saves to a separate folder.
 
 On the first visit to the brewing room, the talking Book walks through the ingredient shelves, oven, mortar, extractor, and journal. Use **Next** and **Back** to read at your own pace. **Back to the table** finishes the lesson and **Skip tutorial** dismisses it early. An accepted order's clock pauses while the Book speaks and resumes when you regain control. Continue restores the line you were reading.
 

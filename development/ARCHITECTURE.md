@@ -60,4 +60,8 @@ The save file retains the existing `caravan-day1-v1.json` filename. Version 3 id
 
 If a checkpoint cannot be written, the active game keeps the newest complete snapshot in memory and retries every half second. A delay longer than one second displays a notice. Keep the player open until the notice disappears. Closing during an unresolved write can lose progress since the last successful checkpoint.
 
-The campaign lists day resources in order. Only the opening day is playable in this milestone. Advancing across days, relationship scores, generated customers, new service grades, unlimited stock and endings remain future work.
+## Milestone 2
+
+Optional `perfectRows` on a visit lists valid workbook rows with an Element that satisfy this specific order exceptionally well. Each must still satisfy any temporary requirement. The other path to Incredible service is brewing a correct potion before the speed cutoff, inclusive. The receipt keeps its original outcome for story flags and a separate grade for future relationships. Version 4 saves also retain the brew’s speed credit and the infinite stock toggle.
+
+The campaign lists day resources in order. Only the opening day is playable. Advancing across days, relationship scores, generated customers and endings remain future work.

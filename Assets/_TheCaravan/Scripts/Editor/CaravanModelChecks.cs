@@ -25,6 +25,7 @@ public static class CaravanModelChecks
             Check(catalog.Select(r => (r.effect, r.target, r.element, r.prep)).Distinct().Count() == 288, "unique keys");
 
             // A prepared item stays in the tool until collected, including across reload.
+            game.SetInfiniteIngredients(false);
             Move(game, "Caterpillar", CaravanModel.Cupboard, "Dry");
             Check(game.Available("Caterpillar") == 3 && game.Stock("Caterpillar") == 4 &&
                 game.State.effect == "", "drying reserves one material without adding it to the crucible");
@@ -97,6 +98,8 @@ public static class CaravanModelChecks
             game.Advance();
             int stock = game.Stock("Moss");
             int balance = game.State.gold;
+            Check(!game.Restock("Moss") && game.State.gold == balance, "no purchases with infinite stock");
+            game.SetInfiniteIngredients(false);
             Check(game.Restock("Moss") && game.Stock("Moss") == stock + 1 && game.State.gold == balance - game.RestockPrice,
                 "restock ledger");
             game.FinishDay();
@@ -137,17 +140,66 @@ public static class CaravanModelChecks
             Check(!game.State.flags.Contains("thumbelina.born") && game.State.lastOutcome == "failed" &&
                 game.State.gold == openingGold, "old lady failure without prepayment");
             CheckTutorial(path);
+            CheckServiceAndInventory(path);
             CheckRecipeMatrix();
             CheckLegacyAndRecovery(path);
             CheckLockedCheckpoint(path);
             CheckCampaignExtension(path);
-            return "Passed Day 1, 576 brews, all order outcomes, tutorial, both papers, v1/v2 migration, backup recovery, locked checkpoint retry, extra and returning visitors, branch conditions and stable IDs.";
+            return "Passed Day 1, all four service grades, timed and Element perfection, both stock modes, 576 brews, tutorial, newspapers, save migration and recovery, returning visitors and branches.";
         }
         finally
         {
             foreach (string suffix in new[] { "", ".bak", ".tmp" })
                 if (File.Exists(path + suffix)) File.Delete(path + suffix);
         }
+    }
+
+    static void CheckServiceAndInventory(string path)
+    {
+        var game = OpenNewShop(path);
+        Check(game.State.infiniteIngredients, "infinite ingredients enabled by default");
+        for (int i = 0; i < 6; i++) { Make(game, 134); game.Discard(); }
+        Check(game.Stock("Moss") == 4, "unlimited experiments preserve inventory");
+        game.SetInfiniteIngredients(false);
+        for (int i = 0; i < 4; i++) { Make(game, 134); game.Discard(); }
+        game = CaravanModel.Load(path);
+        Check(!game.State.infiniteIngredients && game.Available("Moss") == 0, "limited stock persists");
+        game.SetInfiniteIngredients(true);
+        Make(game, 134);
+        AcceptNext(game);
+        game.Serve();
+        Check(game.State.settlements.Single().grade == CaravanServiceGrade.Good && game.Stock("Moss") == 0,
+            "pre-brew works at zero stock without earning speed credit");
+
+        CaravanSettlement Deliver(int row, int seconds, bool temporaryOnly = false)
+        {
+            var test = OpenNewShop(path);
+            AcceptNext(test);
+            test.Customer.requireTemporary = temporaryOnly;
+            test.Tick(seconds);
+            Make(test, row);
+            test.Tick(5);
+            test.Serve();
+            return CaravanModel.Load(path).State.settlements.Single();
+        }
+        var fast = Deliver(134, 30);
+        Check(fast.grade == CaravanServiceGrade.Incredible && fast.fastBrew && !fast.perfectElement,
+            "speed measured at brew, including boundary");
+        Check(Deliver(134, 31).grade == CaravanServiceGrade.Good, "ordinary correct brew");
+        var perfect = Deliver(209, 40);
+        Check(perfect.grade == CaravanServiceGrade.Incredible && perfect.perfectElement && !perfect.fastBrew,
+            "order-specific Element alternative qualifies without speed");
+        Check(Deliver(209, 1, true).grade == CaravanServiceGrade.Poor &&
+            Deliver(6, 1).grade == CaravanServiceGrade.Poor && Deliver(8, 1).grade == CaravanServiceGrade.Poor,
+            "duration mismatch, unrelated Element and failed brew are poor even when fast");
+        game = OpenNewShop(path);
+        AcceptNext(game);
+        game.Refuse();
+        game.Advance();
+        AcceptNext(game);
+        game.Tick(61);
+        Check(game.State.settlements[0].grade == CaravanServiceGrade.Refused &&
+            game.State.settlements[1].grade == CaravanServiceGrade.Poor, "neutral refusal and poor timeout");
     }
 
     static void CheckRecipeMatrix()
@@ -158,6 +210,7 @@ public static class CaravanModelChecks
         foreach (bool extract in new[] { false, true })
         {
             var game = new CaravanSession(campaign, campaign.Begin(), 1);
+            game.SetInfiniteIngredients(false);
             game.Advance();
             game.Advance();
             Make(game, recipe.row, extract);

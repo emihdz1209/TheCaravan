@@ -48,6 +48,7 @@ public class CaravanEncounter
 {
     // id identifies this authored visit. characterId can occur many times in the schedule.
     public string id, characterId, background, request, acceptedEffect;
+    public int[] perfectRows;
     public bool requireTemporary, payBeforeTest;
     public int price, fine, tip;
     public string[] dialogue;

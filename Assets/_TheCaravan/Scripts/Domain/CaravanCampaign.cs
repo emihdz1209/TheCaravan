@@ -62,6 +62,12 @@ public sealed class CaravanCampaign
                 throw new ArgumentException("Missing dialogue, request or reaction for " + visit.id);
             if (!Recipes.CanProduce(visit.acceptedEffect))
                 throw new ArgumentException("No matching recipe for " + visit.id + ": " + visit.acceptedEffect);
+            foreach (int row in visit.perfectRows ?? Array.Empty<int>())
+            {
+                var recipe = Recipes.Row(row);
+                if (recipe == null || recipe.failed || string.IsNullOrEmpty(recipe.element))
+                    throw new ArgumentException($"Perfect match for {visit.id} needs a valid Element recipe at row {row}.");
+            }
             if (visit.consequences == null) continue;
             var outcomes = new HashSet<string>();
             foreach (var effect in visit.consequences)

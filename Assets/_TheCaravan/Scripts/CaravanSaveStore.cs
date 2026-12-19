@@ -36,6 +36,13 @@ public sealed class CaravanSaveStore
                 if (state == null || state.version < 1 || state.version > CaravanSave.CurrentVersion) continue;
                 if (state.version < 3 && !Upgrade(json, state, campaign)) continue;
                 if (!Valid(state, campaign)) continue;
+                if (state.version < 4)
+                {
+                    state.infiniteIngredients = true;
+                    foreach (var receipt in state.settlements)
+                        receipt.GradeService(receipt.tip > 0, false);
+                    state.version = CaravanSave.CurrentVersion;
+                }
                 recovered = candidate != path;
                 return state;
             }
@@ -122,7 +129,7 @@ public sealed class CaravanSaveStore
                 }
             }
         }
-        state.version = CaravanSave.CurrentVersion;
+        state.version = 3;
         return true;
     }
 

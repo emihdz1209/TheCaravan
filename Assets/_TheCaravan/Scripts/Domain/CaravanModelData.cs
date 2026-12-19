@@ -23,11 +23,28 @@ public class CaravanCatalog
     public CaravanRecipe[] recipes;
 }
 
+public enum CaravanServiceGrade { Poor = 0, Refused = 1, Good = 2, Incredible = 3 }
+
 [Serializable]
 public class CaravanSettlement
 {
+    public CaravanServiceGrade grade;
+    public bool fastBrew, perfectElement;
     public string dayId, encounterId, characterId, outcome, reward;
     public int payment, refund, fine, tip;
+
+    public void GradeService(bool fast, bool perfect)
+    {
+        fastBrew = outcome == "correct" && fast;
+        perfectElement = outcome == "correct" && perfect;
+        grade = outcome switch
+        {
+            "refused" => CaravanServiceGrade.Refused,
+            "correct" when fastBrew || perfectElement => CaravanServiceGrade.Incredible,
+            "correct" => CaravanServiceGrade.Good,
+            _ => CaravanServiceGrade.Poor
+        };
+    }
 }
 
 [Serializable]
@@ -47,8 +64,10 @@ public class CaravanPortion
 [Serializable]
 public class CaravanSave
 {
-    public const int CurrentVersion = 3;
+    public const int CurrentVersion = 4;
     public int version = CurrentVersion;
+    public bool infiniteIngredients = true;
+    public bool fastBrew;
     public string dayId, visitId;
     public List<string> flags = new List<string>();
     public string phase = "arrival", view = "counter";

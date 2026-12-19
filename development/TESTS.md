@@ -84,3 +84,7 @@ The Windows x64 build `build_f5f3a681fcbf` succeeded with zero errors and zero w
 Unity CLI workflow references used for these checks include `playmode-verification-loop.md` and `build-run-test.md`.
 
 For repeatable UI checks, open DayOne in a fresh Play Mode session per route. Use the connected Editor’s `script run` command with `development/VerifyDayOneUI.cs` and entry point `VerifyDayOneUI.TutorialRoute` or `VerifyDayOneUI.ServiceRoute`. For the Windows lock test, invoke `VerifyDayOneUI.Start` followed by `VerifyDayOneUI.LockedSave` in one additional session. Exit Play Mode after each run.
+
+## Milestone 2 · 20 December 2026
+
+Unity 6000.4.4f1 compiled successfully and validated 98 artwork bindings and three Day 1 visits. The Editor model checks passed all four grades, the 30-second boundary, late delivery of a fast brew, an untimed pre-brew, a perfect Element alternative, mismatched duration, unrelated and failed potions, refusal and timeout. Both stock modes, zero-stock brewing, mode persistence, 576 formula checks, legacy saves and recovery passed. No new console errors or warnings. Play Mode and Windows packaging were skipped for this change.
