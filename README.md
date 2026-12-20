@@ -1,31 +1,43 @@
 # The Caravan
 
-Open `Assets/_TheCaravan/Scenes/DayOne.unity` in Unity **6000.4.4f1** and press Play, or launch `Builds/Windows/The Caravan.exe` with its companion files alongside it.
+The Caravan is a 2D potion-making and shop management game with hand-drawn artwork and a branching fairy-tale story. Travel through Fairytale Land with a donkey and a talking spellbook, interpret customers’ requests, and brew potions to pay a debt of 1,400 Golden Coins in ten days.
 
-Choose **New Game** to meet the talking book and read Papa Bear's notice. At the counter, welcome a visitor or open the brewing room to experiment. Each brew needs an Effect and a Target from the cupboard. An Element is optional.
+The playable demo covers **Day 1**. Your decisions affect the next morning’s newspaper. A separate ten-day rehearsal in the Unity Editor lets you explore returning customers, villain loyalty, and four endings.
 
-Drag a raw ingredient straight into the cauldron, or drop it on the dryer, mortar, or extractor first. Pick up the dried ingredient, powder, or extract from the tool and drop it into the cauldron. You can also click an ingredient and then its destination. Brew, bottle, return to the counter, and decide whether to give the potion. The book records named formulas as soon as you make them. Between customers, experiments take as long as you like.
+## Quick installation
 
-**Infinite stock** starts on. Switch it off in the brewery cupboard to use finite quantities and unlock the evening market. The game remembers your choice. Receipts show Poor, Refused, Good or Incredible service. A correct potion brewed in the first 30 seconds or a perfect Element match earns Incredible service.
+1. Install [Unity Hub](https://unity.com/download) and Unity Editor **6000.4.4f1**. You can find this version in the [Unity download archive](https://unity.com/releases/editor/archive).
+2. Clone the repository with Git.
 
-New journeys have the three scripted visitors plus zero to two random passersby before the elderly woman. Each successful extra order pays 25 gold. Complete or refuse all visits to reach the ledger. **Continue** resumes the latest checkpoint with the same orders. The game saves under Unity's local persistent data directory. For QA, setting `THE_CARAVAN_SAVE_DIRECTORY` on the player process redirects saves to a separate folder.
+   ```sh
+   git clone https://github.com/emihdz1209/TheCaravan.git
+   ```
 
-On the first visit to the brewing room, the talking Book walks through the ingredient shelves, oven, mortar, extractor, and journal. Use **Next** and **Back** to read at your own pace. **Back to the table** finishes the lesson and **Skip tutorial** dismisses it early. An accepted order's clock pauses while the Book speaks and resumes when you regain control. Continue restores the line you were reading.
+   You can also choose **Code → Download ZIP** on GitHub and extract the archive.
+3. In Unity Hub, open **Projects → Add → Add project from disk**. Select the folder containing `Assets`, `Packages`, and `ProjectSettings`.
+4. Open the project and let Unity finish downloading packages and importing assets. The first launch needs an internet connection.
+5. In the Project window, open [DayOne.unity](Assets/_TheCaravan/Scenes/DayOne.unity). Press **Play** in the Unity toolbar, then choose **New Game**.
 
-Open **People met** on the evening ledger or the next morning’s paper to see the lore characters you’ve served or turned away. Each page shows their latest reaction, service grade, visit counts and whether they may return. Day 1 introduces the elderly woman. Regulars stay out of this record.
+## How to play
 
-## Content and verification
+- Welcome a customer at the counter, listen to their request, and accept or refuse the order.
+- In the brewery, combine a **Target** and an **Effect**. An optional **Element** can change the result. Drag ingredients straight into the cauldron or prepare them in the oven, mortar, or extractor first.
+- Brew and bottle the potion, then return to the counter to serve it. The book records each successful discovery, even if the potion was wrong for the order.
+- Practise between customers without a timer. The book also pauses the clock during the first lesson. Infinite stock is on by default. Turn it off in the cupboard to manage supplies and restock at the evening market.
+- Finish the queue, check the ledger, and read the next morning’s newspaper. **Continue** restores your latest checkpoint.
 
-**Ten-day Editor rehearsal** — With DayOne open in Edit Mode choose **The Caravan → Play ten-day rehearsal**. Check the title for the rehearsal label. Stop Play Mode to return to the Day 1 demo. The [rehearsal guide](development/REHEARSAL.md) covers the separate save, outstanding artwork, trial formulas and balance findings.
+## Ten-day rehearsal
 
-Open **The Caravan → Campaign workshop** in Unity to preview and stage future day JSON, check story conditions and simulate up to 10,000 journeys at a time. The [workshop guide](development/WORKSHOP.md) explains the checks, estimated orders and seven strategies.
+With the DayOne scene open in Edit Mode, choose **The Caravan → Play ten-day rehearsal**. This work-in-progress campaign uses a separate save, provisional orders, and letters for customers awaiting portraits. Stop Play Mode and press **Play** normally to return to the Day 1 demo.
 
-The playable **demo** ends at the Day 2 morning paper. The [ten-day plan](Assets/_TheCaravan/Data/CaravanTenDays.json) stays outside Resources. In Unity, **The Caravan → Check ten-day content** lists the schedules and character profiles still needed. See [campaign authoring](development/ARCHITECTURE.md#ten-day-campaign) for the future release workflow and ending rules.
+## Project layout
 
-- [Architecture and authoring guide](development/ARCHITECTURE.md) covers character art, regular traffic, returning visitors, story conditions and save compatibility. Use **The Caravan → Validate campaign** with DayOne open to check references.
-- In [Data/Resources](Assets/_TheCaravan/Data/Resources), edit `CaravanCharacters.csv` for the cast, `CaravanProfiles.json` for poses, placement and voices, and `CaravanRegularOrders.json` for random requests.
-- `CaravanDayOne.json` holds scripted visits, timing, prices, rewards and stock settings. Set `regularPool.min` and `regularPool.max` to control extra visitors on new journeys.
-- `Tools/import_recipes.py` converts the December workbook into the runtime recipe catalog. Run `python Tools/import_recipes.py` from the repository root. The optional `--overrides` accepts separately approved result-name changes by workbook row.
-- `Assets/_TheCaravan/Scenes/DayOne.unity` references the original textures. The Editor menu **The Caravan → Create or refresh Day One scene** refreshes those bindings.
-- `development/DECISIONS.md`, `development/TESTS.md` and `development/STATUS.md` contain source decisions, verification evidence and scope.
+- [Game scripts](Assets/_TheCaravan/Scripts) handle brewing, dialogue, customer service, and story progression.
+- [Game data](Assets/_TheCaravan/Data) defines the cast, orders, recipes, and schedules. The playable recipe catalogue is included.
+- [Artwork](Assets/_TheCaravan/Art) and [audio](Assets/_TheCaravan/Audio) contain the assets used by the game.
 
+## Project tools
+
+Open **The Caravan → Campaign workshop** in Unity to preview the cast and schedules, check story conditions and simulate journeys. **The Caravan → Check ten-day content** lists outstanding content.
+
+The [recipe importer](Tools/import_recipes.py) can rebuild the catalogue from the [recipe workbook](<DesignReferences/potion (updating 1206).xlsx>) with Python 3. Run `python Tools/import_recipes.py` from the repository root.

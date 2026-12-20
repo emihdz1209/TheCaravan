@@ -105,3 +105,24 @@ InitTestScene*.unity*
 
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+
+# Local agent instructions and handoffs
+/AGENTS.md
+/DesignReferences/SOURCE_MANIFEST.md
+/Reports/SOURCE_MANIFEST.md
+/Reports/UNITY_DEVELOPER_HANDOFF.md
+/START_CODEX.md
+/THE_CARAVAN_HANDOFF.md
+/development/ARCHITECTURE.md
+/development/DECISIONS.md
+/development/REHEARSAL.md
+/development/STATUS.md
+/development/TESTS.md
+/development/WORKSHOP.md
+/**/AGENTS.md
+**/*HANDOFF*.md
+**/*handoff*.md
+**/SOURCE_MANIFEST.md
+/.codex/
+/.agents/
+/The Caravan/
