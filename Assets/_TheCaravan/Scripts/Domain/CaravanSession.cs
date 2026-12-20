@@ -7,8 +7,8 @@ public class CaravanSession
     public const string Cupboard = "Cupboard", Cauldron = "Cauldron";
 
     readonly CaravanCampaign campaign;
-    readonly CaravanDay day;
-    readonly CaravanVisitFlow flow;
+    CaravanDay day;
+    CaravanVisitFlow flow;
     readonly CaravanInventory inventory;
     readonly CaravanWorkbench bench;
     readonly CaravanLesson lesson;
@@ -24,6 +24,9 @@ public class CaravanSession
     public CaravanRelationships Relationships { get; }
     public CaravanArticle Newspaper => day.Newspaper(Relationships);
     public int DayNumber => day.number;
+    public bool FinalDay => campaign.Story != null && DayNumber == 10;
+    public bool CanStartNextDay => campaign.Story != null && !FinalDay && State.phase == "news";
+    public CaravanEnding Ending => campaign.Story?.Ending(State.endingId);
     public int VisitIndex => flow.Index;
     public int VisitsCompleted => flow.Completed;
     public int RestockPrice => day.restockPrice;
@@ -64,7 +67,13 @@ public class CaravanSession
     public int Stock(string material) => inventory.Stock(material);
     public int Available(string material) => inventory.Available(material);
     public CaravanPortion ToolOutput(string tool) => bench.ToolOutput(tool);
-    public void Advance() => Commit(flow.Advance());
+    public void Advance()
+    {
+        // Allow the disappointed visitor's last line, then interrupt even a busy day.
+        if (State.phase == "reaction" && campaign.Story?.Arrested(State) == true)
+            EndJourney();
+        else Commit(flow.Advance());
+    }
 
     public void Go(string view)
     {
@@ -152,7 +161,38 @@ public class CaravanSession
     public void FinishDay()
     {
         if (State.phase != "summary") return;
+        if (FinalDay) { EndJourney(); return; }
         State.phase = "news";
+        Save();
+    }
+
+    public void StartNextDay()
+    {
+        if (!CanStartNextDay) return;
+        var next = campaign.NextDay(DayNumber, Relationships.DarkReputation);
+        var visits = campaign.Schedule(next, State);
+        day = next;
+        State.dayId = day.id;
+        State.visitId = visits[0].id;
+        State.phase = "waiting";
+        State.view = "counter";
+        State.remaining = 0;
+        State.fastBrew = false;
+        State.lastOutcome = State.reaction = "";
+        State.income = State.spent = State.served = State.satisfied = 0;
+        if (State.tutorial == CaravanTutorial.Pending) State.tutorial = CaravanTutorial.Skipped;
+        flow = new CaravanVisitFlow(day, State, visits, Relationships);
+        Save();
+    }
+
+    void EndJourney()
+    {
+        var story = campaign.Story;
+        var ending = story.Resolve(State, Relationships);
+        State.endingId = ending.id;
+        State.debtPaid = ending.id is "magician" or "dark-magician" ? story.debt : 0;
+        State.gold -= State.debtPaid;
+        State.phase = "ending";
         Save();
     }
 }

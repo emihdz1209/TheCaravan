@@ -73,6 +73,7 @@ public partial class CaravanGame
             case "notice": Show("bank"); break;
             case "summary": Show("summary"); break;
             case "news": Show("news"); break;
+            case "ending": Show("ending"); break;
             default: Show(model.State.view == "brewing" ? "brew" : "counter"); break;
         }
     }
@@ -260,7 +261,7 @@ public partial class CaravanGame
         else
             Button("Buy ingredients", 417, 854, 303, 81, () => { restocking = true; shopReceipt = ""; Show("summary"); });
         PeopleButton(747, 854, 305);
-        Button("Read tomorrow’s paper", 1079, 854, 424, 81, CloseDay, cue: CaravanCue.Newspaper);
+        Button(model.FinalDay ? "Meet the bank" : "Read tomorrow’s paper", 1079, 854, 424, 81, CloseDay, cue: CaravanCue.Newspaper);
     }
 
     void PeopleButton(float x, float y, float width)
@@ -349,7 +350,7 @@ public partial class CaravanGame
     {
         model.FinishDay();
         restocking = false;
-        Show("news");
+        Show(model.State.phase);
     }
 
     void Newspaper()
@@ -365,7 +366,36 @@ public partial class CaravanGame
         Cut(article.art, 466, 516, 237, 341);
         Label(article.body, 778, 525, 658, 245, 38, PageInk);
         Label("Elsewhere, townsfolk report a rise in the magical arts.", 778, 774, 658, 98, 29, PageAccent).fontStyle = FontStyle.Italic;
-        PeopleButton(510, 890, 430);
-        Button("Return to title", 980, 890, 430, 81, () => Show("title"));
+        if (model.CanStartNextDay)
+        {
+            PeopleButton(435, 890, 320);
+            Button("Return to title", 800, 890, 320, 81, () => Show("title"));
+            Button($"Open Day {model.DayNumber + 1}", 1165, 890, 320, 81, () =>
+            {
+                model.StartNextDay();
+                warnedJourney = null;
+                Show(model.State.phase == "summary" ? "summary" : "counter");
+            }, cue: CaravanCue.PageTurn);
+        }
+        else
+        {
+            PeopleButton(510, 890, 430);
+            Button("Return to title", 980, 890, 430, 81, () => Show("title"));
+        }
+    }
+
+    void EndingPage()
+    {
+        var ending = model.Ending;
+        Art("forest_night", 0, 0, 1920, 1080, false);
+        Paper(288, 85, 1344, 918);
+        Label($"Day {model.DayNumber}     •     {ending.stars} / 3 stars", 410, 150, 1100, 60, 34, PageAccent, Centered);
+        Heading(ending.title, 397, 225, 1126, 100, 72);
+        Panel(510, 350, 900, 4, PageAccent);
+        Cut("book_sprites_talking", 490, 407, 225, 345);
+        Label(ending.body, 775, 380, 655, 275, 38, PageInk);
+        Label($"Debt paid   {model.State.debtPaid} gold", 775, 670, 655, 55, 31, PageAccent);
+        Label($"Gold remaining   {model.State.gold}", 775, 730, 655, 55, 31, PageAccent);
+        Button("Return to title", 745, 854, 430, 81, () => Show("title"));
     }
 }

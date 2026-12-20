@@ -408,6 +408,45 @@ public static class VerifyDayOneUI
         return result + ". Restored people page at " + image;
     }
 
+    // Only the Editor checks assembly has the simulated orders. Never change the release manifest.
+    public static async Task<string> CampaignRoute()
+    {
+        var host = UnityEngine.Object.FindAnyObjectByType<CaravanGame>();
+        var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        var fixture = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("CaravanModelChecks"))
+            .First(t => t != null).GetMethod("PreviewCampaign");
+        CaravanModel.SavePathOverride = Path.Combine(Application.temporaryCachePath, "caravan-ten-" + Guid.NewGuid() + ".json");
+        var results = new List<string>();
+        foreach (var route in new[] { "newspaper", "scammer", "tramp", "dark-magician", "magician" })
+        {
+            var game = (CaravanModel)fixture.Invoke(null, new object[] { CaravanModel.SavePathOverride, route });
+            typeof(CaravanGame).GetField("model", flags).SetValue(host, game);
+            string screen = game.State.phase == "reaction" ? "counter" : game.State.phase;
+            typeof(CaravanGame).GetMethod("Show", flags).Invoke(host, new object[] { screen });
+            if (route == "newspaper")
+            {
+                await Click("Open Day 2");
+                if (game.DayNumber != 2 || !HasText("Day 2") || game.State.phase != "waiting")
+                    throw new Exception("Campaign newspaper did not open Day 2");
+                await Click("Welcome visitor");
+                continue;
+            }
+            await Click(route == "scammer" ? "Continue" : "Meet the bank");
+            await Frames(4);
+            if (game.Ending?.id != route || !HasText(game.Ending.title) || !HasText(game.Ending.body) ||
+                !HasText(game.Ending.stars + " / 3 stars") || !HasText("Gold remaining   " + game.State.gold))
+                throw new Exception("Incorrect ending page for " + route);
+            results.Add(game.Ending.title + " " + game.Ending.stars + "/3");
+            if (route == "dark-magician")
+            {
+                ScreenCapture.CaptureScreenshot(Path.GetFullPath("development/evidence/campaign-ending-test.png"));
+                await Frames(10);
+            }
+            await Click("Return to title");
+        }
+        return "Campaign newspaper opened Day 2. " + string.Join(", ", results);
+    }
+
     public static async Task<string> Refusals()
     {
         await ClickAll("Return to title","New Game","New Game","Read the scroll","Open the caravan");
@@ -478,6 +517,8 @@ public static class VerifyDayOneUI
         var save = CaravanModel.Load().State;
         if (save.satisfied != count || save.gold != 120 + 25 * extra || !HasText("A daughter as small as a thumb") ||
             !save.flags.Contains("unicorn-hair.received")) throw new Exception("Unexpected perfect day");
+        if (LiveModel().CanStartNextDay || save.fullCampaign || HasText("Open Day 2") || HasText("Meet the bank"))
+            throw new Exception("Full campaign controls leaked into the demo");
         return count + " deliveries, character layers and poses, Satyr reward and positive paper, balance " + save.gold;
     }
 }

@@ -186,7 +186,7 @@ public partial class CaravanGame
                 _ => CaravanCue.None
             };
             sound.Play(cue);
-            Show(model.State.phase == "summary" ? "summary" : "counter");
+            Show(model.State.phase is "summary" or "ending" ? model.State.phase : "counter");
         }
         switch (phase)
         {

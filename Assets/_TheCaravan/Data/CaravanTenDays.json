@@ -1,0 +1,23 @@
+{
+  "poorLimit": 20,
+  "debt": 1400,
+  "days": [
+    { "resource": "CaravanDayOne", "roster": ["elf", "satyr", "lady"] },
+    { "resource": "CaravanDay02", "roster": ["fairy", "giant", "goblin", "huntsman"] },
+    { "resource": "CaravanDay03", "roster": ["elf", "satyr", "pinocchio", "goblin", "evil-queen"] },
+    { "resource": "CaravanDay04", "roster": ["giant", "toad", "satyr", "fairy", "wizard-of-oz"] },
+    { "resource": "CaravanDay05", "roster": ["red-riding-hood", "goblin", "bad-wolf", "elf", "evil-queen", "huntsman"] },
+    { "resource": "CaravanDay06", "roster": ["sea-witch", "giant", "fairy", "goblin", "fairy-godmother", "bad-wolf", "toad"] },
+    { "resource": "CaravanDay07", "roster": ["satyr", "little-mermaid", "elf", "giant", "evil-queen", "bad-wolf", "sea-witch", "maleficent"] },
+    { "resource": "CaravanDay08", "roster": ["goblin", "fairy", "maleficent", "elf", "satyr", "sea-witch", "toad", "huntsman"] },
+    { "resource": "CaravanDay09", "roster": ["lion", "scarecrow", "tin-man", "giant", "sleeping-beauty-prince", "maleficent"] },
+    { "resource": "CaravanDay10", "roster": ["pinocchio", "elf", "stepsister", "satyr", "thumbelina", "dorothy"] }
+  ],
+  "darkFinale": { "resource": "CaravanDay10Dark", "roster": ["stepsister", "sea-witch", "pinocchio", "elf", "dorothy"] },
+  "endings": [
+    { "id": "scammer", "stars": 0, "title": "Scammer", "body": "The town has heard enough complaints. The police arrest you, the Donkey and the Book." },
+    { "id": "tramp", "stars": 1, "title": "Tramp", "body": "Golden Locks Bank takes the caravan and the Donkey. With the Book tucked under your arm, you go door to door." },
+    { "id": "dark-magician", "stars": 2, "title": "Dark Magician", "body": "The bank stamps your debt paid. The police arrive to arrest you, but your friends in the villain mafia have already posted bail." },
+    { "id": "magician", "stars": 3, "title": "Magician", "body": "Golden Locks Bank stamps your debt paid. The caravan and the Donkey are yours to keep." }
+  ]
+}

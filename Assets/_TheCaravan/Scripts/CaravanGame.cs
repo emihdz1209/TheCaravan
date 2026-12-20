@@ -114,6 +114,7 @@ public partial class CaravanGame : MonoBehaviour
             case "summary": Summary(); break;
             case "people": People(); break;
             case "news": Newspaper(); break;
+            case "ending": EndingPage(); break;
             case "counter": Counter(); break;
             case "brew": BreweryWithLesson(); break;
             default: throw new ArgumentException("Unknown Caravan screen " + view);

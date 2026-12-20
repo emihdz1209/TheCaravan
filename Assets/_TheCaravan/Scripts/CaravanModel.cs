@@ -11,7 +11,7 @@ public sealed class CaravanModel : CaravanSession
 
     public static bool HasSave => new CaravanSaveStore(DefaultPath).Read(CaravanContent.Load()) != null;
 
-    CaravanModel(CaravanCampaign campaign, CaravanSave state, CaravanSaveStore store)
+    public CaravanModel(CaravanCampaign campaign, CaravanSave state, CaravanSaveStore store)
         : base(campaign, state, CaravanBrewingLesson.Lines.Length - 1, store.Write) => this.store = store;
 
     public static CaravanModel NewGame() => NewGame(DefaultPath);

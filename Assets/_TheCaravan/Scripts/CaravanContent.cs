@@ -12,6 +12,7 @@ public static class CaravanContent
     class Manifest
     {
         public string[] days = null;
+        public string mode = null;
         public CaravanLoyaltyRules loyalty = null;
         public string registry = null, profiles = null, regularOrders = null;
     }
@@ -64,13 +65,18 @@ public static class CaravanContent
         }
     }
 
+    public static bool FullCampaign => Read<Manifest>("CaravanCampaign").mode == "full";
+
     public static CaravanCampaign Load(Func<string, bool> hasArt = null)
     {
         var manifest = Read<Manifest>("CaravanCampaign");
-        var days = manifest.days.Select(Read<CaravanDay>).ToArray();
+        if (manifest.mode is not ("demo" or "full"))
+            throw new InvalidDataException("Set CaravanCampaign mode to demo or full.");
+        var story = manifest.mode == "full" ? Read<CaravanTenDays>("CaravanTenDays") : null;
+        var days = story == null ? new[] { Read<CaravanDay>(manifest.days.Single()) } : story.Bind(Read<CaravanDay>);
         var registry = new CaravanRegistry(ReadCast(manifest.registry), Read<Profiles>(manifest.profiles).profiles);
         var campaign = new CaravanCampaign(Read<CaravanCatalog>("CaravanRecipes"), registry, days,
-            Read<Orders>(manifest.regularOrders).orders, manifest.loyalty);
+            Read<Orders>(manifest.regularOrders).orders, manifest.loyalty, story);
         if (hasArt == null) return campaign;
 
         void Require(string key, string owner)

@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 
 // Run from the Editor menu or via Unity Pipeline script eval. Never touches a player's save.
-public static class CaravanModelChecks
+public static partial class CaravanModelChecks
 {
     [MenuItem("The Caravan/Verify Day 1 model")]
     public static void RunMenu() => Debug.Log(Run());
@@ -150,7 +150,8 @@ public static class CaravanModelChecks
             CheckCampaignExtension(path);
             CheckRegularPool(path);
             CheckRelationships(path);
-            return "Passed Day 1, four grades, both stock modes, 576 brews, tutorial, newspapers, save migration, registry, 128 draws, busy day, mid-order resume, 25-gold payments, loyalty, returns, Oz and reputation branches.";
+            CheckTenDays(path);
+            return "Passed Day 1, four grades, both stock modes, 576 brews, tutorial, newspapers, save migration, registry, 128 draws, busy day, mid-order resume, 25-gold payments, loyalty, returns, Oz, demo boundary, both Day 10 schedules and all four endings.";
         }
         finally
         {

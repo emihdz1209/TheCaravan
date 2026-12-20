@@ -12,9 +12,11 @@ public sealed class CaravanCampaign
     readonly Dictionary<string, CaravanDay> days = new Dictionary<string, CaravanDay>();
     public CaravanRecipes Recipes { get; }
     public CaravanDay FirstDay { get; }
+    public CaravanTenDays Story { get; }
+    readonly CaravanDay[] calendar;
 
     public CaravanCampaign(CaravanCatalog catalog, CaravanRegistry registry, CaravanDay[] schedule,
-        IEnumerable<CaravanEncounter> regularOrders, CaravanLoyaltyRules loyalty = null)
+        IEnumerable<CaravanEncounter> regularOrders, CaravanLoyaltyRules loyalty = null, CaravanTenDays story = null)
     {
         Recipes = new CaravanRecipes(catalog);
         Registry = registry ?? throw new ArgumentNullException(nameof(registry));
@@ -41,7 +43,14 @@ public sealed class CaravanCampaign
             ValidateDay(day);
         }
         FirstDay = schedule[0];
+        story?.Validate(schedule);
+        Story = story;
+        calendar = schedule;
     }
+
+    // Both final days have number 10 and distinct stable IDs. Only choose on leaving Day 9.
+    internal CaravanDay NextDay(int current, bool dark) =>
+        calendar[current == 9 && dark ? 10 : current];
 
     public CaravanCharacter Character(string id) => Registry.Character(id);
     public CaravanDay Day(string id) => id != null && days.TryGetValue(id, out var day) ? day : null;
@@ -49,7 +58,8 @@ public sealed class CaravanCampaign
     public CaravanSave Begin(Random random = null)
     {
         var state = new CaravanSave {
-            dayId = FirstDay.id, visitId = FirstDay.customers[0].id, gold = FirstDay.startingGold
+            dayId = FirstDay.id, visitId = FirstDay.customers[0].id, gold = FirstDay.startingGold,
+            fullCampaign = Story != null
         };
         random ??= new Random();
         foreach (var day in days.Values) day.regularPool?.Draw(day.id, state, random, templates);

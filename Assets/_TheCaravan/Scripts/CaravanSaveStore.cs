@@ -20,7 +20,7 @@ public sealed class CaravanSaveStore
         {
             string directory = Environment.GetEnvironmentVariable("THE_CARAVAN_SAVE_DIRECTORY");
             return Path.Combine(string.IsNullOrEmpty(directory) ? Application.persistentDataPath : directory,
-                "caravan-day1-v1.json");
+                CaravanContent.FullCampaign ? "caravan-campaign.json" : "caravan-day1-v1.json");
         }
     }
 
@@ -138,13 +138,21 @@ public sealed class CaravanSaveStore
     static bool Valid(CaravanSave state, CaravanCampaign campaign)
     {
         var day = campaign.Day(state.dayId);
-        if (day == null || state.regularVisits == null) return false;
+        if (day == null || state.regularVisits == null || state.fullCampaign != (campaign.Story != null)) return false;
         var schedule = campaign.Schedule(day, state);
         var visit = Array.Find(schedule, v => v.id == state.visitId);
         if (visit == null || state.inventory == null || state.discoveries == null ||
             state.settlements == null || state.flags == null || state.portions == null) return false;
         if (state.phase is not ("arrival" or "notice" or "waiting" or "dialogue" or "requested" or
-            "accepted" or "reaction" or "summary" or "news") || state.view is not ("counter" or "brewing")) return false;
+            "accepted" or "reaction" or "summary" or "news" or "ending") || state.view is not ("counter" or "brewing")) return false;
+        if (state.phase == "ending")
+        {
+            var ending = campaign.Story?.Ending(state.endingId);
+            if (ending == null || (ending.id != "scammer" && day.number != 10) ||
+                state.debtPaid != (ending.id is "magician" or "dark-magician" ? campaign.Story.debt : 0)) return false;
+        }
+        else if (!string.IsNullOrEmpty(state.endingId) || state.debtPaid != 0 ||
+            (day.number == 10 && state.phase == "news")) return false;
         if (state.phase == "dialogue" && (state.dialogueIndex < 0 || state.dialogueIndex >= visit.dialogue.Length))
             return false;
 
@@ -162,16 +170,22 @@ public sealed class CaravanSaveStore
         {
             if (receipt == null || !settled.Add((receipt.dayId, receipt.encounterId))) return false;
             var owner = campaign.Day(receipt.dayId);
-            if (owner == null) return false;
+            if (owner == null || owner.number > day.number || (owner.number == day.number && owner != day)) return false;
             var visits = owner == day ? schedule : campaign.Schedule(owner, state);
             if (!visits.Any(v => v.id == receipt.encounterId && v.characterId == receipt.characterId))
                 return false;
         }
-        if (state.phase is "summary" or "news" && !state.settlements.Any(s => s.dayId == day.id))
+        if (campaign.Story != null)
+        {
+            bool arrested = campaign.Story.Arrested(state);
+            if (arrested && state.phase != "reaction" && state.endingId != "scammer") return false;
+            if (!arrested && state.endingId == "scammer") return false;
+        }
+        if (state.phase is "summary" or "news" or "ending" && !state.settlements.Any(s => s.dayId == day.id))
         {
             var relationships = new CaravanRelationships(campaign, state);
             return !schedule.Any(v => relationships.CanVisit(v.characterId) && relationships.Matches(v.when));
         }
-        return settled.Contains((state.dayId, state.visitId)) == (state.phase is "reaction" or "summary" or "news");
+        return settled.Contains((state.dayId, state.visitId)) == (state.phase is "reaction" or "summary" or "news" or "ending");
     }
 }

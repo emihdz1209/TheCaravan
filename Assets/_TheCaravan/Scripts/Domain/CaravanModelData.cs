@@ -64,7 +64,10 @@ public class CaravanPortion
 [Serializable]
 public class CaravanSave
 {
-    public const int CurrentVersion = 5;
+    public const int CurrentVersion = 6;
+    public bool fullCampaign;
+    public string endingId = "";
+    public int debtPaid;
     public int version = CurrentVersion;
     public bool infiniteIngredients = true;
     public bool fastBrew;
