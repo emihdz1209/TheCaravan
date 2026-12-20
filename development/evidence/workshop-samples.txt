@@ -1,0 +1,147 @@
+Random   •   1000 journeys   •   seed 42   •   infinite stock
+TEST ESTIMATES   10 schedules use the flower order. Regular 25, lore 75 gold. No added random visitors on estimated days.
+Debt paid   19.4%     Dark Day 10   0.0%     Final dark reputation   0.0%
+Scammer    36   (3.6%)
+Tramp    770   (77.0%)
+Dark Magician    0   (0.0%)
+Magician    194   (19.4%)
+
+Per journey
+Earnings   1152.46     Gold before bank   1187.46     Loyal villains   0.38
+Discoveries   3.01     Stock shortages   0.00
+Refusals   10.04     Base payments declined   473.03
+
+Customers per opened day
+Day 1    4.00    (1000 journeys)
+Day 2    4.00    (1000 journeys)
+Day 3    5.00    (1000 journeys)
+Day 4    5.00    (1000 journeys)
+Day 5    4.98    (1000 journeys)
+Day 6    6.02    (1000 journeys)
+Day 7    6.04    (1000 journeys)
+Day 8    5.25    (1000 journeys)
+Day 9    5.27    (999 journeys)
+Day 10    3.98    (993 journeys)
+
+Scheduled visits seen in under 5% of journeys. A zero here is a sample result.
+day-10-dark / stepsister-1    0   (0.0%)
+day-10-dark / sea-witch-2    0   (0.0%)
+day-10-dark / pinocchio-3    0   (0.0%)
+day-10-dark / elf-4    0   (0.0%)
+day-10-dark / dorothy-5    0   (0.0%)
+
+------------------------------------------------------------
+
+Expert   •   1000 journeys   •   seed 42   •   infinite stock
+TEST ESTIMATES   10 schedules use the flower order. Regular 25, lore 75 gold. No added random visitors on estimated days.
+Debt paid   100.0%     Dark Day 10   100.0%     Final dark reputation   100.0%
+Scammer    0   (0.0%)
+Tramp    0   (0.0%)
+Dark Magician    1000   (100.0%)
+Magician    0   (0.0%)
+
+Per journey
+Earnings   3010.05     Gold before bank   3045.05     Loyal villains   6.00
+Discoveries   3.00     Stock shortages   0.00
+Refusals   0.00     Base payments declined   0.00
+
+Customers per opened day
+Day 1    4.00    (1000 journeys)
+Day 2    4.00    (1000 journeys)
+Day 3    5.00    (1000 journeys)
+Day 4    5.00    (1000 journeys)
+Day 5    6.00    (1000 journeys)
+Day 6    7.00    (1000 journeys)
+Day 7    8.00    (1000 journeys)
+Day 8    8.00    (1000 journeys)
+Day 9    6.00    (1000 journeys)
+Day 10    5.00    (1000 journeys)
+
+Scheduled visits seen in under 5% of journeys. A zero here is a sample result.
+day-10 / pinocchio-1    0   (0.0%)
+day-10 / elf-2    0   (0.0%)
+day-10 / stepsister-3    0   (0.0%)
+day-10 / satyr-4    0   (0.0%)
+day-10 / thumbelina-5    0   (0.0%)
+day-10 / dorothy-6    0   (0.0%)
+
+------------------------------------------------------------
+
+Ethical   •   1000 journeys   •   seed 42   •   infinite stock
+TEST ESTIMATES   10 schedules use the flower order. Regular 25, lore 75 gold. No added random visitors on estimated days.
+Debt paid   100.0%     Dark Day 10   0.0%     Final dark reputation   0.0%
+Scammer    0   (0.0%)
+Tramp    0   (0.0%)
+Dark Magician    0   (0.0%)
+Magician    1000   (100.0%)
+
+Per journey
+Earnings   1600.05     Gold before bank   1635.05     Loyal villains   0.00
+Discoveries   3.00     Stock shortages   0.00
+Refusals   7.00     Base payments declined   525.00
+
+Customers per opened day
+Day 1    4.00    (1000 journeys)
+Day 2    4.00    (1000 journeys)
+Day 3    5.00    (1000 journeys)
+Day 4    5.00    (1000 journeys)
+Day 5    4.00    (1000 journeys)
+Day 6    5.00    (1000 journeys)
+Day 7    5.00    (1000 journeys)
+Day 8    4.00    (1000 journeys)
+Day 9    5.00    (1000 journeys)
+Day 10    6.00    (1000 journeys)
+
+Scheduled visits seen in under 5% of journeys. A zero here is a sample result.
+day-5 / evil-queen-5    0   (0.0%)
+day-5 / huntsman-6    0   (0.0%)
+day-6 / bad-wolf-6    0   (0.0%)
+day-6 / toad-7    0   (0.0%)
+day-7 / evil-queen-5    0   (0.0%)
+day-7 / bad-wolf-6    0   (0.0%)
+day-7 / sea-witch-7    0   (0.0%)
+day-8 / maleficent-3    0   (0.0%)
+day-8 / sea-witch-6    0   (0.0%)
+day-8 / toad-7    0   (0.0%)
+day-8 / huntsman-8    0   (0.0%)
+day-9 / maleficent-6    0   (0.0%)
+day-10-dark / stepsister-1    0   (0.0%)
+day-10-dark / sea-witch-2    0   (0.0%)
+day-10-dark / pinocchio-3    0   (0.0%)
+day-10-dark / elf-4    0   (0.0%)
+day-10-dark / dorothy-5    0   (0.0%)
+
+------------------------------------------------------------
+
+DarkMagician   •   1000 journeys   •   seed 42   •   infinite stock
+TEST ESTIMATES   10 schedules use the flower order. Regular 25, lore 75 gold. No added random visitors on estimated days.
+Debt paid   100.0%     Dark Day 10   100.0%     Final dark reputation   100.0%
+Scammer    0   (0.0%)
+Tramp    0   (0.0%)
+Dark Magician    1000   (100.0%)
+Magician    0   (0.0%)
+
+Per journey
+Earnings   3000.05     Gold before bank   3035.05     Loyal villains   6.00
+Discoveries   3.00     Stock shortages   0.00
+Refusals   0.00     Base payments declined   0.00
+
+Customers per opened day
+Day 1    4.00    (1000 journeys)
+Day 2    4.00    (1000 journeys)
+Day 3    5.00    (1000 journeys)
+Day 4    5.00    (1000 journeys)
+Day 5    6.00    (1000 journeys)
+Day 6    7.00    (1000 journeys)
+Day 7    8.00    (1000 journeys)
+Day 8    8.00    (1000 journeys)
+Day 9    6.00    (1000 journeys)
+Day 10    5.00    (1000 journeys)
+
+Scheduled visits seen in under 5% of journeys. A zero here is a sample result.
+day-10 / pinocchio-1    0   (0.0%)
+day-10 / elf-2    0   (0.0%)
+day-10 / stepsister-3    0   (0.0%)
+day-10 / satyr-4    0   (0.0%)
+day-10 / thumbelina-5    0   (0.0%)
+day-10 / dorothy-6    0   (0.0%)

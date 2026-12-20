@@ -16,6 +16,8 @@ Open **People met** on the evening ledger or the next morning’s paper to see t
 
 ## Content and verification
 
+Open **The Caravan → Campaign workshop** in Unity to preview and stage future day JSON, check story conditions and simulate up to 10,000 journeys at a time. The [workshop guide](development/WORKSHOP.md) explains the checks, estimated orders and seven strategies.
+
 The playable **demo** ends at the Day 2 morning paper. The [ten-day plan](Assets/_TheCaravan/Data/CaravanTenDays.json) stays outside Resources. In Unity, **The Caravan → Check ten-day content** lists the schedules and character profiles still needed. See [campaign authoring](development/ARCHITECTURE.md#ten-day-campaign) for the future release workflow and ending rules.
 
 - [Architecture and authoring guide](development/ARCHITECTURE.md) covers character art, regular traffic, returning visitors, story conditions and save compatibility. Use **The Caravan → Validate campaign** with DayOne open to check references.

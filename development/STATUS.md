@@ -14,6 +14,7 @@ The playable entry point is `Assets/_TheCaravan/Scenes/DayOne.unity`. The origin
 | Milestone 3 | CSV registry, five portrait profiles, four regular order templates, configurable traffic and persistent schedules. |
 | Milestone 4 | People met, persistent lore relationships, return rules, loyalty, villain reputation and conditional visits and headlines. The elderly woman is the first playable lore contact. Automated scenarios exercise later visits. |
 | Milestone 5 | Ten-day progression, normal and dark Day 10 schedules, four endings, separate saves and an Editor content check. Only Day 1 ships in the demo. |
+| Milestone 6 | [Campaign workshop](WORKSHOP.md) for future day imports, narrative checks and repeatable simulations. All tools are Editor-only. |
 | Verification | See TESTS.md and the captured Game views under evidence. |
 
 The slice ends at the Day 2 newspaper. The opening uses the supplied Donkey illustration. The game includes music, ambient sound and interaction cues. The newspaper uses a supplied customer pose. Days 2–10 still need authored visits, artwork, pricing and articles. The Editor simulations exercise progression and endings with borrowed test orders.

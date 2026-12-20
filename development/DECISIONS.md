@@ -68,3 +68,9 @@ Recorded 8 December 2026. Current team instructions and the handoff take priorit
 - Count Poor service from regular and lore visits, including failed or wrong potions and timeouts. Refusal stays neutral. Resolve Scammer after the 21st disappointed customer’s reaction, ahead of debt or loyalty. On Day 10 check actual gold after any purchases. The bank takes 1,400 once on paid endings. No partial collection on repossession.
 - Freeze the chosen Day 10 schedule when the player opens it. Recheck current villain loyalty for the final outcome. An existing alliance can be lost on the last day.
 - Keep prepared ingredients and bottles overnight to avoid discarding paid materials. A prior brew never carries speed credit to another order. Closing text is provisional copy based on the supplied outcomes. Test requests, portraits and balances for Days 2–10 are Editor fixtures only.
+
+## Milestone 6 · Development tools
+
+- Use the established JSON day format and Unity Editor window. Keep the registry CSV and workbook adapter. Future day imports require a valid preview and an explicit staging action. Leave the demo, its resources and player saves untouched.
+- Model unfilled schedules using the flower request, 25 gold for regulars and a configurable lore price of 75 by default. No economic figures from the estimates are production commitments. The seven strategies are test assumptions, described in [WORKSHOP.md](WORKSHOP.md).
+- Keep logical bounds separate from simulated observations. An unobserved ending may be reachable. Unknown earlier drafts weaken flag checks, and the bounded search cannot prove every combination of conditions feasible.

@@ -114,6 +114,8 @@ The active [manifest](../Assets/_TheCaravan/Data/Resources/CaravanCampaign.json)
 
 ### Prepare a day without changing the demo
 
+Use the [Campaign workshop](WORKSHOP.md) to export a template, preview proposed changes, validate dependencies and import the draft. The manual file workflow below uses the same schema.
+
 1. Read the calendar row. Its `resource` gives the filename without the extension. Its `roster` lists the scheduled character IDs in order, including conditional returns. Random passersby are additional.
 2. Stage the new file in `Assets/_TheCaravan/Data` beside the calendar. For example, start `CaravanDay02.json` from [the existing day schema](../Assets/_TheCaravan/Data/Resources/CaravanDayOne.json). Assign a stable, unique day ID and number 2. Provide a distinct visit ID per encounter, profiles, approved orders and dialogue, shop settings and newspaper entries. Update the roster if the writers change the order. Both finales use number 10 with distinct day IDs.
 3. Use the [relationship conditions](#schedule-a-returning-lore-character) for individual branches. A scheduled lore character still needs to qualify. Use a different visit profile for Pinocchio’s donkey appearance while retaining the same character ID.
