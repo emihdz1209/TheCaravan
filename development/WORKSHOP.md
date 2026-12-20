@@ -2,6 +2,8 @@
 
 Open **The Caravan → Campaign workshop** in Unity. This tool runs in the Editor. The demo and its save remain on Day 1. The workshop can run before the team has written all the encounters.
 
+The [current rehearsal](REHEARSAL.md) supplies all scheduled days. Trial orders and postal portraits are applied in memory and reported separately. Validate again with approved profiles, effects and payments before release. The example reports at the bottom predate the staged schedules.
+
 ## Bring in a future day
 
 1. Choose a day or either Day 10 schedule. Select **Export blank day JSON** and save the file outside Assets. The template uses the ordered roster from [the calendar](../Assets/_TheCaravan/Data/CaravanTenDays.json) and the opening day's timer and market settings. Blank dialogue, art and potion fields need author input.

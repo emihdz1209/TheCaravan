@@ -110,6 +110,10 @@ Optional `perfectRows` on a visit lists valid workbook rows with an Element that
 
 ## Ten-day campaign
 
+The [Editor rehearsal](REHEARSAL.md) loads staged schedules through `CaravanDrafts` and applies `CaravanRehearsal.json` in memory. It binds the resulting campaign and save store to a fresh title in that Play session only. Ordinary Play and exported players retain the demo manifest. Replace unresolved effects and prices, add missing profiles and approve the draft writing before using the full release steps.
+
+An optional `secondRequest` permits one reconsideration after declining an encounter. That first choice saves the follow-up without issuing a receipt. Setting `compulsory` removes further refusal and waives the fee and tip after a decree. The Queen has a follow-up, while only the Prince has a decree.
+
 The active [manifest](../Assets/_TheCaravan/Data/Resources/CaravanCampaign.json) has `"mode": "demo"` and loads exactly one day. The morning paper has no next-day button. The session also rejects progression commands in the demo. The [ten-day calendar](../Assets/_TheCaravan/Data/CaravanTenDays.json) lives outside Resources. It describes the scheduled cast, the alternate finale, ending rules and provisional closing text. No simulated orders are shipped.
 
 ### Prepare a day without changing the demo

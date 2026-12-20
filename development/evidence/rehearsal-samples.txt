@@ -1,0 +1,250 @@
+Random   •   1000 journeys   •   seed 42   •   infinite stock
+REHEARSAL   20 provisional orders. 21 postal identities.
+Debt paid   5.1%     Dark Day 10   0.0%     Final dark reputation   0.0%
+Scammer    36   (3.6%)
+Tramp    913   (91.3%)
+Dark Magician    0   (0.0%)
+Magician    51   (5.1%)
+
+Per journey
+Earnings   719.69     Gold before bank   754.69     Loyal villains   0.38
+Discoveries   11.14     Stock shortages   0.00
+Refusals   9.83     Base payments declined   457.90
+
+Customers per opened day
+Day 1    4.00    (1000 journeys)
+Day 2    4.00    (1000 journeys)
+Day 3    5.00    (1000 journeys)
+Day 4    5.00    (1000 journeys)
+Day 5    4.98    (1000 journeys)
+Day 6    6.02    (1000 journeys)
+Day 7    6.04    (1000 journeys)
+Day 8    5.25    (1000 journeys)
+Day 9    5.27    (999 journeys)
+Day 10    3.98    (993 journeys)
+
+Scheduled visits seen in under 5% of journeys. A zero here is a sample result.
+day-10-dark / glass-slipper    0   (0.0%)
+day-10-dark / shore-last    0   (0.0%)
+day-10-dark / pinocchio-donkey    0   (0.0%)
+day-10-dark / d10-elf-thorn    0   (0.0%)
+day-10-dark / oz-home    0   (0.0%)
+
+------------------------------------------------------------
+
+Expert   •   1000 journeys   •   seed 42   •   infinite stock
+REHEARSAL   20 provisional orders. 21 postal identities.
+Debt paid   100.0%     Dark Day 10   100.0%     Final dark reputation   100.0%
+Scammer    0   (0.0%)
+Tramp    0   (0.0%)
+Dark Magician    1000   (100.0%)
+Magician    0   (0.0%)
+
+Per journey
+Earnings   3290.05     Gold before bank   3325.05     Loyal villains   6.00
+Discoveries   14.00     Stock shortages   0.00
+Refusals   0.00     Base payments declined   0.00
+
+Customers per opened day
+Day 1    4.00    (1000 journeys)
+Day 2    4.00    (1000 journeys)
+Day 3    5.00    (1000 journeys)
+Day 4    5.00    (1000 journeys)
+Day 5    6.00    (1000 journeys)
+Day 6    7.00    (1000 journeys)
+Day 7    8.00    (1000 journeys)
+Day 8    8.00    (1000 journeys)
+Day 9    6.00    (1000 journeys)
+Day 10    5.00    (1000 journeys)
+
+Scheduled visits seen in under 5% of journeys. A zero here is a sample result.
+day-10 / pinocchio-donkey    0   (0.0%)
+day-10 / d10-elf-portrait    0   (0.0%)
+day-10 / glass-slipper    0   (0.0%)
+day-10 / d10-satyr-encore    0   (0.0%)
+day-10 / thumbelina-flight    0   (0.0%)
+day-10 / oz-home    0   (0.0%)
+
+------------------------------------------------------------
+
+Ethical   •   1000 journeys   •   seed 42   •   infinite stock
+REHEARSAL   20 provisional orders. 21 postal identities.
+Debt paid   100.0%     Dark Day 10   0.0%     Final dark reputation   0.0%
+Scammer    0   (0.0%)
+Tramp    0   (0.0%)
+Dark Magician    0   (0.0%)
+Magician    1000   (100.0%)
+
+Per journey
+Earnings   1675.05     Gold before bank   1710.05     Loyal villains   0.00
+Discoveries   14.00     Stock shortages   0.00
+Refusals   7.00     Base payments declined   500.00
+
+Customers per opened day
+Day 1    4.00    (1000 journeys)
+Day 2    4.00    (1000 journeys)
+Day 3    5.00    (1000 journeys)
+Day 4    5.00    (1000 journeys)
+Day 5    4.00    (1000 journeys)
+Day 6    5.00    (1000 journeys)
+Day 7    5.00    (1000 journeys)
+Day 8    4.00    (1000 journeys)
+Day 9    5.00    (1000 journeys)
+Day 10    6.00    (1000 journeys)
+
+Scheduled visits seen in under 5% of journeys. A zero here is a sample result.
+day-5 / queen-sleep    0   (0.0%)
+day-5 / casket-return    0   (0.0%)
+day-6 / wolf-return    0   (0.0%)
+day-6 / toad-return    0   (0.0%)
+day-7 / queen-apple    0   (0.0%)
+day-7 / wolf-final    0   (0.0%)
+day-7 / shore-return    0   (0.0%)
+day-8 / spindle-sleep    0   (0.0%)
+day-8 / shore-third    0   (0.0%)
+day-8 / toad-final    0   (0.0%)
+day-8 / casket-final    0   (0.0%)
+day-9 / rose-final    0   (0.0%)
+day-10-dark / glass-slipper    0   (0.0%)
+day-10-dark / shore-last    0   (0.0%)
+day-10-dark / pinocchio-donkey    0   (0.0%)
+day-10-dark / d10-elf-thorn    0   (0.0%)
+day-10-dark / oz-home    0   (0.0%)
+
+------------------------------------------------------------
+
+DarkMagician   •   1000 journeys   •   seed 42   •   infinite stock
+REHEARSAL   20 provisional orders. 21 postal identities.
+Debt paid   100.0%     Dark Day 10   100.0%     Final dark reputation   100.0%
+Scammer    0   (0.0%)
+Tramp    0   (0.0%)
+Dark Magician    1000   (100.0%)
+Magician    0   (0.0%)
+
+Per journey
+Earnings   3225.05     Gold before bank   3260.05     Loyal villains   6.00
+Discoveries   14.00     Stock shortages   0.00
+Refusals   0.00     Base payments declined   0.00
+
+Customers per opened day
+Day 1    4.00    (1000 journeys)
+Day 2    4.00    (1000 journeys)
+Day 3    5.00    (1000 journeys)
+Day 4    5.00    (1000 journeys)
+Day 5    6.00    (1000 journeys)
+Day 6    7.00    (1000 journeys)
+Day 7    8.00    (1000 journeys)
+Day 8    8.00    (1000 journeys)
+Day 9    6.00    (1000 journeys)
+Day 10    5.00    (1000 journeys)
+
+Scheduled visits seen in under 5% of journeys. A zero here is a sample result.
+day-10 / pinocchio-donkey    0   (0.0%)
+day-10 / d10-elf-portrait    0   (0.0%)
+day-10 / glass-slipper    0   (0.0%)
+day-10 / d10-satyr-encore    0   (0.0%)
+day-10 / thumbelina-flight    0   (0.0%)
+day-10 / oz-home    0   (0.0%)
+
+------------------------------------------------------------
+
+Profit   •   1000 journeys   •   seed 42   •   infinite stock
+REHEARSAL   20 provisional orders. 21 postal identities.
+Debt paid   100.0%     Dark Day 10   100.0%     Final dark reputation   100.0%
+Scammer    0   (0.0%)
+Tramp    0   (0.0%)
+Dark Magician    1000   (100.0%)
+Magician    0   (0.0%)
+
+Per journey
+Earnings   3285.05     Gold before bank   3320.05     Loyal villains   6.00
+Discoveries   13.00     Stock shortages   0.00
+Refusals   1.00     Base payments declined   0.00
+
+Customers per opened day
+Day 1    4.00    (1000 journeys)
+Day 2    4.00    (1000 journeys)
+Day 3    5.00    (1000 journeys)
+Day 4    5.00    (1000 journeys)
+Day 5    6.00    (1000 journeys)
+Day 6    7.00    (1000 journeys)
+Day 7    8.00    (1000 journeys)
+Day 8    8.00    (1000 journeys)
+Day 9    6.00    (1000 journeys)
+Day 10    5.00    (1000 journeys)
+
+Scheduled visits seen in under 5% of journeys. A zero here is a sample result.
+day-10 / pinocchio-donkey    0   (0.0%)
+day-10 / d10-elf-portrait    0   (0.0%)
+day-10 / glass-slipper    0   (0.0%)
+day-10 / d10-satyr-encore    0   (0.0%)
+day-10 / thumbelina-flight    0   (0.0%)
+day-10 / oz-home    0   (0.0%)
+
+------------------------------------------------------------
+
+Beginner   •   1000 journeys   •   seed 42   •   infinite stock
+REHEARSAL   20 provisional orders. 21 postal identities.
+Debt paid   20.0%     Dark Day 10   0.0%     Final dark reputation   0.0%
+Scammer    240   (24.0%)
+Tramp    560   (56.0%)
+Dark Magician    0   (0.0%)
+Magician    200   (20.0%)
+
+Per journey
+Earnings   1002.39     Gold before bank   1037.39     Loyal villains   0.03
+Discoveries   12.35     Stock shortages   0.00
+Refusals   0.00     Base payments declined   0.00
+
+Customers per opened day
+Day 1    4.00    (1000 journeys)
+Day 2    4.00    (1000 journeys)
+Day 3    5.00    (1000 journeys)
+Day 4    5.00    (1000 journeys)
+Day 5    5.28    (1000 journeys)
+Day 6    6.31    (1000 journeys)
+Day 7    6.50    (1000 journeys)
+Day 8    5.87    (998 journeys)
+Day 9    5.28    (975 journeys)
+Day 10    4.30    (886 journeys)
+
+Scheduled visits seen in under 5% of journeys. A zero here is a sample result.
+day-10-dark / glass-slipper    0   (0.0%)
+day-10-dark / shore-last    0   (0.0%)
+day-10-dark / pinocchio-donkey    0   (0.0%)
+day-10-dark / d10-elf-thorn    0   (0.0%)
+day-10-dark / oz-home    0   (0.0%)
+
+------------------------------------------------------------
+
+Completionist   •   1000 journeys   •   seed 42   •   infinite stock
+REHEARSAL   20 provisional orders. 21 postal identities.
+Debt paid   100.0%     Dark Day 10   0.0%     Final dark reputation   0.0%
+Scammer    0   (0.0%)
+Tramp    0   (0.0%)
+Dark Magician    0   (0.0%)
+Magician    1000   (100.0%)
+
+Per journey
+Earnings   3150.05     Gold before bank   3185.05     Loyal villains   0.00
+Discoveries   70.17     Stock shortages   0.00
+Refusals   0.00     Base payments declined   0.00
+
+Customers per opened day
+Day 1    4.00    (1000 journeys)
+Day 2    4.00    (1000 journeys)
+Day 3    5.00    (1000 journeys)
+Day 4    5.00    (1000 journeys)
+Day 5    6.00    (1000 journeys)
+Day 6    7.00    (1000 journeys)
+Day 7    8.00    (1000 journeys)
+Day 8    8.00    (1000 journeys)
+Day 9    6.00    (1000 journeys)
+Day 10    6.00    (1000 journeys)
+
+Scheduled visits seen in under 5% of journeys. A zero here is a sample result.
+day-10-dark / glass-slipper    0   (0.0%)
+day-10-dark / shore-last    0   (0.0%)
+day-10-dark / pinocchio-donkey    0   (0.0%)
+day-10-dark / d10-elf-thorn    0   (0.0%)
+day-10-dark / oz-home    0   (0.0%)

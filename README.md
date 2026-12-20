@@ -16,6 +16,8 @@ Open **People met** on the evening ledger or the next morning’s paper to see t
 
 ## Content and verification
 
+**Ten-day Editor rehearsal** — With DayOne open in Edit Mode choose **The Caravan → Play ten-day rehearsal**. Check the title for the rehearsal label. Stop Play Mode to return to the Day 1 demo. The [rehearsal guide](development/REHEARSAL.md) covers the separate save, outstanding artwork, trial formulas and balance findings.
+
 Open **The Caravan → Campaign workshop** in Unity to preview and stage future day JSON, check story conditions and simulate up to 10,000 journeys at a time. The [workshop guide](development/WORKSHOP.md) explains the checks, estimated orders and seven strategies.
 
 The playable **demo** ends at the Day 2 morning paper. The [ten-day plan](Assets/_TheCaravan/Data/CaravanTenDays.json) stays outside Resources. In Unity, **The Caravan → Check ten-day content** lists the schedules and character profiles still needed. See [campaign authoring](development/ARCHITECTURE.md#ten-day-campaign) for the future release workflow and ending rules.

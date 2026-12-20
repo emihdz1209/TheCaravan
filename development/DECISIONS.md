@@ -74,3 +74,10 @@ Recorded 8 December 2026. Current team instructions and the handoff take priorit
 - Use the established JSON day format and Unity Editor window. Keep the registry CSV and workbook adapter. Future day imports require a valid preview and an explicit staging action. Leave the demo, its resources and player saves untouched.
 - Model unfilled schedules using the flower request, 25 gold for regulars and a configurable lore price of 75 by default. No economic figures from the estimates are production commitments. The seven strategies are test assumptions, described in [WORKSHOP.md](WORKSHOP.md).
 - Keep logical bounds separate from simulated observations. An unobserved ending may be reachable. Unknown earlier drafts weaken flag checks, and the bounded search cannot prove every combination of conditions feasible.
+
+## Milestone 7 · Staged story
+
+- Preserve the live Day 1 scene, manifest, save path, recipes and artwork. A separate menu starts the ten-day rehearsal in the Editor. Its store lives in Library. The staged JSON stays outside Resources.
+- Use the existing roster and the main document's day-by-day beats. Short scroll adaptations, reused regular requests, follow-ups and newspaper combinations are for review. Twenty trial bindings and the missing portraits are listed in the [rehearsal guide](REHEARSAL.md). The rehearsal never redefines the workbook’s Wisdom, Storm or heart-related effects.
+- The first decline to the Queen’s last order or the Prince’s order is a prompt, with no relationship credit until final settlement. The Queen takes a second refusal. The Prince enforces unpaid service. Timeout and incorrect service still apply.
+- The source's refund table includes the payment being returned. Record a matching payment and refund and charge only the additional fee on a bad brew. The 21st Poor service still controls early arrest. No new insolvency trigger or threshold was introduced.

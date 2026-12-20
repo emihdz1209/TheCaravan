@@ -131,3 +131,13 @@ Unity 6000.4.4f1 compiled the Editor scripts. The workshop opened with a valid r
 - Verified deterministic seed replay and finite stock shortages across seven strategies. [Four sample reports](evidence/workshop-samples.txt) each cover 1,000 journeys at seed 42 with infinite stock. The ten unauthored schedules use estimated orders and 75-gold lore payments. These samples exercise the rules and do not predict player outcomes.
 - Campaign validation and all model checks passed. **RegularRoute** completed five deliveries, restored the two randomized orders and reached the demo newspaper with 170 gold and no next-day control. The original paused newspaper was restored. Exiting Play Mode triggered the existing version 5 to 6 autosave migration. A field comparison with the backup confirmed identical gameplay data.
 - All new code is under `Scripts/Editor`. No change to the live manifest, scenes, artwork or player build was required.
+
+## Milestone 7 · Staged ten-day campaign
+
+Unity 6000.4.4f1 compiled the changes. The existing model and workshop checks passed. **The Caravan → Verify staged campaign** reached all four outcomes in 185 transactions across four fresh journeys with no balance overrides. It also checked the 21st Poor service, the Queen's saved second request, the Prince's unpaid order, the Huntsman’s payment and refund, Dorothy’s eligibility and saved endings.
+
+- The Editor menu launched the labeled rehearsal title. [Day 2 order by post](evidence/rehearsal-letter.png). Both UI tests used isolated temporary files with the real staged schedules and trial bindings. Run each from a fresh Play session via `development/VerifyDayOneUI.cs`.
+- **DarkRehearsal** completed 58 visits and paid the debt with 1,925 gold left. The staged request, reaction and article body text fit the available boxes at 1280 × 720. A second run with an extra passerby completed 59 visits with 1,950 gold remaining.
+- **NormalRehearsal** declined villains, exercised the royal decree and finished with 48 visits and 300 gold remaining. Both routes reached Dorothy and resumed through the newspaper and final screen.
+- **RegularRoute** and **ServiceRoute** checked the Day 1 boundary, repeatable orders, 65 strings, brewing, both newspaper branches and the original ledger. [Seven simulation reports](evidence/rehearsal-samples.txt) compare the staged schedules under different strategies.
+- Windows demo build `build_72d346a5edfe` succeeded with zero errors and warnings. Packaged resources contained the demo selection and Day 1. Checks for the full calendar, overlay, Day 2 and dark schedule, Huntsman, Prince and Dorothy visit IDs were negative. The player package was inspected without launching it. The original newspaper was restored in paused Play Mode.
