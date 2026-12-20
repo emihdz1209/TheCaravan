@@ -17,6 +17,8 @@ internal sealed class CaravanDrafts
     internal readonly CaravanDay[] Days;
     internal readonly CaravanCatalog Catalog;
     internal readonly HashSet<int> Estimates = new HashSet<int>();
+    internal readonly HashSet<string> Letters = new HashSet<string>();
+    internal readonly HashSet<string> Trials = new HashSet<string>();
     readonly HashSet<string> art;
     public readonly List<string> Notes = new List<string>();
     public bool Invalid => Notes.Any(n => n.StartsWith("ERROR "));
@@ -26,6 +28,7 @@ internal sealed class CaravanDrafts
     {
         Demo = CaravanContent.Load();
         Catalog = JsonUtility.FromJson<CaravanCatalog>(Resources.Load<TextAsset>("CaravanRecipes").text);
+        if (!CaravanContent.FullCampaign) Demo = CaravanRehearsal.AddPost(Demo, Catalog);
         Plan = CaravanCampaignReadiness.Plan();
         Slots = Plan.days.Append(Plan.darkFinale).ToArray();
         Days = new CaravanDay[Slots.Length];
@@ -139,6 +142,7 @@ internal sealed class CaravanDrafts
                 else
                 {
                     Days[i] = Parse(source);
+                    if (i > 0 && !CaravanContent.FullCampaign) CaravanRehearsal.Prepare(this, Days[i]);
                     CheckDay(i);
                 }
             }
@@ -191,6 +195,7 @@ internal sealed class CaravanDrafts
         return (Invalid ? "Review errors before importing or simulating." : "Content checks passed.") +
             "\n" + Demo.Registry.Characters.Count + " identities   •   " + Catalog.recipes.Length + " formulas\n" +
             (Estimates.Count == 0 ? "All schedules supplied." : "Estimated schedules   " + missing) +
+            (Letters.Count + Trials.Count == 0 ? "" : $"\nRehearsal only   {Letters.Count} postal identities, {Trials.Count} trial orders.\n") +
             "\n\n" + string.Join("\n", Notes);
     }
 }

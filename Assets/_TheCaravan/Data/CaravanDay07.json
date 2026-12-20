@@ -1,0 +1,242 @@
+{
+  "id": "day-7",
+  "number": 7,
+  "restockPrice": 2,
+  "timeLimit": 60,
+  "tipThreshold": 30,
+  "customers": [
+    {
+      "id": "d7-satyr-encore",
+      "characterId": "satyr",
+      "profileId": "satyr-traveller",
+      "background": "forest_morning",
+      "price": 25,
+      "request": "Bring back my lost voice",
+      "acceptedEffect": "Restore lost voice",
+      "dialogue": [
+        "Apprentice  ·  The satyr hands me a scrap of sheet music. There’s a note on the back.",
+        "Satyr’s note  ·  Three encores last night. No voice this morning. Please bring it back!"
+      ],
+      "success": "A clear note rings through the caravan. “One more verse?”",
+      "wrong": "The satyr mouths a silent complaint and points to their throat.",
+      "failure": "The satyr shakes the empty bottle. It makes more noise than they can.",
+      "refusal": "The satyr folds up the music and bows.",
+      "timeout": "A distant drum calls the satyr back to rehearsal.",
+      "fine": 10,
+      "payBeforeTest": true
+    },
+    {
+      "id": "mermaid-song",
+      "characterId": "little-mermaid",
+      "request": "Restore a stolen voice",
+      "acceptedEffect": "Restore lost voice",
+      "price": 50,
+      "fine": 25,
+      "tip": 5,
+      "dialogue": [
+        "The Mermaid points to her throat, then draws a stave in the sand. Prof. Glossaric supplies the missing words for her."
+      ],
+      "success": "She tries a single note. The gulls go quiet. Then she sings the whole song.",
+      "wrong": "She mouths the first word twice. No sound comes. She turns back to the sea.",
+      "failure": "She mouths the first word twice. No sound comes. She turns back to the sea.",
+      "refusal": "The tide washes the music away before she can finish writing.",
+      "timeout": "The hourglass empties. The tide washes the music away before she can finish writing.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "mermaid.voice"
+          ]
+        }
+      ],
+      "background": "forest_day",
+      "payBeforeTest": true
+    },
+    {
+      "id": "d7-elf-portrait",
+      "characterId": "elf",
+      "profileId": "elf-traveller",
+      "background": "forest_day",
+      "price": 25,
+      "request": "Make me beautiful for my portrait",
+      "acceptedEffect": "Beauty",
+      "dialogue": [
+        "Elf  ·  My portrait goes up in the guildhall today. Between two of the loveliest elves alive.",
+        "Elf  ·  Could you lend me a little beauty before the painter arrives?"
+      ],
+      "success": "The elf admires a reflection in a spoon. “Perhaps they’ll put me in the middle!”",
+      "wrong": "“I see a difference. I’m not sure the painter will thank you.”",
+      "failure": "“That’s exactly the same face I brought in.”",
+      "refusal": "“Perhaps a very fine hat will do.”",
+      "timeout": "The painter arrives. The elf goes to sit for the portrait.",
+      "fine": 10,
+      "payBeforeTest": true
+    },
+    {
+      "id": "d7-giant-encore",
+      "characterId": "giant",
+      "background": "forest_day",
+      "price": 25,
+      "request": "Bring back my lost voice",
+      "acceptedEffect": "Restore lost voice",
+      "dialogue": [
+        "Apprentice  ·  The giant hands me a scrap of sheet music. There’s a note on the back.",
+        "Giant’s note  ·  Three encores last night. No voice this morning. Please bring it back!"
+      ],
+      "success": "A clear note rings through the caravan. “One more verse?”",
+      "wrong": "The giant mouths a silent complaint and points to their throat.",
+      "failure": "The giant shakes the empty bottle. It makes more noise than they can.",
+      "refusal": "The giant folds up the music and bows.",
+      "timeout": "A distant drum calls the giant back to rehearsal.",
+      "fine": 10,
+      "payBeforeTest": true
+    },
+    {
+      "id": "queen-apple",
+      "characterId": "evil-queen",
+      "request": "Send the princess into a deep sleep",
+      "acceptedEffect": "Sleeping Potion",
+      "price": 100,
+      "fine": 100,
+      "tip": 5,
+      "dialogue": [
+        "The peddler returns with a single red apple. This time, she says, the sleeper must stay asleep even when the dwarfs call her name."
+      ],
+      "success": "She turns the apple until its reddest side catches the light, then slips it into her basket.",
+      "wrong": "The sleeper wakes. The peddler returns demanding her money and calls you a scammer.",
+      "failure": "The sleeper wakes. The peddler returns demanding her money and calls you a scammer.",
+      "refusal": "She smiles. You chose this, she says, and leaves laughing.",
+      "timeout": "The hourglass empties. She smiles. You chose this, she says, and leaves laughing.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "queen.apple"
+          ]
+        }
+      ],
+      "secondRequest": "The peddler mentions a rumour about an illegal potion shop. Are you quite certain you want to turn her away?",
+      "background": "forest_day",
+      "payBeforeTest": true
+    },
+    {
+      "id": "wolf-final",
+      "characterId": "bad-wolf",
+      "request": "One more change into a grandmother",
+      "acceptedEffect": "",
+      "price": -1,
+      "fine": 100,
+      "tip": 5,
+      "dialogue": [
+        "The Wolf wants one last transformation. A pair of spectacles is all that remains of his costume."
+      ],
+      "success": "He peers at the Donkey over the spectacles. The Book closes the shutters.",
+      "wrong": "A tail gives the game away. He vanishes into the trees.",
+      "failure": "A tail gives the game away. He vanishes into the trees.",
+      "refusal": "He bares his teeth. The Book bares its brass corners.",
+      "timeout": "The hourglass empties. He bares his teeth. The Book bares its brass corners.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "wolf.final"
+          ]
+        }
+      ],
+      "background": "forest_afternoon",
+      "payBeforeTest": true
+    },
+    {
+      "id": "shore-return",
+      "characterId": "sea-witch",
+      "request": "Let me walk ashore in human form again",
+      "acceptedEffect": "",
+      "price": -1,
+      "fine": 100,
+      "tip": 5,
+      "dialogue": [
+        "The Witch sends back a pair of dancing shoes. She wants to walk up the palace steps again."
+      ],
+      "success": "The shoes leave two neat prints in the sand.",
+      "wrong": "A long wet trail leads from the palace to the till.",
+      "failure": "A long wet trail leads from the palace to the till.",
+      "refusal": "A wave carries the shoes away.",
+      "timeout": "The hourglass empties. A wave carries the shoes away.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "sea.return"
+          ]
+        }
+      ],
+      "background": "forest_afternoon",
+      "payBeforeTest": true
+    },
+    {
+      "id": "rose-test",
+      "characterId": "maleficent",
+      "request": "Give a rose the power to induce sleep",
+      "acceptedEffect": "",
+      "price": -1,
+      "fine": 100,
+      "tip": 5,
+      "dialogue": [
+        "A visitor from the rose kingdom sends a single thorn. She wants to see whether a prick can put someone to sleep."
+      ],
+      "success": "A beetle curls up beside the thorn. She asks how long it will sleep.",
+      "wrong": "The beetle flies off with the thorn. A demand for repayment follows.",
+      "failure": "The beetle flies off with the thorn. A demand for repayment follows.",
+      "refusal": "The rose disappears in a cloud of thorns.",
+      "timeout": "The hourglass empties. The rose disappears in a cloud of thorns.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "rose.test"
+          ]
+        }
+      ],
+      "background": "forest_night",
+      "payBeforeTest": true
+    }
+  ],
+  "news": [
+    {
+      "when": {
+        "all": [
+          "mermaid.voice",
+          "queen.apple"
+        ]
+      },
+      "headline": "A voice at the altar",
+      "body": "The Mermaid sang her vows to the prince. The Queen faces trial for poisoning the princess, who has awakened.",
+      "art": "Shell"
+    },
+    {
+      "when": {
+        "all": [
+          "mermaid.voice"
+        ]
+      },
+      "headline": "A voice at the altar",
+      "body": "The Mermaid sang her vows to the prince. The Queen faces trial over a dagger. The princess is safe.",
+      "art": "Shell"
+    },
+    {
+      "when": {
+        "all": [
+          "queen.apple"
+        ]
+      },
+      "headline": "Sea Witch weds prince",
+      "body": "A silent figure was seen returning to the sea. The Queen faces trial for poisoning the princess, who has awakened.",
+      "art": "Shell"
+    },
+    {
+      "headline": "Sea Witch weds prince",
+      "body": "A silent figure was seen returning to the sea. The Queen faces trial over a dagger. The princess is safe.",
+      "art": "Shell"
+    }
+  ]
+}

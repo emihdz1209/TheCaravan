@@ -33,6 +33,7 @@ public class CaravanSession
     public bool TutorialActive => lesson.Active;
     public bool HasBrewIngredients => !string.IsNullOrEmpty(State.effect) && !string.IsNullOrEmpty(State.target);
     public bool CanServe => State.phase == "accepted" && State.bottledRow != 0;
+    public bool UnderDecree => State.reconsidering && Customer.compulsory;
     public bool CanBrew => State.phase is "accepted" or "waiting";
     bool CanSelect => CanBrew && State.brewedRow == 0 && State.bottledRow == 0;
 
@@ -145,8 +146,18 @@ public class CaravanSession
 
     public void Refuse()
     {
-        if (State.phase is "accepted" or "requested")
-            Commit(CaravanOrders.Resolve(State, day, Customer, "refused"));
+        if (State.phase is not ("accepted" or "requested") || UnderDecree || TutorialActive) return;
+        if (!State.reconsidering && !string.IsNullOrWhiteSpace(Customer.secondRequest))
+        {
+            State.reconsidering = true;
+            State.phase = "requested";
+            State.view = "counter";
+            State.remaining = 0;
+            State.fastBrew = false;
+            Save();
+            return;
+        }
+        Commit(CaravanOrders.Resolve(State, day, Customer, "refused"));
     }
 
     public bool SetInfiniteIngredients(bool enabled) => Commit(inventory.SetInfinite(enabled));

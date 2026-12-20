@@ -106,7 +106,23 @@ internal sealed class CaravanSimulation
                 game.Serve();
             }
         }
-        if (decline) { refused++; forgone += order.price; game.Refuse(); }
+        if (decline)
+        {
+            game.Refuse();
+            if (game.UnderDecree)
+            {
+                game.Accept();
+                var recipe = choices[order.acceptedEffect].FirstOrDefault(r => Available(game, r));
+                if (recipe == null) game.Tick(game.State.remaining + 1);
+                else { Make(game, recipe, order.requireTemporary); game.Serve(); }
+            }
+            else
+            {
+                if (game.State.phase == "requested") game.Refuse();
+                refused++;
+                forgone += order.price;
+            }
+        }
         if (game.State.phase != "reaction") throw new InvalidOperationException("Unsettled order " + key);
         game.Advance();
     }
@@ -153,6 +169,7 @@ internal sealed class CaravanSimulation
         text.AppendLine($"{strategy}   •   {Runs} journeys   •   seed {seed}   •   {(finite ? "finite, no restocking" : "infinite stock")}");
         if (data.Estimates.Count > 0)
             text.AppendLine($"TEST ESTIMATES   {data.Estimates.Count} schedules use the flower order. Regular 25, lore {estimatePrice} gold. No added random visitors on estimated days.");
+        if (data.Trials.Count > 0) text.AppendLine($"REHEARSAL   {data.Trials.Count} provisional orders. {data.Letters.Count} postal identities.");
         text.AppendLine($"Debt paid   {Rate(endings[2]+endings[3])}     Dark Day 10   {Rate(darkSchedule)}     Final dark reputation   {Rate(dark)}");
         foreach (var ending in data.Plan.endings)
             text.AppendLine($"{ending.title}    {endings[ending.stars]}   ({Rate(endings[ending.stars])})");

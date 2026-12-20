@@ -1,0 +1,144 @@
+{
+  "id": "day-10-dark",
+  "number": 10,
+  "restockPrice": 2,
+  "timeLimit": 60,
+  "tipThreshold": 30,
+  "customers": [
+    {
+      "id": "glass-slipper",
+      "characterId": "stepsister",
+      "request": "Make me beautiful for the fitting",
+      "acceptedEffect": "Beauty",
+      "price": 50,
+      "fine": 25,
+      "tip": 5,
+      "dialogue": [
+        "A stepsister waits for the glass slipper to reach her street. She hopes someone will fall in love with her before they look at her feet."
+      ],
+      "success": "She practises a curtsy in the window and hurries home.",
+      "wrong": "She peers into the window and calls you a fraud.",
+      "failure": "She peers into the window and calls you a fraud.",
+      "refusal": "She nods and walks away, wiping her cheeks.",
+      "timeout": "The hourglass empties. She nods and walks away, wiping her cheeks.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "slipper.beauty"
+          ]
+        }
+      ],
+      "background": "forest_morning",
+      "payBeforeTest": true
+    },
+    {
+      "id": "shore-last",
+      "characterId": "sea-witch",
+      "request": "One final walk on human feet",
+      "acceptedEffect": "",
+      "price": -1,
+      "fine": 100,
+      "tip": 5,
+      "dialogue": [
+        "The Witch sends her dancing shoes one last time. The tide is already turning."
+      ],
+      "success": "A pair of footprints follows the water’s edge.",
+      "wrong": "The shoes wash up empty, along with a bill.",
+      "failure": "The shoes wash up empty, along with a bill.",
+      "refusal": "The sea takes back the shoes.",
+      "timeout": "The hourglass empties. The sea takes back the shoes.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "sea.last"
+          ]
+        }
+      ],
+      "background": "forest_day",
+      "payBeforeTest": true
+    },
+    {
+      "id": "pinocchio-donkey",
+      "characterId": "pinocchio",
+      "request": "Change me from a donkey back into a boy",
+      "acceptedEffect": "",
+      "price": 50,
+      "fine": 25,
+      "tip": 5,
+      "dialogue": [
+        "A donkey scratches his name in the dust. Pinocchio wants to go home to his papa. This time he will really go to school."
+      ],
+      "success": "The boy picks up his satchel. He takes three steps towards school before looking back.",
+      "wrong": "Two long ears droop. He wipes his eyes on the satchel.",
+      "failure": "Two long ears droop. He wipes his eyes on the satchel.",
+      "refusal": "He turns down the road, his schoolbooks bumping against his flank.",
+      "timeout": "The hourglass empties. He turns down the road, his schoolbooks bumping against his flank.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "pinocchio.home"
+          ]
+        }
+      ],
+      "background": "forest_day",
+      "payBeforeTest": true
+    },
+    {
+      "id": "d10-elf-thorn",
+      "characterId": "elf",
+      "profileId": "elf-traveller",
+      "background": "forest_afternoon",
+      "price": 25,
+      "request": "Heal my scratched hands",
+      "acceptedEffect": "Healing",
+      "dialogue": [
+        "Elf  ·  The blackberries were splendid. The brambles had other ideas.",
+        "Elf  ·  Could you mend these scratches? I still have six baskets to fill."
+      ],
+      "success": "The scratches close. “Excellent! This time I’m bringing gloves.”",
+      "wrong": "“That’s quite a trick. My hands still sting, though.”",
+      "failure": "“I think the berries had more magic in them.”",
+      "refusal": "“A bandage will have to do.”",
+      "timeout": "The berry picker hears a whistle and hurries back to the hedge.",
+      "fine": 10,
+      "payBeforeTest": true
+    },
+    {
+      "id": "oz-home",
+      "characterId": "dorothy",
+      "request": "Call a twister to carry us home",
+      "acceptedEffect": "",
+      "price": 125,
+      "fine": 150,
+      "tip": 5,
+      "dialogue": [
+        "A girl with a little dog has come from Oz. A storm brought their house here. She wants a wind strong enough to carry them back to Kansas."
+      ],
+      "success": "The house lifts. A small hand waves from the window until it disappears into the clouds.",
+      "wrong": "The house stays put. She demands a refund while the dog barks at the sky.",
+      "failure": "The house stays put. She demands a refund while the dog barks at the sky.",
+      "refusal": "She gathers up her dog. Perhaps the Wizard can help after all.",
+      "timeout": "The hourglass empties. She gathers up her dog. Perhaps the Wizard can help after all.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "oz.home"
+          ]
+        }
+      ],
+      "background": "forest_night",
+      "payBeforeTest": true
+    }
+  ],
+  "news": [
+    {
+      "headline": "The bank calls",
+      "art": "money (coins)",
+      "body": "Papa Bear has come to collect the debt."
+    }
+  ]
+}

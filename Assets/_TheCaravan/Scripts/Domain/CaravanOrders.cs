@@ -28,8 +28,11 @@ internal static class CaravanOrders
             if (outcome == "correct")
             {
                 state.satisfied++;
-                receipt.payment = visit.price;
-                receipt.tip = state.remaining >= day.tipThreshold ? visit.tip : 0;
+                if (!visit.compulsory || !state.reconsidering)
+                {
+                    receipt.payment = visit.price;
+                    receipt.tip = state.remaining >= day.tipThreshold ? visit.tip : 0;
+                }
             }
             else
             {

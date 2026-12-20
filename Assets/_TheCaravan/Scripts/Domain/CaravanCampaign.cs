@@ -118,6 +118,8 @@ public sealed class CaravanCampaign
 
     void ValidateVisit(CaravanEncounter visit)
     {
+        if (visit.compulsory && string.IsNullOrWhiteSpace(visit.secondRequest))
+            throw new ArgumentException("Compulsory return requires an explanation on " + visit.id);
         Registry.Profile(visit);
         visit.when?.Validate(Registry);
         if (visit.dialogue == null || visit.dialogue.Length == 0 || visit.dialogue.Any(string.IsNullOrWhiteSpace) ||

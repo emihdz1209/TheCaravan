@@ -1,0 +1,110 @@
+{
+  "id": "day-2",
+  "number": 2,
+  "restockPrice": 2,
+  "timeLimit": 60,
+  "tipThreshold": 30,
+  "customers": [
+    {
+      "id": "d2-fairy-encore",
+      "characterId": "fairy",
+      "background": "forest_morning",
+      "price": 25,
+      "request": "Bring back my lost voice",
+      "acceptedEffect": "Restore lost voice",
+      "dialogue": [
+        "Apprentice  ·  The fairy hands me a scrap of sheet music. There’s a note on the back.",
+        "Fairy’s note  ·  Three encores last night. No voice this morning. Please bring it back!"
+      ],
+      "success": "A clear note rings through the caravan. “One more verse?”",
+      "wrong": "The fairy mouths a silent complaint and points to their throat.",
+      "failure": "The fairy shakes the empty bottle. It makes more noise than they can.",
+      "refusal": "The fairy folds up the music and bows.",
+      "timeout": "A distant drum calls the fairy back to rehearsal.",
+      "fine": 10,
+      "payBeforeTest": true
+    },
+    {
+      "id": "d2-giant-thorn",
+      "characterId": "giant",
+      "background": "forest_day",
+      "price": 25,
+      "request": "Heal my scratched hands",
+      "acceptedEffect": "Healing",
+      "dialogue": [
+        "Giant  ·  The blackberries were splendid. The brambles had other ideas.",
+        "Giant  ·  Could you mend these scratches? I still have six baskets to fill."
+      ],
+      "success": "The scratches close. “Excellent! This time I’m bringing gloves.”",
+      "wrong": "“That’s quite a trick. My hands still sting, though.”",
+      "failure": "“I think the berries had more magic in them.”",
+      "refusal": "“A bandage will have to do.”",
+      "timeout": "The berry picker hears a whistle and hurries back to the hedge.",
+      "fine": 10,
+      "payBeforeTest": true
+    },
+    {
+      "id": "d2-goblin-riddle",
+      "characterId": "goblin",
+      "background": "forest_day",
+      "price": 25,
+      "request": "Sharpen my wits",
+      "acceptedEffect": "Intelligence",
+      "dialogue": [
+        "Goblin  ·  A troll charges a riddle to cross his bridge. I’ve been on this bank since breakfast.",
+        "Goblin  ·  Anything to make me a little cleverer?"
+      ],
+      "success": "“A candle! Of course!” The goblin runs for the bridge, laughing.",
+      "wrong": "“Lovely. I’m still going to have to swim.”",
+      "failure": "“I can think of one fool who nearly paid for water.”",
+      "refusal": "“Then I’ll try the ferry.”",
+      "timeout": "The goblin rolls up their trousers and heads for the river.",
+      "fine": 10,
+      "payBeforeTest": true
+    },
+    {
+      "id": "huntsman-proof",
+      "characterId": "huntsman",
+      "request": "Disguise an object as a heart",
+      "acceptedEffect": "",
+      "price": 50,
+      "fine": 25,
+      "tip": 5,
+      "dialogue": [
+        "The Huntsman lays a little casket on the counter. The Queen wants proof. He would rather give her something that only looks like proof."
+      ],
+      "success": "He shuts the casket. For once, he says, he envies his brother’s honest trade.",
+      "wrong": "The object looks just as it did. He snatches up the casket and asks for his money back.",
+      "failure": "The object looks just as it did. He snatches up the casket and asks for his money back.",
+      "refusal": "He nods. Perhaps, he says, an animal will do.",
+      "timeout": "The hourglass empties. He nods. Perhaps, he says, an animal will do.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "huntsman.casket"
+          ]
+        }
+      ],
+      "background": "forest_night",
+      "payBeforeTest": true
+    }
+  ],
+  "news": [
+    {
+      "when": {
+        "all": [
+          "huntsman.casket"
+        ]
+      },
+      "headline": "Court reports princess dead",
+      "body": "The Queen appeared in mourning. Her only proof was a little casket delivered by the royal Huntsman.",
+      "art": "Pearl"
+    },
+    {
+      "headline": "Huntsman missing",
+      "body": "His twin brother is searching the forest. The Queen’s household has declined to answer questions.",
+      "art": "Pearl"
+    }
+  ]
+}

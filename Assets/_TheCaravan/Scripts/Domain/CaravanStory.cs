@@ -67,6 +67,8 @@ public class CaravanEncounter
     }
     public int[] perfectRows;
     public bool requireTemporary, payBeforeTest;
+    public string secondRequest;
+    public bool compulsory;
     public int price, fine, tip;
     public string[] dialogue;
     public string success, wrong, failure, refusal, timeout;

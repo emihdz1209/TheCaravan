@@ -1,0 +1,194 @@
+{
+  "id": "day-5",
+  "number": 5,
+  "restockPrice": 2,
+  "timeLimit": 60,
+  "tipThreshold": 30,
+  "customers": [
+    {
+      "id": "red-basket",
+      "characterId": "red-riding-hood",
+      "request": "Help my sick grandmother recover",
+      "acceptedEffect": "Healing",
+      "price": 50,
+      "fine": 25,
+      "tip": 5,
+      "dialogue": [
+        "A girl in a red hood sets down a basket. Her mother told her to keep to the path, but Granny needs something stronger than cake."
+      ],
+      "success": "She tucks the bottle under the napkin and recites the directions all the way to the trees.",
+      "wrong": "Granny is still sick. The girl comes back with the untouched cake and demands a refund.",
+      "failure": "Granny is still sick. The girl comes back with the untouched cake and demands a refund.",
+      "refusal": "She grips the basket with both hands and hurries down the path.",
+      "timeout": "The hourglass empties. She grips the basket with both hands and hurries down the path.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "red.medicine"
+          ]
+        }
+      ],
+      "background": "forest_morning",
+      "payBeforeTest": true
+    },
+    {
+      "id": "d5-goblin-encore",
+      "characterId": "goblin",
+      "background": "forest_day",
+      "price": 25,
+      "request": "Bring back my lost voice",
+      "acceptedEffect": "Restore lost voice",
+      "dialogue": [
+        "Apprentice  ·  The goblin hands me a scrap of sheet music. There’s a note on the back.",
+        "Goblin’s note  ·  Three encores last night. No voice this morning. Please bring it back!"
+      ],
+      "success": "A clear note rings through the caravan. “One more verse?”",
+      "wrong": "The goblin mouths a silent complaint and points to their throat.",
+      "failure": "The goblin shakes the empty bottle. It makes more noise than they can.",
+      "refusal": "The goblin folds up the music and bows.",
+      "timeout": "A distant drum calls the goblin back to rehearsal.",
+      "fine": 10,
+      "payBeforeTest": true
+    },
+    {
+      "id": "wolf-granny",
+      "characterId": "bad-wolf",
+      "request": "Give me a grandmother’s shape",
+      "acceptedEffect": "Shapeshifting",
+      "price": 100,
+      "fine": 100,
+      "tip": 5,
+      "dialogue": [
+        "The Wolf has a nightcap and a pair of spectacles. What he lacks, he explains, is the right body to wear them."
+      ],
+      "success": "A grandmother bares a splendid set of teeth. She asks if you intend to keep the Donkey.",
+      "wrong": "The ears stick through the nightcap. He lunges at the counter and bolts.",
+      "failure": "The ears stick through the nightcap. He lunges at the counter and bolts.",
+      "refusal": "He snatches his spectacles back and disappears among the trees.",
+      "timeout": "The hourglass empties. He snatches his spectacles back and disappears among the trees.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "wolf.granny"
+          ]
+        }
+      ],
+      "background": "forest_day",
+      "payBeforeTest": true
+    },
+    {
+      "id": "d5-elf-thorn",
+      "characterId": "elf",
+      "profileId": "elf-traveller",
+      "background": "forest_day",
+      "price": 25,
+      "request": "Heal my scratched hands",
+      "acceptedEffect": "Healing",
+      "dialogue": [
+        "Elf  ·  The blackberries were splendid. The brambles had other ideas.",
+        "Elf  ·  Could you mend these scratches? I still have six baskets to fill."
+      ],
+      "success": "The scratches close. “Excellent! This time I’m bringing gloves.”",
+      "wrong": "“That’s quite a trick. My hands still sting, though.”",
+      "failure": "“I think the berries had more magic in them.”",
+      "refusal": "“A bandage will have to do.”",
+      "timeout": "The berry picker hears a whistle and hurries back to the hedge.",
+      "fine": 10,
+      "payBeforeTest": true
+    },
+    {
+      "id": "queen-sleep",
+      "characterId": "evil-queen",
+      "request": "Steep a gift in a deep sleep",
+      "acceptedEffect": "Sleeping Potion",
+      "price": 75,
+      "fine": 50,
+      "tip": 5,
+      "dialogue": [
+        "The peddler has another present to deliver. This time she wants its owner to fall asleep before she can call for help."
+      ],
+      "success": "A single drop sends a fly to sleep. The peddler wraps the parcel in black silk.",
+      "wrong": "The fly walks straight across the drop. She holds out her hand for a refund.",
+      "failure": "The fly walks straight across the drop. She holds out her hand for a refund.",
+      "refusal": "What a shame, she says. Her smile disappears before she turns away.",
+      "timeout": "The hourglass empties. What a shame, she says. Her smile disappears before she turns away.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "queen.sleep"
+          ]
+        }
+      ],
+      "background": "forest_afternoon",
+      "payBeforeTest": true
+    },
+    {
+      "id": "casket-return",
+      "characterId": "huntsman",
+      "request": "Hide the likeness of another object",
+      "acceptedEffect": "",
+      "price": -1,
+      "fine": 25,
+      "tip": 5,
+      "dialogue": [
+        "The Huntsman returns with the casket. The Queen has asked to inspect its contents again."
+      ],
+      "success": "He checks the disguise twice before closing the lid.",
+      "wrong": "The disguise slips as he lifts the lid. He asks for his money back.",
+      "failure": "The disguise slips as he lifts the lid. He asks for his money back.",
+      "refusal": "He shuts the clasp. He will have to face the Queen alone.",
+      "timeout": "The hourglass empties. He shuts the clasp. He will have to face the Queen alone.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "hunter.return"
+          ]
+        }
+      ],
+      "background": "forest_night",
+      "payBeforeTest": true
+    }
+  ],
+  "news": [
+    {
+      "when": {
+        "all": [
+          "wolf.granny",
+          "red.medicine"
+        ]
+      },
+      "headline": "Grandmother arrested",
+      "body": "Witnesses insist they saw Grandmother herself devour a child. A nightcap was found at the scene. Granny had recovered just that morning.",
+      "art": "Rosemary"
+    },
+    {
+      "when": {
+        "all": [
+          "wolf.granny"
+        ]
+      },
+      "headline": "Grandmother arrested",
+      "body": "Witnesses insist they saw Grandmother herself devour a child. A nightcap was found at the scene. The family reports that Granny never recovered.",
+      "art": "Rosemary"
+    },
+    {
+      "when": {
+        "all": [
+          "red.medicine"
+        ]
+      },
+      "headline": "Hunter rescues child",
+      "body": "A wolf in a nightcap was caught at the cottage. A hunter brought the girl out alive. Granny had recovered just that morning.",
+      "art": "Rosemary"
+    },
+    {
+      "headline": "Hunter rescues child",
+      "body": "A wolf in a nightcap was caught at the cottage. A hunter brought the girl out alive. The family reports that Granny never recovered.",
+      "art": "Rosemary"
+    }
+  ]
+}

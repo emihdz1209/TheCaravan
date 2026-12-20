@@ -1,0 +1,124 @@
+{
+  "patches": [
+    {
+      "id": "huntsman-proof",
+      "row": 16,
+      "price": 0,
+      "reason": "Test appearance only. No real heart is created."
+    },
+    {
+      "id": "pinocchio-puppet",
+      "row": 2,
+      "price": 0,
+      "reason": "Test physical transformation only. The workbook does not create life."
+    },
+    {
+      "id": "queen-laces",
+      "row": 4,
+      "price": 0,
+      "reason": "Test the requested physical change with Morph Object. No clothing curse is defined."
+    },
+    {
+      "id": "casket-return",
+      "row": 16,
+      "price": 50,
+      "reason": "Rehearsal return using the corresponding base request and payment."
+    },
+    {
+      "id": "sea-shore",
+      "row": 2,
+      "price": 0,
+      "reason": "Test physical transformation only. The workbook does not create life."
+    },
+    {
+      "id": "pumpkin-coach",
+      "row": 4,
+      "price": 0,
+      "reason": "Test the requested physical change with Morph Object. No clothing curse is defined."
+    },
+    {
+      "id": "wolf-return",
+      "row": 2,
+      "price": 100,
+      "reason": "Rehearsal return using the corresponding base request and payment."
+    },
+    {
+      "id": "toad-return",
+      "row": 86,
+      "price": 50,
+      "reason": "Rehearsal return using the corresponding base request and payment."
+    },
+    {
+      "id": "wolf-final",
+      "row": 2,
+      "price": 100,
+      "reason": "Rehearsal return using the corresponding base request and payment."
+    },
+    {
+      "id": "shore-return",
+      "row": 2,
+      "price": 100,
+      "reason": "Rehearsal return using the corresponding base request and payment."
+    },
+    {
+      "id": "rose-test",
+      "row": 32,
+      "price": 100,
+      "reason": "Rehearsal return using the corresponding base request and payment."
+    },
+    {
+      "id": "shore-third",
+      "row": 2,
+      "price": 100,
+      "reason": "Rehearsal return using the corresponding base request and payment."
+    },
+    {
+      "id": "toad-final",
+      "row": 86,
+      "price": 50,
+      "reason": "Rehearsal return using the corresponding base request and payment."
+    },
+    {
+      "id": "casket-final",
+      "row": 16,
+      "price": 50,
+      "reason": "Rehearsal return using the corresponding base request and payment."
+    },
+    {
+      "id": "oz-lion",
+      "row": 107,
+      "price": 0,
+      "reason": "Lion courage test only. Wisdom retains its workbook name."
+    },
+    {
+      "id": "oz-tin",
+      "row": 16,
+      "price": 0,
+      "reason": "Test appearance only. No real heart is created."
+    },
+    {
+      "id": "rose-final",
+      "row": 32,
+      "price": 100,
+      "reason": "Rehearsal return using the corresponding base request and payment."
+    },
+    {
+      "id": "pinocchio-donkey",
+      "row": 2,
+      "price": 0,
+      "reason": "Test physical transformation only. The workbook does not create life."
+    },
+    {
+      "id": "oz-home",
+      "row": 282,
+      "price": 0,
+      "reason": "Dorothy twister test only. Storm is one of two weather candidates."
+    },
+    {
+      "id": "shore-last",
+      "row": 2,
+      "price": 100,
+      "reason": "Rehearsal return using the corresponding base request and payment."
+    }
+  ]
+}

@@ -112,6 +112,20 @@ public partial class CaravanGame
     void DrawVisitor()
     {
         var pose = model.Profile;
+#if UNITY_EDITOR
+        if (pose.id == "rehearsal-post")
+        {
+            Cut("order", 650, 62, 750, 825);
+            Panel(745, 227, 436, 420, StationPaper);
+            Label("By special delivery", 755, 257, 416, 57, 31, PageAccent, Centered).fontStyle = FontStyle.Italic;
+            Heading(model.Character.name, 753, 322, 420, 108, 52);
+            Panel(809, 448, 305, 3, PageAccent);
+            Cut("Feather", 903, 466, 120, 90);
+            Label(model.UnderDecree ? "Royal decree" : model.Customer.price + " gold",
+                779, 557, 368, 60, 34, StationTeal, Centered);
+            return;
+        }
+#endif
         string art = model.State.phase switch
         {
             "dialogue" => pose.introduction,
@@ -149,7 +163,7 @@ public partial class CaravanGame
         {
             "waiting" => "The counter is yours. Welcome the next visitor, or take a moment to experiment in the brewing room.",
             "dialogue" => model.Customer.dialogue[state.dialogueIndex],
-            "requested" => model.Customer.request,
+            "requested" => state.reconsidering ? model.Customer.secondRequest : model.Customer.request,
             "accepted" when model.CanServe => "Your bottle is ready. Will you give it to this customer?",
             "accepted" => "The order is open. Prepare a potion in the brewing room, then bring the bottle to the counter.",
             "reaction" => state.reaction,
@@ -197,9 +211,10 @@ public partial class CaravanGame
                 Button(next, 704, 951, 360, 59, AdvanceCustomer, cue: CaravanCue.None);
                 break;
             case "requested":
-                Button("Take order", 529, 951, 342, 59, () => { model.Accept(); ChangeStation("brew"); },
+                Button(model.UnderDecree ? "Obey the decree" : "Take order", model.UnderDecree ? 704 : 529, 951, 342, 59, () => { model.Accept(); ChangeStation("brew"); },
                     cue: CaravanCue.None);
-                Button("Decline", 887, 951, 342, 59, () => SettleCustomer(model.Refuse), cue: CaravanCue.None);
+                if (!model.UnderDecree)
+                    Button("Decline", 887, 951, 342, 59, () => SettleCustomer(model.Refuse), cue: CaravanCue.None);
                 break;
             case "accepted":
                 if (model.CanServe)
@@ -208,7 +223,8 @@ public partial class CaravanGame
                 else
                     Button("Prepare potion", 529, 951, 342, 59, () => ChangeStation("brew"),
                         cue: CaravanCue.None);
-                Button("Withhold service", 887, 951, 342, 59, () => SettleCustomer(model.Refuse), cue: CaravanCue.None);
+                if (!model.UnderDecree)
+                    Button("Withhold service", 887, 951, 342, 59, () => SettleCustomer(model.Refuse), cue: CaravanCue.None);
                 break;
         }
     }
@@ -226,7 +242,7 @@ public partial class CaravanGame
         var settlements = model.State.settlements;
         var receipt = settlements[settlements.Count - 1];
         bool female = model.Profile.voice == "female";
-        sound.Play(receipt.outcome switch
+        if (model.Profile.id != "rehearsal-post") sound.Play(receipt.outcome switch
         {
             "correct" => female ? CaravanCue.HappyFemale : CaravanCue.HappyMale,
             "wrong" or "failed" => female ? CaravanCue.AngryFemale : CaravanCue.AngryMale,

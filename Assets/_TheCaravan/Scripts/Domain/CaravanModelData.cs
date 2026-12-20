@@ -70,6 +70,7 @@ public class CaravanSave
     public int debtPaid;
     public int version = CurrentVersion;
     public bool infiniteIngredients = true;
+    public bool reconsidering;
     public bool fastBrew;
     public string dayId, visitId;
     public List<CaravanRegularVisit> regularVisits = new List<CaravanRegularVisit>();

@@ -1,0 +1,159 @@
+{
+  "id": "day-4",
+  "number": 4,
+  "restockPrice": 2,
+  "timeLimit": 60,
+  "tipThreshold": 30,
+  "customers": [
+    {
+      "id": "d4-giant-riddle",
+      "characterId": "giant",
+      "background": "forest_morning",
+      "price": 25,
+      "request": "Sharpen my wits",
+      "acceptedEffect": "Intelligence",
+      "dialogue": [
+        "Giant  ·  A troll charges a riddle to cross his bridge. I’ve been on this bank since breakfast.",
+        "Giant  ·  Anything to make me a little cleverer?"
+      ],
+      "success": "“A candle! Of course!” The giant runs for the bridge, laughing.",
+      "wrong": "“Lovely. I’m still going to have to swim.”",
+      "failure": "“I can think of one fool who nearly paid for water.”",
+      "refusal": "“Then I’ll try the ferry.”",
+      "timeout": "The giant rolls up their trousers and heads for the river.",
+      "fine": 10,
+      "payBeforeTest": true
+    },
+    {
+      "id": "toad-suitor",
+      "characterId": "toad",
+      "request": "Make a handsome suitor of me",
+      "acceptedEffect": "Beauty",
+      "price": 50,
+      "fine": 25,
+      "tip": 5,
+      "dialogue": [
+        "The Toad has brought a looking glass. If he were handsome enough, he says, a girl no bigger than a thumb would surely marry him."
+      ],
+      "success": "His reflection changes. He spends the rest of the visit blowing kisses at it.",
+      "wrong": "The mirror still holds the same green face. He turns it to the wall.",
+      "failure": "The mirror still holds the same green face. He turns it to the wall.",
+      "refusal": "The Toad accuses the whole caravan of judging by appearances.",
+      "timeout": "The hourglass empties. The Toad accuses the whole caravan of judging by appearances.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "toad.beauty"
+          ]
+        }
+      ],
+      "background": "forest_day",
+      "payBeforeTest": true
+    },
+    {
+      "id": "d4-satyr-riddle",
+      "characterId": "satyr",
+      "profileId": "satyr-traveller",
+      "background": "forest_day",
+      "price": 25,
+      "request": "Sharpen my wits",
+      "acceptedEffect": "Intelligence",
+      "dialogue": [
+        "Satyr  ·  A troll charges a riddle to cross his bridge. I’ve been on this bank since breakfast.",
+        "Satyr  ·  Anything to make me a little cleverer?"
+      ],
+      "success": "“A candle! Of course!” The satyr runs for the bridge, laughing.",
+      "wrong": "“Lovely. I’m still going to have to swim.”",
+      "failure": "“I can think of one fool who nearly paid for water.”",
+      "refusal": "“Then I’ll try the ferry.”",
+      "timeout": "The satyr rolls up their trousers and heads for the river.",
+      "fine": 10,
+      "payBeforeTest": true
+    },
+    {
+      "id": "d4-fairy-portrait",
+      "characterId": "fairy",
+      "background": "forest_afternoon",
+      "price": 25,
+      "request": "Make me beautiful for my portrait",
+      "acceptedEffect": "Beauty",
+      "dialogue": [
+        "Fairy  ·  My portrait goes up in the guildhall today. Between two of the loveliest elves alive.",
+        "Fairy  ·  Could you lend me a little beauty before the painter arrives?"
+      ],
+      "success": "The fairy admires a reflection in a spoon. “Perhaps they’ll put me in the middle!”",
+      "wrong": "“I see a difference. I’m not sure the painter will thank you.”",
+      "failure": "“That’s exactly the same face I brought in.”",
+      "refusal": "“Perhaps a very fine hat will do.”",
+      "timeout": "The painter arrives. The fairy goes to sit for the portrait.",
+      "fine": 10,
+      "payBeforeTest": true
+    },
+    {
+      "id": "oz-wizard",
+      "characterId": "wizard-of-oz",
+      "request": "Strengthen a magician’s powers",
+      "acceptedEffect": "Stronger Magic",
+      "price": 125,
+      "fine": 150,
+      "tip": 5,
+      "dialogue": [
+        "A travelling magician wants to be the greatest wizard in Oz. Think of all the wishes he could grant, he says, checking his reflection in the brass."
+      ],
+      "success": "A green flame leaps between his hands. He asks which road leads to the capital.",
+      "wrong": "A puff of smoke escapes his sleeve. He sets off to conquer Oz anyway.",
+      "failure": "A puff of smoke escapes his sleeve. He sets off to conquer Oz anyway.",
+      "refusal": "He leaves behind a theatrical cloud of very ordinary dust.",
+      "timeout": "The hourglass empties. He leaves behind a theatrical cloud of very ordinary dust.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "oz.wizard"
+          ]
+        }
+      ],
+      "background": "forest_night",
+      "payBeforeTest": true
+    }
+  ],
+  "news": [
+    {
+      "when": {
+        "all": [
+          "oz.wizard",
+          "toad.beauty"
+        ]
+      },
+      "headline": "A wizard takes charge of Oz",
+      "body": "The new ruler has promised to grant the wishes of his subjects. A handsome stranger was last seen fleeing a crowd of jealous husbands.",
+      "art": "Crystal"
+    },
+    {
+      "when": {
+        "all": [
+          "oz.wizard"
+        ]
+      },
+      "headline": "A wizard takes charge of Oz",
+      "body": "The new ruler has promised to grant the wishes of his subjects.",
+      "art": "Crystal"
+    },
+    {
+      "when": {
+        "all": [
+          "toad.beauty"
+        ]
+      },
+      "headline": "Wizard laughed out of Oz",
+      "body": "His grand demonstration ended in smoke. Witnesses say he has sworn revenge. A handsome stranger was last seen fleeing a crowd of jealous husbands.",
+      "art": "Crystal"
+    },
+    {
+      "headline": "Wizard laughed out of Oz",
+      "body": "His grand demonstration ended in smoke. Witnesses say he has sworn revenge.",
+      "art": "Crystal"
+    }
+  ]
+}

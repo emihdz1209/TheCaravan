@@ -20,6 +20,45 @@ public partial class CaravanGame
     bool restocking;
     string shopReceipt = "";
 
+#if UNITY_EDITOR
+    CaravanCampaign rehearsal;
+    CaravanSaveStore rehearsalStore;
+
+    public void OpenRehearsal(CaravanCampaign campaign, string path)
+    {
+        if (model != null || campaign.Story == null || string.IsNullOrEmpty(path) ||
+            System.IO.Path.GetFullPath(path) == System.IO.Path.GetFullPath(CaravanSaveStore.DefaultPath))
+            throw new InvalidOperationException("Rehearse from a fresh title with a separate save.");
+        rehearsal = campaign;
+        rehearsalStore = new CaravanSaveStore(path);
+        Show("title");
+    }
+#endif
+
+    bool HasJourney()
+    {
+        if (model?.SavePending == true) return true;
+#if UNITY_EDITOR
+        if (rehearsal != null) return rehearsalStore.Read(rehearsal) != null;
+#endif
+        return CaravanModel.HasSave;
+    }
+
+    CaravanModel Journey(bool resume)
+    {
+#if UNITY_EDITOR
+        if (rehearsal != null)
+        {
+            var state = resume ? rehearsalStore.Read(rehearsal) : rehearsal.Begin();
+            if (state == null) return null;
+            var journey = new CaravanModel(rehearsal, state, rehearsalStore);
+            if (!resume) journey.Save();
+            return journey;
+        }
+#endif
+        return resume ? CaravanModel.Load() : CaravanModel.NewGame();
+    }
+
     void Title()
     {
         Art("Game extra assets_20261207_231822_0000", 0, 0, 1920, 1080, false);
@@ -34,11 +73,18 @@ public partial class CaravanGame
             return;
         }
 
-        var hasSave = model?.SavePending == true || CaravanModel.HasSave;
+#if UNITY_EDITOR
+        if (rehearsal != null)
+        {
+            Panel(1270, 32, 600, 72, Binding);
+            Label("Campaign rehearsal   •   10 days", 1270, 32, 600, 72, 32, Cream, Centered);
+        }
+#endif
+        var hasSave = HasJourney();
         Hotspot("Continue", 208, 427, 638, 108, ContinueJourney, cue: CaravanCue.Confirm).interactable = hasSave;
         Hotspot("New Game", 208, 571, 638, 107, () =>
         {
-            if (model?.SavePending == true || CaravanModel.HasSave) { sound.Play(CaravanCue.Click); replaceSave = true; Show("title"); }
+            if (HasJourney()) { sound.Play(CaravanCue.Click); replaceSave = true; Show("title"); }
             else BeginJourney();
         }, cue: CaravanCue.None);
         Hotspot("Credits", 208, 712, 638, 109, () => Show("credits"));
@@ -57,14 +103,14 @@ public partial class CaravanGame
         shopReceipt = "";
         ingredientPage = 0;
         formulaPage = 0;
-        model = CaravanModel.NewGame();
+        model = Journey(false);
         sound.Play(CaravanCue.Donkey);
         Show("arrival");
     }
 
     void ContinueJourney()
     {
-        if (model?.SavePending != true) model = CaravanModel.Load();
+        if (model?.SavePending != true) model = Journey(true);
         if (model == null) { Show("title"); return; }
         restocking = false;
         switch (model.State.phase)
@@ -287,7 +333,17 @@ public partial class CaravanGame
             "refused" => portrait.refused,
             _ => portrait.failed
         };
-        Cut(pose, 475, 355, 365, 420);
+#if UNITY_EDITOR
+        if (portrait.id == "rehearsal-post")
+        {
+            Cut("order", 489, 335, 365, 430);
+            Panel(544, 443, 222, 232, StationPaper);
+            Cut("Feather", 594, 472, 120, 113);
+            Label("By post", 555, 590, 200, 52, 29, PageAccent, Centered);
+        }
+        else
+#endif
+            Cut(pose, 475, 355, 365, 420);
         string status = !model.Relationships.CanVisit(person.Character.id) ? "Will not return" :
             person.Loyal ? "Loyal" : "May return";
         Heading(status, 875, 365, 540, 75, 48);

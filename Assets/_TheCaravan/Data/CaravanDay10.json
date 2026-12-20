@@ -1,0 +1,164 @@
+{
+  "id": "day-10",
+  "number": 10,
+  "restockPrice": 2,
+  "timeLimit": 60,
+  "tipThreshold": 30,
+  "customers": [
+    {
+      "id": "pinocchio-donkey",
+      "characterId": "pinocchio",
+      "request": "Change me from a donkey back into a boy",
+      "acceptedEffect": "",
+      "price": 50,
+      "fine": 25,
+      "tip": 5,
+      "dialogue": [
+        "A donkey scratches his name in the dust. Pinocchio wants to go home to his papa. This time he will really go to school."
+      ],
+      "success": "The boy picks up his satchel. He takes three steps towards school before looking back.",
+      "wrong": "Two long ears droop. He wipes his eyes on the satchel.",
+      "failure": "Two long ears droop. He wipes his eyes on the satchel.",
+      "refusal": "He turns down the road, his schoolbooks bumping against his flank.",
+      "timeout": "The hourglass empties. He turns down the road, his schoolbooks bumping against his flank.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "pinocchio.home"
+          ]
+        }
+      ],
+      "background": "forest_morning",
+      "payBeforeTest": true
+    },
+    {
+      "id": "d10-elf-portrait",
+      "characterId": "elf",
+      "profileId": "elf-traveller",
+      "background": "forest_day",
+      "price": 25,
+      "request": "Make me beautiful for my portrait",
+      "acceptedEffect": "Beauty",
+      "dialogue": [
+        "Elf  ·  My portrait goes up in the guildhall today. Between two of the loveliest elves alive.",
+        "Elf  ·  Could you lend me a little beauty before the painter arrives?"
+      ],
+      "success": "The elf admires a reflection in a spoon. “Perhaps they’ll put me in the middle!”",
+      "wrong": "“I see a difference. I’m not sure the painter will thank you.”",
+      "failure": "“That’s exactly the same face I brought in.”",
+      "refusal": "“Perhaps a very fine hat will do.”",
+      "timeout": "The painter arrives. The elf goes to sit for the portrait.",
+      "fine": 10,
+      "payBeforeTest": true
+    },
+    {
+      "id": "glass-slipper",
+      "characterId": "stepsister",
+      "request": "Make me beautiful for the fitting",
+      "acceptedEffect": "Beauty",
+      "price": 50,
+      "fine": 25,
+      "tip": 5,
+      "dialogue": [
+        "A stepsister waits for the glass slipper to reach her street. She hopes someone will fall in love with her before they look at her feet."
+      ],
+      "success": "She practises a curtsy in the window and hurries home.",
+      "wrong": "She peers into the window and calls you a fraud.",
+      "failure": "She peers into the window and calls you a fraud.",
+      "refusal": "She nods and walks away, wiping her cheeks.",
+      "timeout": "The hourglass empties. She nods and walks away, wiping her cheeks.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "slipper.beauty"
+          ]
+        }
+      ],
+      "background": "forest_day",
+      "payBeforeTest": true
+    },
+    {
+      "id": "d10-satyr-encore",
+      "characterId": "satyr",
+      "profileId": "satyr-traveller",
+      "background": "forest_day",
+      "price": 25,
+      "request": "Bring back my lost voice",
+      "acceptedEffect": "Restore lost voice",
+      "dialogue": [
+        "Apprentice  ·  The satyr hands me a scrap of sheet music. There’s a note on the back.",
+        "Satyr’s note  ·  Three encores last night. No voice this morning. Please bring it back!"
+      ],
+      "success": "A clear note rings through the caravan. “One more verse?”",
+      "wrong": "The satyr mouths a silent complaint and points to their throat.",
+      "failure": "The satyr shakes the empty bottle. It makes more noise than they can.",
+      "refusal": "The satyr folds up the music and bows.",
+      "timeout": "A distant drum calls the satyr back to rehearsal.",
+      "fine": 10,
+      "payBeforeTest": true
+    },
+    {
+      "id": "thumbelina-flight",
+      "characterId": "thumbelina",
+      "request": "Grow wings so I can fly beside my love",
+      "acceptedEffect": "Wings",
+      "price": 100,
+      "fine": 100,
+      "tip": 5,
+      "dialogue": [
+        "A tiny woman lands on the counter in a walnut shell. She would like wings of her own so she can fly beside the person she loves."
+      ],
+      "success": "Two wings unfold. She leaves the walnut shell for the next small traveller.",
+      "wrong": "She stamps her foot hard enough to tip the shell and demands her money back.",
+      "failure": "She stamps her foot hard enough to tip the shell and demands her money back.",
+      "refusal": "She nods, climbs down the scroll and jumps into her shell.",
+      "timeout": "The hourglass empties. She nods, climbs down the scroll and jumps into her shell.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "thumbelina.wings"
+          ]
+        }
+      ],
+      "background": "forest_afternoon",
+      "payBeforeTest": true
+    },
+    {
+      "id": "oz-home",
+      "characterId": "dorothy",
+      "request": "Call a twister to carry us home",
+      "acceptedEffect": "",
+      "price": 125,
+      "fine": 150,
+      "tip": 5,
+      "dialogue": [
+        "A girl with a little dog has come from Oz. A storm brought their house here. She wants a wind strong enough to carry them back to Kansas."
+      ],
+      "success": "The house lifts. A small hand waves from the window until it disappears into the clouds.",
+      "wrong": "The house stays put. She demands a refund while the dog barks at the sky.",
+      "failure": "The house stays put. She demands a refund while the dog barks at the sky.",
+      "refusal": "She gathers up her dog. Perhaps the Wizard can help after all.",
+      "timeout": "The hourglass empties. She gathers up her dog. Perhaps the Wizard can help after all.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "oz.home"
+          ]
+        }
+      ],
+      "background": "forest_night",
+      "payBeforeTest": true
+    }
+  ],
+  "news": [
+    {
+      "headline": "The bank calls",
+      "art": "money (coins)",
+      "body": "Papa Bear has come to collect the debt."
+    }
+  ]
+}

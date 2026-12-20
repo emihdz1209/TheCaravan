@@ -1,0 +1,212 @@
+{
+  "id": "day-8",
+  "number": 8,
+  "restockPrice": 2,
+  "timeLimit": 60,
+  "tipThreshold": 30,
+  "customers": [
+    {
+      "id": "d8-goblin-riddle",
+      "characterId": "goblin",
+      "background": "forest_morning",
+      "price": 25,
+      "request": "Sharpen my wits",
+      "acceptedEffect": "Intelligence",
+      "dialogue": [
+        "Goblin  ·  A troll charges a riddle to cross his bridge. I’ve been on this bank since breakfast.",
+        "Goblin  ·  Anything to make me a little cleverer?"
+      ],
+      "success": "“A candle! Of course!” The goblin runs for the bridge, laughing.",
+      "wrong": "“Lovely. I’m still going to have to swim.”",
+      "failure": "“I can think of one fool who nearly paid for water.”",
+      "refusal": "“Then I’ll try the ferry.”",
+      "timeout": "The goblin rolls up their trousers and heads for the river.",
+      "fine": 10,
+      "payBeforeTest": true
+    },
+    {
+      "id": "d8-fairy-thorn",
+      "characterId": "fairy",
+      "background": "forest_day",
+      "price": 25,
+      "request": "Heal my scratched hands",
+      "acceptedEffect": "Healing",
+      "dialogue": [
+        "Fairy  ·  The blackberries were splendid. The brambles had other ideas.",
+        "Fairy  ·  Could you mend these scratches? I still have six baskets to fill."
+      ],
+      "success": "The scratches close. “Excellent! This time I’m bringing gloves.”",
+      "wrong": "“That’s quite a trick. My hands still sting, though.”",
+      "failure": "“I think the berries had more magic in them.”",
+      "refusal": "“A bandage will have to do.”",
+      "timeout": "The berry picker hears a whistle and hurries back to the hedge.",
+      "fine": 10,
+      "payBeforeTest": true
+    },
+    {
+      "id": "spindle-sleep",
+      "characterId": "maleficent",
+      "request": "Put a century of sleep on a spindle",
+      "acceptedEffect": "Sleeping Potion",
+      "price": 100,
+      "fine": 100,
+      "tip": 5,
+      "dialogue": [
+        "A visitor from the rose kingdom presents a spindle. Its first prick must hold a princess asleep for a hundred years."
+      ],
+      "success": "A moth alights on the spindle and falls asleep. The visitor counts the years on her fingers.",
+      "wrong": "The moth flutters away. The visitor threatens you with a curse of your own.",
+      "failure": "The moth flutters away. The visitor threatens you with a curse of your own.",
+      "refusal": "She takes the spindle. She can pronounce the curse herself.",
+      "timeout": "The hourglass empties. She takes the spindle. She can pronounce the curse herself.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "spindle.brewed"
+          ]
+        }
+      ],
+      "background": "forest_day",
+      "payBeforeTest": true
+    },
+    {
+      "id": "d8-elf-thorn",
+      "characterId": "elf",
+      "profileId": "elf-traveller",
+      "background": "forest_day",
+      "price": 25,
+      "request": "Heal my scratched hands",
+      "acceptedEffect": "Healing",
+      "dialogue": [
+        "Elf  ·  The blackberries were splendid. The brambles had other ideas.",
+        "Elf  ·  Could you mend these scratches? I still have six baskets to fill."
+      ],
+      "success": "The scratches close. “Excellent! This time I’m bringing gloves.”",
+      "wrong": "“That’s quite a trick. My hands still sting, though.”",
+      "failure": "“I think the berries had more magic in them.”",
+      "refusal": "“A bandage will have to do.”",
+      "timeout": "The berry picker hears a whistle and hurries back to the hedge.",
+      "fine": 10,
+      "payBeforeTest": true
+    },
+    {
+      "id": "d8-satyr-riddle",
+      "characterId": "satyr",
+      "profileId": "satyr-traveller",
+      "background": "forest_day",
+      "price": 25,
+      "request": "Sharpen my wits",
+      "acceptedEffect": "Intelligence",
+      "dialogue": [
+        "Satyr  ·  A troll charges a riddle to cross his bridge. I’ve been on this bank since breakfast.",
+        "Satyr  ·  Anything to make me a little cleverer?"
+      ],
+      "success": "“A candle! Of course!” The satyr runs for the bridge, laughing.",
+      "wrong": "“Lovely. I’m still going to have to swim.”",
+      "failure": "“I can think of one fool who nearly paid for water.”",
+      "refusal": "“Then I’ll try the ferry.”",
+      "timeout": "The satyr rolls up their trousers and heads for the river.",
+      "fine": 10,
+      "payBeforeTest": true
+    },
+    {
+      "id": "shore-third",
+      "characterId": "sea-witch",
+      "request": "Take a human shape for the wedding",
+      "acceptedEffect": "",
+      "price": -1,
+      "fine": 100,
+      "tip": 5,
+      "dialogue": [
+        "The Witch still has her dancing shoes. She wants a human shape for the wedding feast."
+      ],
+      "success": "She walks out in time to a wedding march only she can hear.",
+      "wrong": "One shoe splits at the seams. She sends the bill back.",
+      "failure": "One shoe splits at the seams. She sends the bill back.",
+      "refusal": "She leaves the shoes on the beach.",
+      "timeout": "The hourglass empties. She leaves the shoes on the beach.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "sea.third"
+          ]
+        }
+      ],
+      "background": "forest_afternoon",
+      "payBeforeTest": true
+    },
+    {
+      "id": "toad-final",
+      "characterId": "toad",
+      "request": "Look my best for one last proposal",
+      "acceptedEffect": "",
+      "price": -1,
+      "fine": 25,
+      "tip": 5,
+      "dialogue": [
+        "The Toad wants his handsome face back. The Book quietly asks whether anyone has said yes yet."
+      ],
+      "success": "He admires his face so long he forgets the question.",
+      "wrong": "He turns the looking glass over and holds out his hand.",
+      "failure": "He turns the looking glass over and holds out his hand.",
+      "refusal": "He leaves before the Book can repeat its question.",
+      "timeout": "The hourglass empties. He leaves before the Book can repeat its question.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "toad.final"
+          ]
+        }
+      ],
+      "background": "forest_afternoon",
+      "payBeforeTest": true
+    },
+    {
+      "id": "casket-final",
+      "characterId": "huntsman",
+      "request": "Conceal what is inside the casket",
+      "acceptedEffect": "",
+      "price": -1,
+      "fine": 25,
+      "tip": 5,
+      "dialogue": [
+        "The Huntsman asks for a final disguise for the object in his casket. His brother is waiting on the road."
+      ],
+      "success": "He hands his brother the box. Neither looks back.",
+      "wrong": "The lid falls open. He returns for his money.",
+      "failure": "The lid falls open. He returns for his money.",
+      "refusal": "He pulls his cloak over the casket and hurries away.",
+      "timeout": "The hourglass empties. He pulls his cloak over the casket and hurries away.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "hunter.final"
+          ]
+        }
+      ],
+      "background": "forest_night",
+      "payBeforeTest": true
+    }
+  ],
+  "news": [
+    {
+      "when": {
+        "all": [
+          "spindle.brewed"
+        ]
+      },
+      "headline": "A mysterious sleep",
+      "body": "An entire kingdom sleeps behind a wall of roses. Physicians trace the first case to a spindle.",
+      "art": "Nightshade"
+    },
+    {
+      "headline": "A curse on the rose kingdom",
+      "body": "Witnesses heard a curse at the cradle. The princess sleeps, and the whole palace sleeps with her.",
+      "art": "Nightshade"
+    }
+  ]
+}

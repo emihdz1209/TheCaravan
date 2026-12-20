@@ -1,0 +1,139 @@
+{
+  "id": "day-3",
+  "number": 3,
+  "restockPrice": 2,
+  "timeLimit": 60,
+  "tipThreshold": 30,
+  "customers": [
+    {
+      "id": "d3-elf-portrait",
+      "characterId": "elf",
+      "profileId": "elf-traveller",
+      "background": "forest_morning",
+      "price": 25,
+      "request": "Make me beautiful for my portrait",
+      "acceptedEffect": "Beauty",
+      "dialogue": [
+        "Elf  ·  My portrait goes up in the guildhall today. Between two of the loveliest elves alive.",
+        "Elf  ·  Could you lend me a little beauty before the painter arrives?"
+      ],
+      "success": "The elf admires a reflection in a spoon. “Perhaps they’ll put me in the middle!”",
+      "wrong": "“I see a difference. I’m not sure the painter will thank you.”",
+      "failure": "“That’s exactly the same face I brought in.”",
+      "refusal": "“Perhaps a very fine hat will do.”",
+      "timeout": "The painter arrives. The elf goes to sit for the portrait.",
+      "fine": 10,
+      "payBeforeTest": true
+    },
+    {
+      "id": "d3-satyr-encore",
+      "characterId": "satyr",
+      "profileId": "satyr-traveller",
+      "background": "forest_day",
+      "price": 25,
+      "request": "Bring back my lost voice",
+      "acceptedEffect": "Restore lost voice",
+      "dialogue": [
+        "Apprentice  ·  The satyr hands me a scrap of sheet music. There’s a note on the back.",
+        "Satyr’s note  ·  Three encores last night. No voice this morning. Please bring it back!"
+      ],
+      "success": "A clear note rings through the caravan. “One more verse?”",
+      "wrong": "The satyr mouths a silent complaint and points to their throat.",
+      "failure": "The satyr shakes the empty bottle. It makes more noise than they can.",
+      "refusal": "The satyr folds up the music and bows.",
+      "timeout": "A distant drum calls the satyr back to rehearsal.",
+      "fine": 10,
+      "payBeforeTest": true
+    },
+    {
+      "id": "pinocchio-puppet",
+      "characterId": "pinocchio",
+      "request": "Change a wooden body into a boy’s",
+      "acceptedEffect": "",
+      "price": 50,
+      "fine": 25,
+      "tip": 5,
+      "dialogue": [
+        "A puppet wants to surprise his papa. He promises to study every day. His nose nudges the inkpot across the counter."
+      ],
+      "success": "His wooden knuckles soften. He tries out his new hands by writing his father’s name.",
+      "wrong": "He taps his wrist. It still sounds like a door. He shrugs and walks away.",
+      "failure": "He taps his wrist. It still sounds like a door. He shrugs and walks away.",
+      "refusal": "The puppet pulls his cap over his face. Two tears darken the wood.",
+      "timeout": "The hourglass empties. The puppet pulls his cap over his face. Two tears darken the wood.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "pinocchio.human"
+          ]
+        }
+      ],
+      "background": "forest_day",
+      "payBeforeTest": true
+    },
+    {
+      "id": "d3-goblin-thorn",
+      "characterId": "goblin",
+      "background": "forest_afternoon",
+      "price": 25,
+      "request": "Heal my scratched hands",
+      "acceptedEffect": "Healing",
+      "dialogue": [
+        "Goblin  ·  The blackberries were splendid. The brambles had other ideas.",
+        "Goblin  ·  Could you mend these scratches? I still have six baskets to fill."
+      ],
+      "success": "The scratches close. “Excellent! This time I’m bringing gloves.”",
+      "wrong": "“That’s quite a trick. My hands still sting, though.”",
+      "failure": "“I think the berries had more magic in them.”",
+      "refusal": "“A bandage will have to do.”",
+      "timeout": "The berry picker hears a whistle and hurries back to the hedge.",
+      "fine": 10,
+      "payBeforeTest": true
+    },
+    {
+      "id": "queen-laces",
+      "characterId": "evil-queen",
+      "request": "Reshape a corset so it closes tight",
+      "acceptedEffect": "",
+      "price": 50,
+      "fine": 25,
+      "tip": 5,
+      "dialogue": [
+        "A sweet old peddler brings in a corset. She wants the stays to draw together of their own accord. Tight enough to take someone’s breath away."
+      ],
+      "success": "The stays snap shut around an empty chair. The peddler insists on tying the parcel herself.",
+      "wrong": "The stays spring apart. The peddler counts her refund twice.",
+      "failure": "The stays spring apart. The peddler counts her refund twice.",
+      "refusal": "She mutters something behind her hand and folds the corset away.",
+      "timeout": "The hourglass empties. She mutters something behind her hand and folds the corset away.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "queen.laces"
+          ]
+        }
+      ],
+      "background": "forest_night",
+      "payBeforeTest": true
+    }
+  ],
+  "news": [
+    {
+      "when": {
+        "all": [
+          "pinocchio.human"
+        ]
+      },
+      "headline": "Carver’s puppet becomes a boy",
+      "body": "The proud father is putting up a new mark on the kitchen door to measure his son.",
+      "art": "Bone"
+    },
+    {
+      "headline": "Puppet on the loose",
+      "body": "Watchmen warn of a wooden runaway. Witnesses say its nose grew with every question.",
+      "art": "Bone"
+    }
+  ]
+}

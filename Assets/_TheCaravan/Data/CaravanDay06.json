@@ -1,0 +1,212 @@
+{
+  "id": "day-6",
+  "number": 6,
+  "restockPrice": 2,
+  "timeLimit": 60,
+  "tipThreshold": 30,
+  "customers": [
+    {
+      "id": "sea-shore",
+      "characterId": "sea-witch",
+      "request": "Give me a human shape on land",
+      "acceptedEffect": "",
+      "price": 100,
+      "fine": 100,
+      "tip": 5,
+      "dialogue": [
+        "The Witch of the Sea plans to marry a prince. She has a beautiful voice ready for the occasion. Now she needs a body fit for the shore."
+      ],
+      "success": "Two shoes touch the ground. A familiar tune follows her up the beach.",
+      "wrong": "A tentacle curls out of one shoe. She accuses you of having a grudge against sea life.",
+      "failure": "A tentacle curls out of one shoe. She accuses you of having a grudge against sea life.",
+      "refusal": "Her song fades under the sound of the tide.",
+      "timeout": "The hourglass empties. Her song fades under the sound of the tide.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "sea.human"
+          ]
+        }
+      ],
+      "background": "forest_morning",
+      "payBeforeTest": true
+    },
+    {
+      "id": "d6-giant-portrait",
+      "characterId": "giant",
+      "background": "forest_day",
+      "price": 25,
+      "request": "Make me beautiful for my portrait",
+      "acceptedEffect": "Beauty",
+      "dialogue": [
+        "Giant  ·  My portrait goes up in the guildhall today. Between two of the loveliest elves alive.",
+        "Giant  ·  Could you lend me a little beauty before the painter arrives?"
+      ],
+      "success": "The giant admires a reflection in a spoon. “Perhaps they’ll put me in the middle!”",
+      "wrong": "“I see a difference. I’m not sure the painter will thank you.”",
+      "failure": "“That’s exactly the same face I brought in.”",
+      "refusal": "“Perhaps a very fine hat will do.”",
+      "timeout": "The painter arrives. The giant goes to sit for the portrait.",
+      "fine": 10,
+      "payBeforeTest": true
+    },
+    {
+      "id": "d6-fairy-riddle",
+      "characterId": "fairy",
+      "background": "forest_day",
+      "price": 25,
+      "request": "Sharpen my wits",
+      "acceptedEffect": "Intelligence",
+      "dialogue": [
+        "Fairy  ·  A troll charges a riddle to cross his bridge. I’ve been on this bank since breakfast.",
+        "Fairy  ·  Anything to make me a little cleverer?"
+      ],
+      "success": "“A candle! Of course!” The fairy runs for the bridge, laughing.",
+      "wrong": "“Lovely. I’m still going to have to swim.”",
+      "failure": "“I can think of one fool who nearly paid for water.”",
+      "refusal": "“Then I’ll try the ferry.”",
+      "timeout": "The fairy rolls up their trousers and heads for the river.",
+      "fine": 10,
+      "payBeforeTest": true
+    },
+    {
+      "id": "d6-goblin-portrait",
+      "characterId": "goblin",
+      "background": "forest_day",
+      "price": 25,
+      "request": "Make me beautiful for my portrait",
+      "acceptedEffect": "Beauty",
+      "dialogue": [
+        "Goblin  ·  My portrait goes up in the guildhall today. Between two of the loveliest elves alive.",
+        "Goblin  ·  Could you lend me a little beauty before the painter arrives?"
+      ],
+      "success": "The goblin admires a reflection in a spoon. “Perhaps they’ll put me in the middle!”",
+      "wrong": "“I see a difference. I’m not sure the painter will thank you.”",
+      "failure": "“That’s exactly the same face I brought in.”",
+      "refusal": "“Perhaps a very fine hat will do.”",
+      "timeout": "The painter arrives. The goblin goes to sit for the portrait.",
+      "fine": 10,
+      "payBeforeTest": true
+    },
+    {
+      "id": "pumpkin-coach",
+      "characterId": "fairy-godmother",
+      "request": "Turn a pumpkin into a carriage",
+      "acceptedEffect": "",
+      "price": 100,
+      "fine": 100,
+      "tip": 5,
+      "dialogue": [
+        "The Godmother has a gown to finish before the ball. She leaves a pumpkin and asks whether you can manage the wheels."
+      ],
+      "success": "Four wheels unfold from the rind. The Godmother offers you a job next season.",
+      "wrong": "The pumpkin rolls away on its side. She smiles and admits it was a difficult commission.",
+      "failure": "The pumpkin rolls away on its side. She smiles and admits it was a difficult commission.",
+      "refusal": "She understands. There is still time to saddle a horse.",
+      "timeout": "The hourglass empties. She understands. There is still time to saddle a horse.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "coach.ready"
+          ]
+        }
+      ],
+      "background": "forest_afternoon",
+      "payBeforeTest": true
+    },
+    {
+      "id": "wolf-return",
+      "characterId": "bad-wolf",
+      "request": "Renew my grandmother disguise",
+      "acceptedEffect": "",
+      "price": -1,
+      "fine": 100,
+      "tip": 5,
+      "dialogue": [
+        "A familiar nightcap pokes through the curtain. Its owner wants another turn at looking like a grandmother."
+      ],
+      "success": "He tries out a falsetto. The Donkey takes a step away.",
+      "wrong": "The teeth are unmistakable. He drops the nightcap and runs.",
+      "failure": "The teeth are unmistakable. He drops the nightcap and runs.",
+      "refusal": "He mutters that a nightcap ought to be enough.",
+      "timeout": "The hourglass empties. He mutters that a nightcap ought to be enough.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "wolf.return"
+          ]
+        }
+      ],
+      "background": "forest_afternoon",
+      "payBeforeTest": true
+    },
+    {
+      "id": "toad-return",
+      "characterId": "toad",
+      "request": "Restore my handsome appearance",
+      "acceptedEffect": "",
+      "price": -1,
+      "fine": 25,
+      "tip": 5,
+      "dialogue": [
+        "A looking glass arrives first. The Toad wants the same handsome face he saw here last time."
+      ],
+      "success": "He catches his reflection in the till and sighs happily.",
+      "wrong": "He blames a flaw in the glass, then demands a refund.",
+      "failure": "He blames a flaw in the glass, then demands a refund.",
+      "refusal": "He tucks the mirror under his arm, facing away.",
+      "timeout": "The hourglass empties. He tucks the mirror under his arm, facing away.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "toad.return"
+          ]
+        }
+      ],
+      "background": "forest_night",
+      "payBeforeTest": true
+    }
+  ],
+  "news": [
+    {
+      "when": {
+        "all": [
+          "sea.human",
+          "coach.ready"
+        ]
+      },
+      "headline": "Prince courts a stranger",
+      "body": "A beautiful singer has arrived on two new feet. At the ball, a mysterious guest left a glass slipper beside her carriage.",
+      "art": "Shell"
+    },
+    {
+      "when": {
+        "all": [
+          "sea.human"
+        ]
+      },
+      "headline": "Prince courts a stranger",
+      "body": "A beautiful singer has arrived on two new feet. A guest left the ball on horseback without a trace.",
+      "art": "Shell"
+    },
+    {
+      "when": {
+        "all": [
+          "coach.ready"
+        ]
+      },
+      "headline": "Love beneath the pier",
+      "body": "The prince has fallen for a tentacled singer. At the ball, a mysterious guest left a glass slipper beside her carriage.",
+      "art": "Shell"
+    },
+    {
+      "headline": "Love beneath the pier",
+      "body": "The prince has fallen for a tentacled singer. A guest left the ball on horseback without a trace.",
+      "art": "Shell"
+    }
+  ]
+}

@@ -1,0 +1,339 @@
+{
+  "id": "day-9",
+  "number": 9,
+  "restockPrice": 2,
+  "timeLimit": 60,
+  "tipThreshold": 30,
+  "customers": [
+    {
+      "id": "oz-lion",
+      "characterId": "lion",
+      "request": "Help me find the courage to act",
+      "acceptedEffect": "",
+      "price": 50,
+      "fine": 25,
+      "tip": 5,
+      "dialogue": [
+        "The Lion wants to be brave enough for an adventure. He wonders whether wisdom might help him act even while he is afraid."
+      ],
+      "success": "His paws still shake. He steps onto the road anyway.",
+      "wrong": "He roars that you are an impostor. The sound frightens him most of all.",
+      "failure": "He roars that you are an impostor. The sound frightens him most of all.",
+      "refusal": "He nods politely. His mane hides the tears.",
+      "timeout": "The hourglass empties. He nods politely. His mane hides the tears.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "oz.lion"
+          ]
+        }
+      ],
+      "background": "forest_morning",
+      "payBeforeTest": true
+    },
+    {
+      "id": "oz-straw",
+      "characterId": "scarecrow",
+      "request": "Give my straw head a keener mind",
+      "acceptedEffect": "Intelligence",
+      "price": 75,
+      "fine": 50,
+      "tip": 5,
+      "dialogue": [
+        "The Scarecrow would like to talk about interesting things. He has saved up an entire afternoon’s worth of questions."
+      ],
+      "success": "He asks why a field needs a scarecrow if the crows already know he is made of straw.",
+      "wrong": "He searches his head for a thought and pulls out a handful of straw.",
+      "failure": "He searches his head for a thought and pulls out a handful of straw.",
+      "refusal": "He says he sees, then quietly asks what it is he sees.",
+      "timeout": "The hourglass empties. He says he sees, then quietly asks what it is he sees.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "oz.straw"
+          ]
+        }
+      ],
+      "background": "forest_day",
+      "payBeforeTest": true
+    },
+    {
+      "id": "oz-tin",
+      "characterId": "tin-man",
+      "request": "Disguise a keepsake as a heart",
+      "acceptedEffect": "",
+      "price": 100,
+      "fine": 100,
+      "tip": 5,
+      "dialogue": [
+        "The Tin Man wants a heart. The Book can only offer to disguise a keepsake. Perhaps, he says, the feeling will come on its own."
+      ],
+      "success": "The keepsake looks like a heart. He holds it carefully and wonders who he will fall in love with.",
+      "wrong": "The keepsake looks exactly as before. He calls you an impostor.",
+      "failure": "The keepsake looks exactly as before. He calls you an impostor.",
+      "refusal": "He begins to cry and reaches for his oilcan.",
+      "timeout": "The hourglass empties. He begins to cry and reaches for his oilcan.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "oz.tin"
+          ]
+        }
+      ],
+      "background": "forest_day",
+      "payBeforeTest": true
+    },
+    {
+      "id": "d9-giant-thorn",
+      "characterId": "giant",
+      "background": "forest_day",
+      "price": 25,
+      "request": "Heal my scratched hands",
+      "acceptedEffect": "Healing",
+      "dialogue": [
+        "Giant  ·  The blackberries were splendid. The brambles had other ideas.",
+        "Giant  ·  Could you mend these scratches? I still have six baskets to fill."
+      ],
+      "success": "The scratches close. “Excellent! This time I’m bringing gloves.”",
+      "wrong": "“That’s quite a trick. My hands still sting, though.”",
+      "failure": "“I think the berries had more magic in them.”",
+      "refusal": "“A bandage will have to do.”",
+      "timeout": "The berry picker hears a whistle and hurries back to the hedge.",
+      "fine": 10,
+      "payBeforeTest": true
+    },
+    {
+      "id": "rose-prince",
+      "characterId": "sleeping-beauty-prince",
+      "request": "Wake the sleeping princess",
+      "acceptedEffect": "Waking potion",
+      "price": 100,
+      "fine": 100,
+      "tip": 5,
+      "dialogue": [
+        "The Prince brings a rose from a sleeping kingdom. Its petals have not moved in years. He needs the princess to open her eyes."
+      ],
+      "success": "The rose unfolds. By nightfall the bells at the palace are ringing again.",
+      "wrong": "The palace remains silent. The Prince sends back the empty bottle with a demand for repayment.",
+      "failure": "The palace remains silent. The Prince sends back the empty bottle with a demand for repayment.",
+      "refusal": "The royal seal arrives with an order to brew without payment.",
+      "timeout": "The last grain falls. The Prince rides back to the sleeping palace empty-handed.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "rose.awake"
+          ]
+        }
+      ],
+      "secondRequest": "By royal decree, you must brew the waking draught. The palace will pay neither fee nor tip.",
+      "compulsory": true,
+      "background": "forest_afternoon",
+      "payBeforeTest": true
+    },
+    {
+      "id": "rose-final",
+      "characterId": "maleficent",
+      "request": "Keep the palace in deep sleep",
+      "acceptedEffect": "",
+      "price": -1,
+      "fine": 100,
+      "tip": 5,
+      "dialogue": [
+        "The visitor from the rose kingdom wants one last dose, strong enough to outlast a prince."
+      ],
+      "success": "She leaves a sleeping rose on the sill. The Book will not touch it.",
+      "wrong": "A petal stirs. She demands her gold back.",
+      "failure": "A petal stirs. She demands her gold back.",
+      "refusal": "She leaves the rose behind, thorns and all.",
+      "timeout": "The hourglass empties. She leaves the rose behind, thorns and all.",
+      "consequences": [
+        {
+          "outcome": "correct",
+          "flags": [
+            "rose.final"
+          ]
+        }
+      ],
+      "background": "forest_night",
+      "payBeforeTest": true
+    }
+  ],
+  "news": [
+    {
+      "when": {
+        "all": [
+          "oz.lion",
+          "oz.straw",
+          "oz.tin",
+          "rose.awake"
+        ]
+      },
+      "headline": "Bells ring in the rose kingdom",
+      "body": "The princess has awakened. Oz honours the Lion, Scarecrow and Tin Man for bravery. A house fell from the sky in Oz.",
+      "art": "Sunflower"
+    },
+    {
+      "when": {
+        "all": [
+          "oz.straw",
+          "oz.tin",
+          "rose.awake"
+        ]
+      },
+      "headline": "Bells ring in the rose kingdom",
+      "body": "The princess has awakened. Oz honours the Scarecrow and Tin Man for bravery. A house fell from the sky in Oz.",
+      "art": "Sunflower"
+    },
+    {
+      "when": {
+        "all": [
+          "oz.lion",
+          "oz.tin",
+          "rose.awake"
+        ]
+      },
+      "headline": "Bells ring in the rose kingdom",
+      "body": "The princess has awakened. Oz honours the Lion and Tin Man for bravery. A house fell from the sky in Oz.",
+      "art": "Sunflower"
+    },
+    {
+      "when": {
+        "all": [
+          "oz.tin",
+          "rose.awake"
+        ]
+      },
+      "headline": "Bells ring in the rose kingdom",
+      "body": "The princess has awakened. Oz honours the Tin Man for bravery. A house fell from the sky in Oz.",
+      "art": "Sunflower"
+    },
+    {
+      "when": {
+        "all": [
+          "oz.lion",
+          "oz.straw",
+          "rose.awake"
+        ]
+      },
+      "headline": "Bells ring in the rose kingdom",
+      "body": "The princess has awakened. Oz honours the Lion and Scarecrow for bravery. A house fell from the sky in Oz.",
+      "art": "Sunflower"
+    },
+    {
+      "when": {
+        "all": [
+          "oz.straw",
+          "rose.awake"
+        ]
+      },
+      "headline": "Bells ring in the rose kingdom",
+      "body": "The princess has awakened. Oz honours the Scarecrow for bravery. A house fell from the sky in Oz.",
+      "art": "Sunflower"
+    },
+    {
+      "when": {
+        "all": [
+          "oz.lion",
+          "rose.awake"
+        ]
+      },
+      "headline": "Bells ring in the rose kingdom",
+      "body": "The princess has awakened. Oz honours the Lion for bravery. A house fell from the sky in Oz.",
+      "art": "Sunflower"
+    },
+    {
+      "when": {
+        "all": [
+          "rose.awake"
+        ]
+      },
+      "headline": "Bells ring in the rose kingdom",
+      "body": "The princess has awakened. A house fell from the sky in Oz.",
+      "art": "Sunflower"
+    },
+    {
+      "when": {
+        "all": [
+          "oz.lion",
+          "oz.straw",
+          "oz.tin"
+        ]
+      },
+      "headline": "The roses still sleep",
+      "body": "The palace sleeps on. Oz honours the Lion, Scarecrow and Tin Man for bravery. A house fell from the sky in Oz.",
+      "art": "Sunflower"
+    },
+    {
+      "when": {
+        "all": [
+          "oz.straw",
+          "oz.tin"
+        ]
+      },
+      "headline": "The roses still sleep",
+      "body": "The palace sleeps on. Oz honours the Scarecrow and Tin Man for bravery. A house fell from the sky in Oz.",
+      "art": "Sunflower"
+    },
+    {
+      "when": {
+        "all": [
+          "oz.lion",
+          "oz.tin"
+        ]
+      },
+      "headline": "The roses still sleep",
+      "body": "The palace sleeps on. Oz honours the Lion and Tin Man for bravery. A house fell from the sky in Oz.",
+      "art": "Sunflower"
+    },
+    {
+      "when": {
+        "all": [
+          "oz.tin"
+        ]
+      },
+      "headline": "The roses still sleep",
+      "body": "The palace sleeps on. Oz honours the Tin Man for bravery. A house fell from the sky in Oz.",
+      "art": "Sunflower"
+    },
+    {
+      "when": {
+        "all": [
+          "oz.lion",
+          "oz.straw"
+        ]
+      },
+      "headline": "The roses still sleep",
+      "body": "The palace sleeps on. Oz honours the Lion and Scarecrow for bravery. A house fell from the sky in Oz.",
+      "art": "Sunflower"
+    },
+    {
+      "when": {
+        "all": [
+          "oz.straw"
+        ]
+      },
+      "headline": "The roses still sleep",
+      "body": "The palace sleeps on. Oz honours the Scarecrow for bravery. A house fell from the sky in Oz.",
+      "art": "Sunflower"
+    },
+    {
+      "when": {
+        "all": [
+          "oz.lion"
+        ]
+      },
+      "headline": "The roses still sleep",
+      "body": "The palace sleeps on. Oz honours the Lion for bravery. A house fell from the sky in Oz.",
+      "art": "Sunflower"
+    },
+    {
+      "headline": "The roses still sleep",
+      "body": "The palace sleeps on. A house fell from the sky in Oz.",
+      "art": "Sunflower"
+    }
+  ]
+}

@@ -226,7 +226,9 @@ public static class VerifyDayOneUI
     static async Task BrewRow(int row)
     {
         var recipe = LiveModel().Recipe(row);
-        await ClickAll("Effect", "Select " + recipe.effect, "Add to cauldron", "Target",
+        await ClickAll("Effect", "Select " + recipe.effect);
+        if (!string.IsNullOrEmpty(recipe.prep)) await ClickAll(recipe.prep, "Collect " + recipe.prep + " output");
+        await ClickAll("Add to cauldron", "Target",
             "Select " + recipe.target, "Add to cauldron");
         if (!string.IsNullOrEmpty(recipe.element)) await ClickAll("Element", "Select " + recipe.element, "Add to cauldron");
         await Click("Brew potion");
@@ -392,6 +394,104 @@ public static class VerifyDayOneUI
             !UnityEngine.Object.FindObjectsByType<Image>().Any(i => i.name == pose && i.sprite))
             throw new Exception("Unexpected relationship ledger for " + status);
         await Click(back);
+    }
+
+    // A fresh disposable store per run. Use the actual staged content with its Editor-only bindings.
+    public static Task<string> DarkRehearsal() => Rehearse(true);
+    public static Task<string> NormalRehearsal() => Rehearse(false);
+
+    static async Task CheckDraftText(CaravanCampaign campaign, bool news)
+    {
+        var current = LiveModel();
+        var label = UnityEngine.Object.FindObjectsByType<Text>().First(t => news
+            ? t.text == current.Newspaper.body
+            : t.alignment == TextAnchor.UpperLeft && t.text == current.Customer.request);
+        var days = Enumerable.Range(2,9).Select(n => campaign.Day("day-" + n)).Append(campaign.Day("day-10-dark"));
+        var samples = news ? days.SelectMany(d => d.news.Select(a => a.body)) :
+            days.SelectMany(d => d.customers.SelectMany(v => v.dialogue.Concat(new[] { v.request,
+                v.secondRequest, v.success, v.wrong, v.failure, v.refusal, v.timeout })));
+        string original = label.text;
+        try
+        {
+            foreach (var raw in samples.Where(t => !string.IsNullOrEmpty(t)).Distinct())
+            {
+                int split = raw.IndexOf("  ·  ", StringComparison.Ordinal);
+                label.text = split < 0 ? raw : raw.Substring(split + 5);
+                await Frames(2);
+                if (label.cachedTextGenerator.characterCountVisible < label.text.Length)
+                    throw new Exception("Staged text clipped at " + Screen.width + "px   " + raw);
+            }
+        }
+        finally { label.text = original; }
+    }
+
+    static async Task<string> Rehearse(bool dark)
+    {
+        var type = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("CaravanRehearsal")).First(t => t != null);
+        var snap = type.GetMethod("Snapshot", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).Invoke(null,null);
+        var campaign = (CaravanCampaign)snap.GetType().GetProperty("Campaign").GetValue(snap);
+        var path = Path.Combine(Application.temporaryCachePath, "staged-" + Guid.NewGuid() + ".json");
+        var host = UnityEngine.Object.FindAnyObjectByType<CaravanGame>();
+        host.OpenRehearsal(campaign, path);
+        await ClickAll("New Game","Read the scroll","Open the caravan");
+        int count = 0;
+        for (int day = 1; day <= 10; day++)
+        {
+            var game = LiveModel();
+            if (game.DayNumber != day || !game.State.fullCampaign) throw new Exception("Wrong day " + day);
+            while (game.State.phase == "waiting")
+            {
+                await Welcome();
+                var visit = game.Customer;
+                if (day == 2 && game.VisitIndex == 0 && dark)
+                {
+                    await Frames(7);
+                    ScreenCapture.CaptureScreenshot(Path.GetFullPath("development/evidence/rehearsal-letter.png"));
+                    await Frames(8);
+                    await CheckDraftText(campaign, false);
+                }
+                if (!dark && visit.id == "rose-prince")
+                {
+                    await Click("Decline");
+                    if (!game.UnderDecree || !HasText("royal decree")) throw new Exception("Royal decree missing");
+                }
+                if (!dark && game.Character.villain)
+                {
+                    await Click("Decline");
+                    if (game.State.phase == "requested") await Click("Decline");
+                }
+                else
+                {
+                    await Click(game.UnderDecree ? "Obey the decree" : "Take order");
+                    if (game.TutorialActive) await Click("Skip tutorial");
+                    var recipe = Enumerable.Range(2,288).Select(game.Recipe).First(r => !r.failed && r.name == visit.acceptedEffect);
+                    await BrewRow(recipe.row);
+                    await ClickAll("Bottle potion","Take to counter","Give potion");
+                    var last = game.State.settlements.Last();
+                    if (last.outcome != "correct" || (game.UnderDecree && last.payment + last.tip != 0))
+                        throw new Exception("Incorrect delivery " + visit.id);
+                }
+                await Click("Continue");
+                count++;
+            }
+            if (game.State.phase != "summary") throw new Exception("Expected ledger");
+            if (day == 10) break;
+            await Click("Read tomorrow’s paper");
+            if (!HasText(game.Newspaper.headline)) throw new Exception("Wrong newspaper");
+            if (day == 2 && dark) await CheckDraftText(campaign, true);
+            if (day == 5) await ClickAll("Return to title","Continue");
+            await Click("Open Day " + (day + 1));
+        }
+        await Click("Meet the bank");
+        var finished = LiveModel();
+        var state = finished.State;
+        var result = finished.Ending.id;
+        if (state.dayId != (dark ? "day-10-dark" : "day-10") || result != (dark ? "dark-magician" : "magician") ||
+            count != state.settlements.Count || !state.settlements.Any(s => s.characterId == "dorothy"))
+            throw new Exception("Unexpected finale " + state.dayId + " " + result + " gold " + state.gold);
+        await ClickAll("Return to title", "Continue");
+        if (LiveModel().Ending.id != result || state.gold != LiveModel().State.gold) throw new Exception("Ending changed");
+        return result + ", " + count + " receipts, Dorothy, newspaper and ending reload, " + state.gold + " left";
     }
 
     public static async Task<string> PeopleRoute()

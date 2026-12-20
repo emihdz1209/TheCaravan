@@ -28,6 +28,7 @@ internal sealed class CaravanVisitFlow
     // finish their reaction even when the result prevents a future visit.
     void Seek(int start)
     {
+        state.reconsidering = false;
         state.dialogueIndex = 0;
         for (int next = start; next < visits.Length; next++)
         {
