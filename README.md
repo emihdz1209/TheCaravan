@@ -16,6 +16,8 @@ Open **People met** on the evening ledger or the next morning’s paper to see t
 
 ## Content and verification
 
+The playable **demo** ends at the Day 2 morning paper. The [ten-day plan](Assets/_TheCaravan/Data/CaravanTenDays.json) stays outside Resources. In Unity, **The Caravan → Check ten-day content** lists the schedules and character profiles still needed. See [campaign authoring](development/ARCHITECTURE.md#ten-day-campaign) for the future release workflow and ending rules.
+
 - [Architecture and authoring guide](development/ARCHITECTURE.md) covers character art, regular traffic, returning visitors, story conditions and save compatibility. Use **The Caravan → Validate campaign** with DayOne open to check references.
 - In [Data/Resources](Assets/_TheCaravan/Data/Resources), edit `CaravanCharacters.csv` for the cast, `CaravanProfiles.json` for poses, placement and voices, and `CaravanRegularOrders.json` for random requests.
 - `CaravanDayOne.json` holds scripted visits, timing, prices, rewards and stock settings. Set `regularPool.min` and `regularPool.max` to control extra visitors on new journeys.

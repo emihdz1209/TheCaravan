@@ -108,4 +108,32 @@ If a checkpoint cannot be written, the active game keeps the newest complete sna
 
 Optional `perfectRows` on a visit lists valid workbook rows with an Element that satisfy this specific order exceptionally well. Each must still satisfy any temporary requirement. The other path to Incredible service is brewing a correct potion before the speed cutoff, inclusive. The receipt keeps its original outcome for story flags and a separate grade for future relationships. Version 4 saves also retain the brew’s speed credit and the infinite stock toggle.
 
-The campaign lists day resources in order. Only the opening day is playable. Day transitions and endings remain future work.
+## Ten-day campaign
+
+The active [manifest](../Assets/_TheCaravan/Data/Resources/CaravanCampaign.json) has `"mode": "demo"` and loads exactly one day. The morning paper has no next-day button. The session also rejects progression commands in the demo. The [ten-day calendar](../Assets/_TheCaravan/Data/CaravanTenDays.json) lives outside Resources. It describes the scheduled cast, the alternate finale, ending rules and provisional closing text. No simulated orders are shipped.
+
+### Prepare a day without changing the demo
+
+1. Read the calendar row. Its `resource` gives the filename without the extension. Its `roster` lists the scheduled character IDs in order, including conditional returns. Random passersby are additional.
+2. Stage the new file in `Assets/_TheCaravan/Data` beside the calendar. For example, start `CaravanDay02.json` from [the existing day schema](../Assets/_TheCaravan/Data/Resources/CaravanDayOne.json). Assign a stable, unique day ID and number 2. Provide a distinct visit ID per encounter, profiles, approved orders and dialogue, shop settings and newspaper entries. Update the roster if the writers change the order. Both finales use number 10 with distinct day IDs.
+3. Use the [relationship conditions](#schedule-a-returning-lore-character) for individual branches. A scheduled lore character still needs to qualify. Use a different visit profile for Pinocchio’s donkey appearance while retaining the same character ID.
+4. Run **The Caravan → Check ten-day content** in Unity. It checks staged days against the calendar, registry, recipes and orders. Eleven files cover ten days because Day 10 has two versions. The check reports missing profiles and schedules. Complete the illustrated scenes and verify each branch separately.
+5. For the future full release only, move the calendar and approved day files with their metadata into `Assets/_TheCaravan/Data/Resources` in Unity. Keep the existing Day 1 file there. Set the manifest’s `mode` to `full` and run **The Caravan → Validate campaign** with DayOne open to verify the scene bindings. Missing full content fails validation. Keep the demo version on `demo` with the future data outside Resources.
+
+### Progress and save rules
+
+- Day 1 includes the opening tutorial and counts toward the ten days. Days 1–9 close at the ledger. In the full game the following newspaper offers **Open Day N**. Opening a new day saves the chosen schedule and first eligible visit together. A day without eligible visitors opens its ledger.
+- Gold, inventory mode and quantities, prepared materials, bottles, discoveries, flags, tutorial status and service history persist. Daily sales, purchases, served and satisfied counts, dialogue, timer and speed credit reset. Only the first day supplies starting gold and stock. Random orders are drawn once per journey and restored by ID.
+- After Day 9, five currently loyal villains select `CaravanDay10Dark`. Otherwise the game opens `CaravanDay10`. A later change in loyalty can affect the ending while the selected schedule stays fixed.
+- Version 6 uses `caravan-day1-v1.json` for the demo and `caravan-campaign.json` for full play. Versions 1–5 still load in the demo. A mode marker guards against mixing files. Continue restores the exact day, receipt, newspaper or final page without another charge.
+
+### Endings in priority order
+
+| Stars | Ending | Trigger |
+|---|---|---|
+| 0 | Scammer | The 21st Poor result across all visitors ends play after that reaction. Refusal never counts. |
+| 1 | Tramp | The final ledger has less than 1,400 gold. The bank repossesses the caravan and Donkey. |
+| 2 | Dark Magician | The debt is covered and at least five villains are still loyal at settlement. |
+| 3 | Magician | The debt is covered and fewer than five villains are loyal at settlement. |
+
+On Day 10 **Meet the bank** settles the ending directly from the closing ledger. Only paid endings deduct the debt, exactly once. The calendar owns `poorLimit`, `debt` and the four ending texts. The manifest owns loyalty thresholds. Keep the bank notice consistent with any future edits.

@@ -13,9 +13,10 @@ The playable entry point is `Assets/_TheCaravan/Scenes/DayOne.unity`. The origin
 | Milestone 2 | Four service grades, customer-specific Element alternatives and saved infinite stock mode, enabled by default. |
 | Milestone 3 | CSV registry, five portrait profiles, four regular order templates, configurable traffic and persistent schedules. |
 | Milestone 4 | People met, persistent lore relationships, return rules, loyalty, villain reputation and conditional visits and headlines. The elderly woman is the first playable lore contact. Automated scenarios exercise later visits. |
+| Milestone 5 | Ten-day progression, normal and dark Day 10 schedules, four endings, separate saves and an Editor content check. Only Day 1 ships in the demo. |
 | Verification | See TESTS.md and the captured Game views under evidence. |
 
-The slice ends at the Day 2 newspaper. The opening uses the supplied Donkey illustration. The game includes music, ambient sound and interaction cues. The newspaper uses a supplied customer pose. Later days, campaign progression and endings remain future work.
+The slice ends at the Day 2 newspaper. The opening uses the supplied Donkey illustration. The game includes music, ambient sound and interaction cues. The newspaper uses a supplied customer pose. Days 2–10 still need authored visits, artwork, pricing and articles. The Editor simulations exercise progression and endings with borrowed test orders.
 
 Playtest defaults in CaravanDayOne.json are 35 starting gold, four of each material in limited mode, two gold per restock, a 60-second service window, and a five-gold fast-service tip for the scripted Elf or Satyr with at least 30 seconds remaining. The book pauses the service clock. The elderly woman's reward is 50 gold with no tip. Zero to two additional visitors each offer 25 gold. Cash effects are posted together when an encounter settles, with separate payment, refund, fine and tip entries.
 
